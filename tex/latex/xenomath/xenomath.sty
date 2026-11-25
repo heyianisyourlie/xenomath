@@ -1,0 +1,3417 @@
+% xenomath.sty —— 数学模式罕见/扩展 Unicode 字符回退引擎
+%
+% 用法：
+%   \usepackage{xenomath}            % 默认自带 New Computer Modern 广覆盖兜底（见下方
+%                                        %   \registerfont[final-fallback]），按需
+%                                        %   \registerfont{<字体>} 自行注册更多后备字体
+%                                        %   （TEXMF/系统按名注册，或 [path=...] 项目自带路径注册）
+%   \registerfont[<mode>, <特性键...>]{<字体名或文件>}
+%                                        % 统一字体注册入口，<mode> 三选一，跟特性键
+%                                        %   （italic/fakeslant=.../upright/path=.../
+%                                        %   italicfont=.../boldfont=.../bolditalicfont=.../
+%                                        %   fakebold=.../nofakebold）并列在同一个 [...] 里：
+%                                        %   - add-fallback（默认）：注册进"按调用顺序排队"
+%                                        %     的后备字体链，等价于旧 \addnotationfont
+%                                        %   - final-fallback：注册/替换"最终兜底"，跟调用
+%                                        %     顺序无关，永远排在 add-fallback 候选之后才被
+%                                        %     尝试；给 None/Null/Remove 清空（\registerfont
+%                                        %     [final-fallback]{Noto Serif} 可覆盖包内建默认，
+%                                        %     [final-fallback]{None} 可整体关闭）
+%                                        %   - ~~register-companion~~（2026-11-08 删除，
+%                                        %     改用 \setcompanion，见下）
+%   \unimathsetup{mathrm=sym|text}（unicode-math 原生指令，不是本包自己的接口）
+%                                        % \mathrm{}/\mathbf{} 默认指向数学字体本身（sym）；
+%                                        %   改成 text 会响应式重指向正文字体（或
+%                                        %   \setmathrm{} 指定的字体），本包自动跟随这个
+%                                        %   开关的当前状态重建首选/搭档字体，随时改、
+%                                        %   改多少次都可以，不需要重新加载本包
+%   \mathsf / \mathsfit / \mathbfsf / \mathbfsfit（及 \symsfup 等，2026-11-02 起）
+%                                        % sans 四件套，跟衬线 \mathrm / \mathit / \mathbf /
+%                                        %   \mathbfit 一一对照：\mathsf / \mathbfsf 永远正体
+%                                        %   （不看 sans-style=），斜的只走 \mathsfit /
+%                                        %   \mathbfsfit。\unimathsetup{mathsf=sym|text} 之外
+%                                        %   本包补三个开关 mathsfit= / mathbfsf= / mathbfsfit=
+%                                        %   （sym|text）。缺字走 sans 自己的补救：sans 搭档
+%                                        %   （表外后备 New Computer Modern Sans，可用
+%                                        %   \setcompanion[fallback, target=sf]{<字体>|None}
+%                                        %   换掉 / 去掉）→ \registerfont 注册进 sans 链的字体
+%                                        %   （[sans] / [serif] / [sans,serif] 或自动分类）→
+%                                        %   NewCM Sans 兜底；不借衬线字体顶替
+%   \mathtt / \symtt（2026-11-08 起）
+%                                        % 永远等宽正体，本包默认 mathtt=sym：公式字体的数学
+%                                        %   等宽码位（只有拉丁 + 数字）→ 公式字体家族的等宽
+%                                        %   成员（LM Math → LM Mono 等）→ \registerfont[mono]
+%                                        %   注册的（不写键时等宽字体自动进这条链）→ NewCM Mono
+%                                        %   兜底（[final-fallback, mono]{<字体>|None} 换 / 去）；
+%                                        %   不借衬线 / sans 字体顶替。mathtt=text 时首选正文
+%                                        %   等宽字体（\setmonofont）
+%   \setcompanion[target=rm|sf|tt, route=sym|text, scale=<数>]{<字体>|None}（2026-11-08 起）
+%                                        % 改第 1 级搭档（层 0 字体缺字 / 缺样式时最先借的
+%                                        %   字体），按位置：{X} = 公式字体的衬线搭档；[route=
+%                                        %   text] = 正文路线字体的；[target=sf]（+ route=text）
+%                                        %   = sans 两处；[target=tt] = 等宽。None = 这个位置
+%                                        %   不要搭档（连表外后备）。scale= 只给 sf / tt。
+%                                        %   [fallback(, target=sf)] 换 / 去表外后备。只能在
+%                                        %   导言区用。取代已删的 \addmathrmcompanion 与
+%                                        %   \registerfont[register-companion]
+%   \usepackage[native-style]{xenomath}
+%                                        % 一键回到 unicode-math 原生样式：它自己能出的字
+%                                        %   照它原样（裸打大写希腊正体、\mathbf 跟 bold-style=、
+%                                        %   \mathsf 跟 sans-style=、mathrm/mathit/mathbf/mathsf/
+%                                        %   mathtt 默认 text、\mathscr/\mathcal 用公式字体的花体……）；
+%                                        %   它出不了的字（西里尔、切罗基……）照样补回来，样子按
+%                                        %   "它假如把这个字当拉丁字母"会给的样式，字体仍走本包
+%                                        %   三级补字。只在加载时生效
+%
+% `\mathscr{}`（默认 STIX 填坑）/`\mathcal{}`（默认经典 Computer Modern `cmsy`）没有
+% 独立开关——都是"后声明的赢"，想用别的字体，加载本包后自己重新声明
+% `\setmathfont[range=\mathscr]{...}`/`\DeclareMathAlphabet{\mathcal}{...}` 即可覆盖，
+% 见 `examples/custom-mathscr/`。
+% 范围声明：本包只管**数学模式**——公式内输入罕见/扩展字符，自动斜体（变量）；
+% `\mathrm{}`/`\mathit{}`/`\mathbf{}`/`\mathbfit{}`（及全部 `\sym...` 系列）同样正确处理
+% （数学字母表命令重指，见下）。`\mathrm{}` 默认指向数学字体本身（不是主字体，见
+% `\unimathsetup{mathrm=sym|text}`），跟 `\mathit{}` 一样优先信任 `\setmathfont` 选的那个字体，理由是
+% 公式内部风格协调比跟正文一致更重要（`\int x\,\mathrm{d}x` 这种场景，`d` 不该因为
+% 主字体是无衬线就跟斜体变量 `x` 风格不搭）。正文/prose 环境本包永远不提供任何工具、不设置任何字体、
+% 不加载 CJK 支持——这些完全是消费文档自己的责任（跟 CJK 需要用户自己 \setCJKmainfont /
+% 加载 ctex 是一个道理）。本包也不选择主字体或主数学字体：`\setmainfont`/`\setmathfont`
+% 全部由用户在加载本包前后自行配置，本包只在用户已有的数学字体基础上叠加"这个字体没有的
+% 字符怎么办"这一层回退。
+%
+% `\mathbfit`/`\sym...` 对 fam 不产生信号，用 LuaTeX attribute 插桩 unicode-math 内部样式
+% 切换 token list（`g__um_switchto_<style>_tl`，私有 API，带存在性门禁）实现，详见
+% `.consult/tasks/completed/task-002-mathbfit-signal-detection` 与 known_pits.md。
+% 最低内核 2022-06-01（2026-11-21 task-023 冷审第五轮）：\NewCommandCopy 从这一版起才有（\AddToHook 2020-10 起）；
+% 更旧的发行版（Ubuntu 22.04 的 TeX Live 2021）先得到版本提示，而不是后面一句没头没尾的 Undefined control sequence。
+\NeedsTeXFormat{LaTeX2e}[2022-06-01]
+\ProvidesPackage{xenomath}[2026/07/14 xenomath: math-mode fallback for rare/extended Unicode notation]
+
+% fallback-priority=default|true-design|registry-chain：回退优先级（2026-11-09 起是统一模型，Phase 4a 条目 5，
+% design-principles"回退优先级"）。每个命令有质量档（斜 / 粗 2 档：真 > 合成；粗斜 4 档；正体 1 档），三组字体——
+% 公式字体一家（text 路线 = 正文路线字体一家）、\registerfont 注册的、最终兜底——怎么排进这些档，三选一，包加载期定型：
+%   default        分层：公式字体一家先（按各命令自己的步骤）→ 注册字体按档轮 → 最终兜底按档
+%   true-design    不分层：所有字体一个池子按档轮，谁有真设计谁赢（同一轮里公式字体一家 → 注册 → 兜底）
+%   registry-chain 不分档：公式字体一家 → 注册字体逐个用尽各档 → 最终兜底
+% 管所有多档命令（裸打、\mathit、\mathbf、\mathbfit、\mathsfit、\mathbfsf、\mathbfsfit，sym / text）；正体命令只有一档、不受影响。
+% 以前（2026-07 起）只管裸打 / sym \mathit 的斜体。详见 xenomath-runtime.lua 的 order_steps。
+\def\pn@chainmode{default}
+\DeclareOption{fallback-priority=default}{\def\pn@chainmode{default}}
+\DeclareOption{fallback-priority=true-design}{\def\pn@chainmode{true-design}}
+\DeclareOption{fallback-priority=registry-chain}{\def\pn@chainmode{registry-chain}}
+% native-style（2026-11-05，Phase 4a 条目 3，design-principles 原则 2"一键还原"）：一键回到 unicode-math
+% 原生样式。unicode-math 自己能出的字一律照它原样（同码位、同样式）：不设 normal-style=ISO、四个上游开关
+% mathrm / mathit / mathbf / mathsf 不扳回 sym（保持上游默认 text）、不设 \mathscr（STIX）/ \mathcal（cmsy）
+% 默认值，Lua 侧逐字走 fix_native（不做裸打强制斜体、\mathbf 粗正纠正、sans 码位纠正等样式主张）。
+% unicode-math 出不了的字照样补，样子按"unicode-math 假如认识它（当拉丁字母）会给什么"定、跟着它的
+% normal-style= / bold-style= / sans-style= 走；补到哪个字体仍是本包三级（搭档 → 注册字体 → 最终兜底）。
+% 只在加载时生效。取代原 native-upright-letters 选项（2026-11-05 删除，并入本选项）。
+\newif\ifpn@nativestyle \pn@nativestylefalse
+\DeclareOption{native-style}{\pn@nativestyletrue}
+% 广覆盖兜底不再是包选项——已改成运行期指令
+% \registerfont[final-fallback]{<字体>|None}，包加载阶段默认自动调用一次
+% New Computer Modern 版本（2026-11-02 前是 Noto Serif），见下方 \registerfont 定义处附近的调用。
+\DeclareOption*{\PackageWarning{xenomath}{Unknown option '\CurrentOption'}}
+\ProcessOptions\relax
+
+\RequirePackage{amsmath}
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+\RequirePackage{keyval}
+
+% 硬性顺序检查：本包必须在用户 \setmathfont 之前加载（层1假斜克隆靠 hook
+% \__um_setmathfont:nn 实现自动注册，装晚了拦不到，见下方 hook 一节）。这条顺序要求
+% 此前只写在文档/注释里，不满足时旧行为是"编译正常、静默退化到 family 0 原生字形"
+% （用户很难意识到自己错过了增强）。改成硬报错：包加载时查 unicode-math 自己维护的
+% \g__um_main_font_defined_bool——这个布尔值在用户的 \setmathfont 主字体调用成功后
+% 置真（不含 \setmathfont[range=...]{...} 局部补字调用，已用 unicode-math 源码确认，
+% 不会误伤范围补字场景）；如果本包加载到这一步时它已经是真的，说明 \setmathfont 抢在
+% 本包装上之前就调用过了，直接报错中止编译，不再静默退化。
+\ExplSyntaxOn
+\bool_if:NT \g__um_main_font_defined_bool
+  {
+    \PackageError{xenomath}
+      {\string\usepackage{xenomath}~must~be~loaded~before~\string\setmathfont}
+      {xenomath~hooks~unicode-math's~internal~font-loading~function~to~
+       automatically~build~a~layer1~fallback~clone~of~your~main~math~font.~
+       This~only~works~if~xenomath~is~loaded~before~\string\setmathfont~is~
+       called.~Please~move~\string\usepackage{xenomath}~above~your~
+       \string\setmathfont~call.}
+  }
+\ExplSyntaxOff
+
+% 公用：\mathscr 用 STIX 填 unicode-math 默认覆盖不全的坑（多数数学字体没有花体字母）；
+% \mathcal 重定向到经典 Computer Modern 符号字体（cmsy，随任何 TeX 发行版自带，零额外
+% 依赖；cmsy 只有 A–Z 是花体，其余字符 runtime 按裸打补，同 unicode-math，2026-11-09）。两者均为无条件默认开——不设专门的关闭选项，"后声明的赢"已经是完整的覆盖
+% 机制：想用别的字体，加载本包后自己重新声明即可自然覆盖，不需要先"关掉"默认值。
+%
+% 两者默认值都改为 \AtBeginDocument 才真正赋值（而不是包加载时立刻执行），原因（以
+% \mathscr 为例，\mathcal 同理）：本包现在要求 \setmathfont（用户的主数学字体）必须在
+% \usepackage{xenomath} 之后调用（见下方 \__um_setmathfont:nn hook 一节），如果
+% 默认值还留在包加载时刻立刻执行，会抢在用户主字体设置之前调用
+% \setmathfont[range=\mathscr]{...}，unicode-math 直接报错"no main font"（已实测坐实，
+% 见 conversationlog）。改成 \AtBeginDocument 后，不管用户主字体设置在
+% \usepackage{xenomath} 之后多久调用，\AtBeginDocument 保证排在所有导言区代码之后
+% 执行，主字体这时候必定已经就绪。
+% 用户覆盖判定：\AtBeginDocument 天然排在导言区最后，如果什么都不做，用户在导言区任何
+% 位置写的覆盖声明，都会被本包这个"迟到"的默认值重新覆盖回去——"后声明的赢"这条既有
+% 约定会被打破（已用一个刻意报错的假字体名实测坐实这个反例）。修复：下方 hook 顺手
+% 检测 range 参数里有没有 "mathscr"/"mathcal"，检测到就记一个全局标记
+% （\g_pn_mathscr_overridden_bool/\g_pn_mathcal_overridden_bool），\AtBeginDocument
+% 赋默认值前先查这个标记，用户已覆盖就跳过。
+%
+% \mathcal 比 \mathscr 多一层复杂度：\mathcal 从来不是 unicode-math 自己的命令（grep
+% 遍 unicode-math 源码完全不碰 \mathcal），一直是 LaTeX 内核经典 NFSS 命令，用户覆盖
+% 时既可能走经典 `\DeclareMathAlphabet{\mathcal}{...}`，也可能走 unicode-math 的
+% `\setmathfont[range=\mathcal]{...}`（内部仍会落到经典机制，只是包了一层）——**两条
+% 路径都要检测，只盯 range 调用不够**。已实测坐实一个真实陷阱：如果本包默认值仍在
+% 包加载时刻用经典 `\DeclareMathAlphabet` 立刻执行（旧版本行为），用户后续
+% `\setmathfont[range=\mathcal]{...}` 会静默失效（不报错，`pdffonts` 确认字体没换，
+% 这是 unicode-math 的 range= 机制跟"已被经典机制声明过的数学字母表"不兼容导致，非
+% 本包独有，但本包默认值必须避免主动触发它）——所以除了 range hook 外，还包了一层
+% `\DeclareMathAlphabet` 本身，检测第一个参数是不是 `\mathcal`。
+
+% ===== 数学侧四层覆盖驱动回退引擎（v1 noad 回调）=====
+\newcount\pn@fcount
+\newif\ifpn@fs@italic \newif\ifpn@fs@upright
+\newif\ifpn@fs@nofakebold \newif\ifpn@fs@usingfakebold
+\newif\ifpn@fs@fullnamebold
+\newif\ifpn@fs@hasrealit
+% \registerfont[final-fallback]{...} 专用标志：真时 \pn@addnf 内 6 处登记调用改写入
+% 独立单值槽位（M.final_*_fam）而非追加进"按注册顺序排队"的链，见下方 \pn@addnf 内
+% 6 处 \ifpn@fs@isfinal 分支与 \pn@registerfinalfallback。\pn@addnf 本身不重置这个
+% 标志（由调用方 \pn@registerfont 负责置位/复位，单次注册用完即还原）。
+\newif\ifpn@fs@isfinal \pn@fs@isfinalfalse
+\newif\ifpn@cmfrefreshing
+% 族号从 255 向下自分配：\newfam(count18) 的号会被 NFSS 数学字母表(\mathcal 等)
+% 首次使用时的动态 mathgroup 分配覆盖（版本计数器不认 \newfam，实测 \textfont7 被
+% cmsy10 顶掉）；高位向下与其错开。LuaTeX 共 256 族。
+\newcount\pn@famnext \pn@famnext=255
+% 族号用完就报错停下（2026-11-20 task-019，用户定）：以前各处只管往下减，减到 LaTeX 自己从低往上用的族
+% （\count18 = \newfam / 符号字体，c@mv@<版本> = 正文里懒加载的数学字母表）就悄悄串族、或 \chardef 报看不懂的错。
+% 每取一个号（各处先 \chardef 取 \pn@famnext，再调这里）：取的号离 LaTeX 已用到的位置不足 16（给正文里
+% 之后才用到的字母表留的余量）就报错，只报一次；然后把 LaTeX 的上限 \e@mathgroup@top 降到本包已占的下沿——
+% 之后 LaTeX 再往上分撞线时报它自己的 "Too many math alphabets" / "No room"，不再串到本包的族。
+\newif\ifpn@famerror
+\newcount\pn@famhigh
+\def\pn@famhighof#1{\ifcsname c@mv@#1\endcsname
+  \ifnum\csname c@mv@#1\endcsname>\pn@famhigh \pn@famhigh=\csname c@mv@#1\endcsname\fi\fi}
+\def\pn@famtaken{%
+  \pn@famhigh=\count18
+  \pn@famhighof{normal}\pn@famhighof{bold}%
+  \ifnum\pn@famnext<\numexpr\pn@famhigh+16\relax
+    \ifpn@famerror\else
+      \global\pn@famerrortrue
+      \PackageError{xenomath}{Out of math families}{%
+        LuaTeX has 256 math families. xenomath builds the fonts it\MessageBreak
+        needs (for \string\registerfont\space fonts and \string\setmathfont[range=...]\MessageBreak
+        fonts) from family 255 downwards, and has run into the families\MessageBreak
+        LaTeX itself uses. Register fewer fonts with \string\registerfont,\MessageBreak
+        or give fewer fonts with range=.}%
+      % 报完就结束编译：再往下分配只会得到负的族号，冒出一串看不懂的 "Bad character code"
+      \csname @@end\endcsname
+    \fi
+  \fi
+  \global\advance\pn@famnext by -1\relax
+  \global\chardef\e@mathgroup@top=\numexpr\pn@famnext+1\relax}
+
+% 加载数学侧引擎（文件与本 .sty 同目录，经 TEXMF 按名可寻；纯自包含/无 TEXMF 场景下
+% kpse.find_file 已实测确认能正确命中随项目携带的本地副本）。
+\directlua{dofile(assert(kpse.find_file("xenomath-runtime.lua"),
+  "xenomath-runtime.lua not found in TEXMF"))}
+\directlua{xenomath.set_chain_mode("\pn@chainmode")}
+
+% 默认模式下大写希腊裸打斜体：`normal-style=ISO` 必须在用户 \setmathfont 之前设——它是 unicode-math 在
+% 字体设置阶段消费的开关，设晚了不生效（实测确认，见 conversationlog）。`normal-style=ISO` 只比内置默认
+% `normal-style=TeX` 多一项：大写希腊字母裸打默认斜体（其余三项——小写希腊/大小写拉丁——两个预设完全
+% 相同，已查证 unicode-math-luatex.sty 源码确认）。native-style 时不设，Lua 侧切到 fix_native。
+% 只在 normal-style 仍是 unicode-math 的默认 TeX 时才改（2026-11-22 task-024 冷审第六轮）：用户在 unicode-math 与
+% 本包之间写的 \unimathsetup{math-style=upright} 等以前被这里盖掉（x、α 变回斜体）。TeX 预设 = 只有大写希腊正体
+% （upGreek 真、其余三个与 literal 假）；状态不是这个说明用户改过，留着不动。mathrm=text 这类开关的默认值就是 text，
+% 跟没写分不开，只能靠 README 说明写在本包之后（或写成 unicode-math 包选项，见下方重放）。
+\ifpn@nativestyle
+  \directlua{xenomath.set_native_style(true)}
+\else
+  \ExplSyntaxOn
+  \bool_if:nT
+    {
+      \g__um_upGreek_bool && ! \g__um_upgreek_bool && ! \g__um_upLatin_bool
+      && ! \g__um_uplatin_bool && ! \g__um_literal_bool
+    }
+    { \unimathsetup { normal-style = ISO } }
+  \ExplSyntaxOff
+\fi
+
+% \registerfont[add-fallback, italic|fakeslant=<x>|upright, path=<dir>, italicfont=<file>,
+%               boldfont=<file>, bolditalicfont=<file>, fakebold=<amount>, nofakebold]
+%              {<字体名或文件>}（add-fallback 是默认 mode，可省略）
+%   一行为任意 Unicode 文字加**数学侧**四层支持：建三档族（text/script=0.7/scriptscript=0.5）
+%   挂 FBFAMS 链尾，同时建一组未斜化的正体族与粗体族（供 `\mathrm{}`/`\mathbf{}` 重指用，
+%   见 xenomath-runtime.lua 的 fix()）。覆盖 = 链上字体 cmap 的并集。
+%   斜体策略：italic=公式用字体真斜体；fakeslant=<x> 假斜；upright=不斜（符号类）。缺省 italic。
+%   italicfont=<file>/boldfont=<file>/bolditalicfont=<file>：主字体的对应字重不能由 fontspec
+%   按命名约定自动找到时（如容器字体，斜体/粗体/粗斜体各是同目录另一文件），显式指定该文件。
+%   Bold 自动探测：未给 boldfont/bolditalicfont 时，注册期静默探测该字体有没有真实 Bold 形状
+%   （查 NFSS 存在性，不触发 \bfseries、不产生警告——原理与实测见 known_pits.md）；没有就自动
+%   用 FakeBold（合成粗体）顶上，默认强度 2。fakebold=<amount> 可手动指定强度（覆盖探测，强制
+%   合成）；nofakebold 可强制关闭合成，保留原有"警告 + 静默降级为 normal 粗细"的行为。
+\define@key{pnfont}{italic}[true]{\pn@fs@italictrue}
+\define@key{pnfont}{upright}[true]{\pn@fs@uprighttrue}
+\define@key{pnfont}{fakeslant}[0.2]{\def\pn@fs@slant{#1}}
+\define@key{pnfont}{path}{\def\pn@fs@path{#1}}
+\define@key{pnfont}{italicfont}{\def\pn@fs@italicfont{#1}}
+\define@key{pnfont}{boldfont}{\def\pn@fs@boldfont{#1}}
+\define@key{pnfont}{bolditalicfont}{\def\pn@fs@bolditalicfont{#1}}
+\define@key{pnfont}{fakebold}[2]{\def\pn@fs@fakebold{#1}}
+\define@key{pnfont}{nofakebold}[true]{\pn@fs@nofakeboldtrue}
+% \registerfont 的三选一 mode 键，跟上面特性键并列在同一个 pnfont 家族、同一个 [...]
+% 里，见下方 \pn@registerfont 分发命令。add-fallback 是默认值（不给 mode 键时的行为）。
+\define@key{pnfont}{add-fallback}[true]{\def\pn@fs@mode{add-fallback}}
+\define@key{pnfont}{final-fallback}[true]{\def\pn@fs@mode{final-fallback}}
+% register-companion：2026-11-08 删除，键留着只为在 \registerfont 里报错提示改用 \setcompanion
+\define@key{pnfont}{register-companion}[true]{\def\pn@fs@mode{register-companion}}
+% 进哪条链（2026-11-02，Phase 4a 条目 2-1，design-principles §6"注册规则"）：serif / sans / 两个都写
+% = 字体本身进那条（几条）链、不找搭档；都不写 = 判断字体是哪一边，本身进那边 + 搭档进另一边
+% （见下方 \pn@regdispatch）。键表示"进哪条链"，不表示"字体是什么"（[serif]{Gadugi} 合法）。
+\newif\ifpn@fs@sideserif \newif\ifpn@fs@sidesans \newif\ifpn@fs@sidemono
+\define@key{pnfont}{serif}[true]{\pn@fs@sideseriftrue}
+\define@key{pnfont}{sans}[true]{\pn@fs@sidesanstrue}
+% mono（2026-11-08，Phase 4a 条目 2b）：进等宽链（\mathtt 的第 2 级）。可跟 serif / sans 合写；只进等宽链时只建
+% 一个正体族（等宽只有正体）。用在非等宽字体上 = 用户明说借用。
+\define@key{pnfont}{mono}[true]{\pn@fs@sidemonotrue}
+% 建一档字族：#1=档后缀 #2=该档字体特性（Scale/FakeSlant 等，随档而异）
+\def\pn@deffam#1#2{%
+  \begingroup\edef\x{\endgroup
+    \noexpand\newfontfamily
+      \expandafter\noexpand\csname pn@nf\the\pn@fcount #1\endcsname
+      {\pn@fs@name}[\pn@feat@base #2]}\x}
+% 选中一档（按斜体策略）并把当前字体挂到数学族的对应档：#1=档后缀 #2=\textfont 等
+\def\pn@assignfam#1#2{%
+  \begingroup
+    \csname pn@nf\the\pn@fcount #1\endcsname
+    \ifpn@fs@italic\itshape\fi
+    \global#2\csname pn@fam\the\pn@fcount\endcsname\font
+  \endgroup}
+% 通用版：选中任意后缀档，可选强制 itshape，赋给任意族号（供默认路径的 famRI/famFS
+% 用，famRI/famFS 跟 pn@fam<N> 不是同一个族号，不能复用 \pn@assignfam 硬编码的写死目标）。
+% #1=档后缀 #2=\textfont 等 #3=目标族号（\csname...\endcsname 形式）
+\def\pn@assignital#1#2#3{%
+  \begingroup
+    \csname pn@nf\the\pn@fcount #1\endcsname
+    \itshape
+    \global#2#3\font
+  \endgroup}
+\def\pn@assignplain#1#2#3{%
+  \begingroup
+    \csname pn@nf\the\pn@fcount #1\endcsname
+    \global#2#3\font
+  \endgroup}
+% 尺寸跟随修复：\textfont 等在 \pn@assignfam 里是包加载时一次性静态赋值，字号命令
+% （\Large 等）不会触发重新计算，导致后备字符尺寸永久锁死在包加载时刻的字号（实测
+% 精确量化，见 .dev/unit-tests/v1-stress/REPORT.md D 域）。修复：挂 \check@mathfonts
+% （LaTeX 内核标准的"字号变化时重设数学字体"钩子，由 \@setfontsize/\selectfont 触发，
+% 覆盖 \Large 等标准命令与 \fontsize{}{}\selectfont），字号真正改变时对已注册的每个族
+% 重新选族 + 重新赋值——原理是运行时动态选族天然不会冻结（选族动作本身不预先烘焙尺寸），
+% 把"运行时重选"从"用户手动调用"搬到"字号命令自动触发"。
+% 经 consult 实测（.consult/tasks/completed/task-001-mathfont-size-followup）：最初
+% 尝试挂 \everymath/\everydisplay 均有代价——\everydisplay 与 amsmath align/gather
+% 冲突报 "Improper \halign inside $$'s"；根因不是钩子本身，而是 \pn@refreshdegree
+% 内部裸 \hbox{} 在公式内会形成一个可见节点，插入 amsmath 维护的 token 流即冲突（改挂
+% \check@mathfonts 但保留裸 \hbox{} 同样会在 align 内报同一错误，实测证实）。改为专用
+% box register 执行并丢弃选族盒（只保留 \textfont 等全局赋值副作用，不产生任何节点），
+% 配合 \f@size 做尺寸缓存（避免 align/gather 内 \check@mathfonts 多次调用重复选族），
+% 即可在 inline/display/align/gather 全部场景正确工作，不再需要 \everymath 兜底。
+% \pn@refreshdegree 不能像 \pn@assignfam 那样用裸 \begingroup（\itshape 在数学模式内非法，
+% 实测 "Command \itshape invalid in math mode"），必须借用 \hbox{} 内部的文本模式。
+\newbox\pn@cmfrefreshbox
+\def\pn@refreshdegree#1#2#3{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@nf#1#2\endcsname
+    \ifnum\csname pn@italicflag#1\endcsname=1 \itshape\fi
+    \global#3\csname pn@fam#1\endcsname\font}}
+% 正体族（\mathrm/\mathup 用）与粗体族（\mathbf 用）——数学字母表命令重指的目标族，
+% 见下方 \pn@addnf 里的族号分配与探测机制。两族都**不含 \itshape**（unicode-math 里
+% \mathrm/\mathbf 语义都是正体，斜体交给默认链——默认链本就是斜体，\mathit 直接复用它，
+% 不需要单独建族，见 xenomath-runtime.lua 的 fix() 分流逻辑）。选族用哪套字体对象
+% （t/s/ss 还是 u/us/uss）由 \pn@slantflag<N> 决定：italic/upright 策略下 t/s/ss 本身就
+% 未烘焙斜化，直接复用；fakeslant 策略下 FakeSlant 烘焙进 t/s/ss，必须用专门另建的
+% 未斜化 u/us/uss（见 \pn@addnf 内 u/us/uss 建族处）。
+\def\pn@refreshdegreeU#1#2#3{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@nf#1#2\endcsname
+    \global#3\csname pn@famU#1\endcsname\font}}
+\def\pn@refreshdegreeB#1#2#3{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@nf#1#2\endcsname
+    \bfseries
+    \global#3\csname pn@famB#1\endcsname\font}}
+% （2026-10-06）原有的每字体"粗斜体族"famBI 及其尺寸刷新 \pn@refreshdegreeBI/\pn@refreshoneBI
+% 已删：它的注释说 fakeslant 策略下 t/s/ss 已烘焙斜化，实际上斜化只在 fsl/fsls/fslss 里，
+% 合成粗路径建出来的"粗斜"其实是正体加粗。\mathbfit 第 2 级改由 \pn@addnf 里按质量分轮的
+% 新族承担（见 \pn@buildface，尺寸刷新走 \pn@anchorrefresh）。
+\def\pn@refreshoneUB#1{%
+  \ifnum\csname pn@slantflag#1\endcsname=1
+    \pn@refreshdegreeU{#1}{u}{\textfont}%
+    \pn@refreshdegreeU{#1}{us}{\scriptfont}%
+    \pn@refreshdegreeU{#1}{uss}{\scriptscriptfont}%
+    \pn@refreshdegreeB{#1}{u}{\textfont}%
+    \pn@refreshdegreeB{#1}{us}{\scriptfont}%
+    \pn@refreshdegreeB{#1}{uss}{\scriptscriptfont}%
+  \else
+    \pn@refreshdegreeU{#1}{t}{\textfont}%
+    \pn@refreshdegreeU{#1}{s}{\scriptfont}%
+    \pn@refreshdegreeU{#1}{ss}{\scriptscriptfont}%
+    \pn@refreshdegreeB{#1}{t}{\textfont}%
+    \pn@refreshdegreeB{#1}{s}{\scriptfont}%
+    \pn@refreshdegreeB{#1}{ss}{\scriptscriptfont}%
+  \fi}
+% 默认路径两轮候选（famRI/famFS）的尺寸跟随：famRI 始终 itshape 选中（跟 famRI 建族时
+% 逻辑一致，见 \pn@addnf 的 \pn@assignital 调用）；famFS 直接选中已烘焙 FakeSlant 的
+% fsl/fsls/fslss 对象，不需要额外 itshape。两者是否为本族建过，查上面记的
+% pn@hasrifam<N>/pn@hasfsfam<N>，没建过就跳过（对应索引没有这个族号）。
+\def\pn@refreshdegreeRI#1#2#3{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@nf#1#2\endcsname
+    \itshape
+    \global#3\csname pn@famRI#1\endcsname\font}}
+\def\pn@refreshdegreeFS#1#2#3{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@nf#1#2\endcsname
+    \global#3\csname pn@famFS#1\endcsname\font}}
+\def\pn@refreshoneRIFS#1{%
+  \ifnum\csname pn@hasrifam#1\endcsname=1
+    \pn@refreshdegreeRI{#1}{t}{\textfont}%
+    \pn@refreshdegreeRI{#1}{s}{\scriptfont}%
+    \pn@refreshdegreeRI{#1}{ss}{\scriptscriptfont}%
+  \fi
+  \ifnum\csname pn@hasfsfam#1\endcsname=1
+    \pn@refreshdegreeFS{#1}{fsl}{\textfont}%
+    \pn@refreshdegreeFS{#1}{fsls}{\scriptfont}%
+    \pn@refreshdegreeFS{#1}{fslss}{\scriptscriptfont}%
+  \fi}
+\def\pn@refreshonefam#1{%
+  \pn@refreshdegree{#1}{t}{\textfont}%
+  \pn@refreshdegree{#1}{s}{\scriptfont}%
+  \pn@refreshdegree{#1}{ss}{\scriptscriptfont}%
+  \pn@refreshoneUB{#1}%
+  \pn@refreshoneRIFS{#1}}
+\def\pn@refreshallfams{%
+  \count@=1 %
+  \@whilenum\count@<\numexpr\pn@fcount+1\relax\do{%
+    \pn@refreshonefam{\the\count@}%
+    \advance\count@\@ne}%
+  \ifpn@layerfsready\pn@refreshlayerfakeslant\fi
+  \ifpn@siblingready\pn@refreshsibling\fi
+  \ifpn@siblingfsready\pn@refreshsiblingfakeslant\fi
+  \ifpn@mathrmcompanionmathready\pn@refreshmathrmcompanion{math}\fi
+  \ifpn@mathrmcompaniontextready\pn@refreshmathrmcompanion{text}\fi
+  \ifpn@mathbfprimarymathready\pn@refreshmathbfbold{mathbfprimarymath}\fi
+  \ifpn@mathbfprimarytextready\pn@refreshmathbfbold{mathbfprimarytext}\fi
+  \ifpn@mathbfcompanionmathready\pn@refreshmathbfbold{mathbfcompanionmath}\fi
+  \ifpn@mathbfcompaniontextready\pn@refreshmathbfbold{mathbfcompaniontext}\fi
+  \ifpn@mathbfprimarymathfakeready\pn@refreshmathbfbold{mathbfprimarymathfake}\fi
+  \ifpn@mathbfprimarytextfakeready\pn@refreshmathbfbold{mathbfprimarytextfake}\fi
+  \ifpn@mathbfcompanionmathfakeready\pn@refreshmathbfbold{mathbfcompanionmathfake}\fi
+  \ifpn@mathbfcompaniontextfakeready\pn@refreshmathbfbold{mathbfcompaniontextfake}\fi
+  \ifpn@mathitsiblingrealready\pn@refreshmathitsiblingreal\fi
+  \ifpn@mathitsiblingplainready\pn@refreshmathitfakeslant{mathitsiblingplain}\fi
+  \ifpn@mathitprimaryfsready\pn@refreshmathitfakeslant{mathitprimaryfs}\fi
+  \ifpn@mathitsiblingfsready\pn@refreshmathitfakeslant{mathitsiblingfs}\fi
+  \pn@anchorrefresh}
+% range 字体层 1 角色（\AtBeginDocument 按实际 range 调用动态建，个数不定）的尺寸刷新调用，
+% 建一个往这里追加一个（见 \pn@buildrangeroles）。
+\def\pn@anchorrefresh{}
+% 挂载：包装 \check@mathfonts（保留内核原逻辑，不覆盖），用 \f@size 做尺寸缓存，只在
+% 字号真正改变时刷新一次；\ifpn@cmfrefreshing 防止刷新过程本身触发的 \selectfont
+% 递归重入（\pn@nf..\endcsname 选族内部会再次调用 \selectfont/\check@mathfonts）。
+\let\pn@original@check@mathfonts\check@mathfonts
+\edef\pn@cmflastsize{\f@size}
+\def\check@mathfonts{%
+  \pn@original@check@mathfonts
+  \edef\pn@cmfcurrentsize{\f@size}%
+  \ifx\pn@cmfcurrentsize\pn@cmflastsize\else
+    \ifpn@cmfrefreshing\else
+      \pn@cmfrefreshingtrue
+      \global\edef\pn@cmflastsize{\f@size}%
+      \pn@refreshallfams
+      \pn@cmfrefreshingfalse
+    \fi
+  \fi}
+% \pn@findfullnameface{<字体名>}{<后缀>}：按全名补找粗体/粗斜体字重。供下面 \pn@addnf
+% 的 Bold 自动探测与 \pn@probebold（\mathbf 首选/搭档）在"家族 + 粗体"查无时调用。
+% 起因：fontspec 按家族找 Bold 字重时，有些字体会被解析回普通字重（实测 Cambria：普通字重
+% 放在 cambria.ttc 合集里跟 Cambria Math 同装，`Cambria/B`、`/BI` 都落回普通款），fontspec
+% 于是不登记 b/n 档，本包误判"没有真粗体"而去合成；用全名 `Cambria Bold` 才查得到
+% cambriab.ttf。全名查找也可能模糊匹配到别的东西，所以存在之后还要由 Lua 侧
+% xenomath.is_distinct_face_of 核对：同一家族、不是普通字重本身、确实是粗的（后缀含
+% Italic 时还得是斜的）。
+% #1 = 字体名，#2 = 全名后缀（`Bold` / `Bold Italic`），#3 = 是否要斜（Lua 字面量
+% `false` / `true`，跟 #2 对应）。
+% 输出 \pn@ff@name（全局）：确认找到 = `<字体名> <后缀>`（已展开），否则为空。
+% 按文件名给的字体（如 unicode-math 自己默认的 `latinmodern-math.otf`）直接跳过：全名补找
+% 只对字体名有意义，而 `latinmodern-math.otf Bold` 会被 luaotfload 当成扩展名 `otf bold`，
+% 在 \IfFontExistsTF 里抛 Lua 错误（日志里没有 `!`、PDF 照出，但编译退出码变 1；实测）。
+\newcommand\pn@findfullnameface[3]{%
+  \gdef\pn@ff@name{}%
+  \ifnum\directlua{tex.sprint(xenomath.looks_like_font_file("\luaescapestring{#1}") and 1 or 0)}=0\relax
+    \expandafter\pn@findfullnameface@
+  \else
+    \expandafter\@gobblethree
+  \fi{#1}{#2}{#3}}
+\newcommand\pn@findfullnameface@[3]{%
+  \IfFontExistsTF{#1 #2}{%
+    \font\pn@ffbase={name:#1}\relax
+    \font\pn@ffcand={name:#1 #2}\relax
+    \ifnum\directlua{tex.sprint(xenomath.is_distinct_face_of(
+        "pn@ffbase", "pn@ffcand", #3) and 1 or 0)}=1\relax
+      \xdef\pn@ff@name{#1 #2}%
+    \fi}{}}
+% \registerfont 只给了 boldfont= / bolditalicfont= 之一时，补找另一个（2026-11-03，见 \pn@addnf 里的调用处）。
+% #1 = NFSS 档（b/n 或 b/it），#2 = 全名后缀（Bold / Bold Italic），#3 = 是否要斜（false / true），
+% #4 = bf（缺的是粗体）/ bi（缺的是粗斜）。探针族同 Bold 自动探测；NFSS 已登记这一档就什么都不做。找到 → 写进
+% \pn@fs@boldfont / \pn@fs@bolditalicfont；粗体找不到 → \pn@fs@boldonlyfake 置 1（只给粗体合成粗）。
+\def\pn@fs@findonemissing#1#2#3#4{%
+  \begingroup
+    \edef\x{\endgroup
+      \noexpand\newfontfamily\expandafter\noexpand\csname pn@boldprobe\the\pn@fcount\endcsname
+        {\pn@fs@name}[\ifx\pn@fs@path\@empty\else Path=\pn@fs@path,\fi]}%
+  \x
+  \begingroup
+    \csname pn@boldprobe\the\pn@fcount\endcsname
+    \xdef\pn@bp@fam{\f@family}\xdef\pn@bp@enc{\f@encoding}%
+  \endgroup
+  \expandafter\ifx\csname\pn@bp@enc/\pn@bp@fam/#1\endcsname\relax
+    \gdef\pn@ff@name{}%
+    \ifx\pn@fs@path\@empty\pn@findfullnameface{\pn@fs@name}{#2}{#3}\fi
+    \def\pn@tmp{#4}\def\pn@tmpb{bf}%
+    \ifx\pn@ff@name\@empty
+      \ifx\pn@tmp\pn@tmpb\ifpn@fs@nofakebold\else\def\pn@fs@boldonlyfake{1}\fi\fi
+    \else
+      \ifx\pn@tmp\pn@tmpb\let\pn@fs@boldfont\pn@ff@name\else\let\pn@fs@bolditalicfont\pn@ff@name\fi
+    \fi
+  \fi}
+% range 字体层 1 的通用建族宏（缺口 2，2026-10-05）：给 range 字体本身或它的搭档建一个角色族。
+% #1 = id（构造 \pn@<id>nf/nfs/nfss、\pn@<id>fam）
+% #2 = 字体名
+% #3 = 额外特性（range 字体本身：unicode-math 去掉 range 等键后剩下的 fontspec 特性，如 Path=、
+%      Scale=；搭档：空）。为空时先 \IfFontExistsTF 门禁（搭档可能没装）；非空说明是 range 字体
+%      本身，unicode-math 已经成功加载过它，不再门禁（同 \pn@buildlayerfakeslant）。
+% #4 = 种类：it（真斜体字重，要求 NFSS 有 m/it 档，否则不建）/ fs（合成斜 0.2）/ fb（合成粗 2）
+% #5 = range 族号，#6 = 角色名（写进 xenomath.range_anchors[#5][#6]）
+% 建成后把对应的尺寸刷新追加进 \pn@anchorrefresh。
+\def\pn@refreshanchorface#1#2{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@#1nf\endcsname#2%
+    \global\textfont\csname pn@#1fam\endcsname\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@#1nfs\endcsname#2%
+    \global\scriptfont\csname pn@#1fam\endcsname\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@#1nfss\endcsname#2%
+    \global\scriptscriptfont\csname pn@#1fam\endcsname\font}}
+\newcommand\pn@buildanchorface[6]{%
+  \if\relax\detokenize{#3}\relax
+    \pn@buildface{#1}{#2}{#3}{#4}{1}%
+  \else
+    \pn@buildface{#1}{#2}{#3}{#4}{0}%
+  \fi
+  \ifnum\pn@bf@fam<0 \else
+    \directlua{xenomath.set_range_role(#5, "#6", \pn@bf@fam)}%
+  \fi}
+
+% 通用建族核心（2026-10-06 从 \pn@buildanchorface 抽出，\mathbfit 层 1 / 第 2 级复用）：
+% #1 = id（构造 \pn@<id>nf/nfs/nfss、\pn@<id>fam；\pn@<id>probenf 是探测用的一次性家族）
+% #2 = 字体名；#3 = 额外 fontspec 特性（可空）
+% #4 = 种类：
+%      it   真斜体字重（要 NFSS m/it 档）              fs   合成斜 0.2
+%      fb   合成粗 2                                   fsfb 合成斜 + 合成粗
+%      itfb 真斜体字重 + 合成粗（要 m/it 档）
+%      bi   真粗斜字重（要 b/it 档；家族里查不到时按全名 `<名> Bold Italic` 补找，同
+%           \pn@findfullnameface，如 Cambria）
+%      bfs  真粗字重 + 合成斜（要 b/n 档；同理按全名 `<名> Bold` 补找）
+% #5 = 1：先 \IfFontExistsTF 门禁（搭档等可能没装）；0：不门禁（已被 unicode-math 加载过的字体）
+% 输出 \pn@bf@fam：建成 = 族号，没建成 = -1。建成后尺寸刷新追加进 \pn@anchorrefresh。
+% sans 第 1 级角色族（2026-11-02，Phase 4a 条目 2-3）：#1 = sym / text，#2 = sans 搭档名。九档：正 / 真斜 /
+% 合成斜 / 真粗 / 合成粗 / 真粗斜 / 真斜 + 合成粗 / 真粗 + 合成斜 / 双合成；某档没有（字体没装、没有那个
+% 真字重）就不建，Lua 侧跳过那一步。借字缩放由调用方先设 \pn@bf@scale。
+\def\pn@buildsansrole#1#2#3#4{% #1 mode #2 名字 #3 角色 #4 种类
+  \pn@buildface{sans#1#3}{#2}{}{#4}{1}%
+  \ifnum\pn@bf@fam<0 \else
+    \directlua{xenomath.set_sans_role("#1", "#3", \pn@bf@fam)}%
+  \fi}
+\def\pn@buildsansroles#1#2{%
+  \pn@buildsansrole{#1}{#2}{c_up}{plain}\pn@buildsansrole{#1}{#2}{c_it}{it}%
+  \pn@buildsansrole{#1}{#2}{c_fs}{fs}\pn@buildsansrole{#1}{#2}{c_bf}{bf}%
+  \pn@buildsansrole{#1}{#2}{c_fb}{fb}\pn@buildsansrole{#1}{#2}{c_bi}{bi}%
+  \pn@buildsansrole{#1}{#2}{c_itfb}{itfb}\pn@buildsansrole{#1}{#2}{c_bfs}{bfs}%
+  \pn@buildsansrole{#1}{#2}{c_fsfb}{fsfb}}
+% sans text 路线（2026-11-02，Phase 4a 条目 2-4）：Y = \setmathsf 的字体（fontspec 记在 \g__fontspec_mathsf_tl，
+% 不写时就是 \sfdefault）。Y 的四个真字面借 fontspec 已建好的 NFSS 家族建族（用户给 Y 的选项不丢，同 serif
+% 条目 1b-1），四个合成档读出文件按文件重载加合成；然后选中 Y 的正体，让 Lua 反查它的数学搭档（表外 =
+% 档位后备 NewCM Sans）并建搭档的角色族。经典 NFSS 家族（如默认的 lmss）的 .fd 要先选一次才载入，否则
+% 档的存在性查不到。
+\def\pn@sfbfseries{\ifcsname bfseries@sf\endcsname\csname bfseries@sf\endcsname\else\bfdefault\fi}
+\def\pn@buildsansynfss#1#2#3{% #1 角色 #2 series #3 shape
+  \edef\pn@tmp{\noexpand\pn@buildnfssface{sftext#1}{\pn@sffam}{#2}{#3}}\pn@tmp
+  \ifnum\pn@bf@fam<0 \else\directlua{xenomath.set_sans_y("#1", \pn@bf@fam)}\fi}
+\def\pn@buildsansyfile#1#2#3#4{% #1 角色 #2 series #3 shape #4 合成种类
+  \edef\pn@tmp{\noexpand\pn@buildfileface{sftext#1}{\pn@sffam}{#2}{#3}{#4}}\pn@tmp
+  \ifnum\pn@bf@fam<0 \else\directlua{xenomath.set_sans_y("#1", \pn@bf@fam)}\fi}
+\def\pn@buildsanstext{%
+  \edef\pn@sffam{\ifcsname g__fontspec_mathsf_tl\endcsname\csname g__fontspec_mathsf_tl\endcsname\fi}%
+  \ifx\pn@sffam\@empty\edef\pn@sffam{\sfdefault}\fi
+  \setbox\pn@cmfrefreshbox\hbox{\fontfamily{\pn@sffam}\selectfont}%
+  \pn@buildsansynfss{y_up}{\mddefault}{n}\pn@buildsansynfss{y_it}{\mddefault}{it}%
+  \pn@buildsansynfss{y_bf}{\pn@sfbfseries}{n}\pn@buildsansynfss{y_bi}{\pn@sfbfseries}{it}%
+  \pn@buildsansyfile{y_fs}{\mddefault}{n}{fs}\pn@buildsansyfile{y_fb}{\mddefault}{n}{fb}%
+  \pn@buildsansyfile{y_bfs}{\pn@sfbfseries}{n}{fs}\pn@buildsansyfile{y_fsfb}{\mddefault}{n}{fsfb}%
+  \setbox\pn@cmfrefreshbox\hbox{\fontfamily{\pn@sffam}\fontseries{\mddefault}\fontshape{n}\selectfont
+    \directlua{xenomath.resolve_sans_text_anchor("\f@size")}}%
+  \edef\pn@anchor@sftext{\directlua{xenomath.anchor_name("sf_text")}}%
+  % 借字缩放：用户 \setcompanion[target=sf, route=text, scale=...] 优先，否则乘 Y 自身实际缩放比，
+  % 再乘内建反查命中带 scale 的配对时的 1/scale，使借来的搭档/后备跟 Y 一样大（2026-11-15 Phase 4b 批 4）
+  \edef\pn@bf@scale{\directlua{xenomath.anchor_name("sf_text_scale")}}%
+  \pn@buildsansroles{text}{\pn@anchor@sftext}%
+  \def\pn@bf@scale{}}
+\def\pn@bf@scale{}
+% \pn@scaledopts{<存选项的宏>}{<已按这些选项建好的 fontspec 家族命令>}（2026-11-20 task-020）：选中该家族量出
+% 实际缩放比 r，把选项里的 Scale= 去掉，得 \pn@so@opts / \pn@so@t（"Scale=r," 或空）/ \pn@so@s（0.7r）/ \pn@so@ss（0.5r）。
+% 用户选项带 Scale= 时上下标两档用它，不再在用户的 Scale= 后面再写一个（fontspec 后写的赢，用户的缩放被顶掉）。
+\def\pn@scaledopts#1#2{%
+  \begingroup
+    #2%
+    \directlua{xenomath.emit_scaled_opts("\luaescapestring{\detokenize\expandafter{#1}}", "\f@size")}%
+  \endgroup}
+% 选项宏里有没有 Scale（\ifin@）。两边都 \detokenize：unicode-math 交出的 \l__um_unknown_keys_clist 是字符串（catcode 12），
+% 直接跟 .sty 里写的字母 Scale 比对不上
+\def\pn@hasscale#1{\edef\pn@tmp{\noexpand\in@{\detokenize{Scale}}{\detokenize\expandafter{#1}}}\pn@tmp}
+\newcommand\pn@buildface[5]{%
+  \gdef\pn@bf@fam{-1}%
+  \def\pn@af@ok{1}%
+  \ifnum#5=1 \IfFontExistsTF{#2}{}{\def\pn@af@ok{0}}\fi
+  \ifnum\pn@af@ok=1
+    \edef\pn@af@opts{#3}%
+    \ifx\pn@af@opts\@empty\else\edef\pn@af@opts{\pn@af@opts,}\fi
+    \pn@af@setkind{#4}%
+    \ifx\pn@af@need\@empty\else
+      % 要求某个真字重：先用探测家族查 NFSS 档，查不到再按全名补找
+      \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1probenf\endcsname
+        {#2}[\pn@af@opts]}\pn@tmp
+      \pn@af@hasshape{#1probe}%
+      \ifnum\pn@af@ok=0
+        \ifx\pn@af@full\@empty\else
+          \pn@findfullnameface{#2}{\pn@af@full}{\pn@af@fullit}%
+          \ifx\pn@ff@name\@empty\else
+            \edef\pn@af@feat{\pn@af@fullkey={\pn@ff@name},\pn@af@feat}%
+            \def\pn@af@ok{1}%
+          \fi
+        \fi
+      \fi
+    \fi
+    % \pn@bf@scale（调用方临时设，默认空 = 1）：整体缩放，乘进 script / scriptscript 两档的 0.7 / 0.5
+    % （2026-11-02，sans 搭档借字：Termes / Bonum / Pagella Math 的 sans 字母是 Heros / DejaVu Sans 缩 0.92）
+    \ifx\pn@bf@scale\@empty
+      \def\pn@af@sc@t{}\def\pn@af@sc@s{0.7}\def\pn@af@sc@ss{0.5}%
+    \else
+      \edef\pn@af@sc@t{Scale=\pn@bf@scale,}%
+      \edef\pn@af@sc@s{\fpeval{0.7*\pn@bf@scale}}\edef\pn@af@sc@ss{\fpeval{0.5*\pn@bf@scale}}%
+    \fi
+    \ifnum\pn@af@ok=1
+      \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1nf\endcsname
+        {#2}[\pn@af@opts\pn@af@feat\pn@af@sc@t]}\pn@tmp
+      \ifx\pn@af@need\@empty\else \pn@af@hasshape{#1}\fi
+    \fi
+    % 用户选项（#3）自带 Scale=、调用方又没给 \pn@bf@scale 时（2026-11-20 task-020）：上下标两档按实测缩放比乘 0.7 / 0.5，
+    % 去掉用户那份 Scale=（否则跟后面的 Scale=0.7 两个都在，后写的赢）。
+    \ifnum\pn@af@ok=1 \ifx\pn@bf@scale\@empty
+      \pn@hasscale\pn@af@opts
+      \ifin@
+        \pn@scaledopts\pn@af@opts{\csname pn@#1nf\endcsname}%
+        \let\pn@af@opts\pn@so@opts
+        \let\pn@af@sc@s\pn@so@s \let\pn@af@sc@ss\pn@so@ss
+      \fi
+    \fi\fi
+    \ifnum\pn@af@ok=1
+      \expandafter\chardef\csname pn@#1fam\endcsname\pn@famnext
+      \pn@famtaken
+      \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1nfs\endcsname
+        {#2}[\pn@af@opts\pn@af@feat Scale=\pn@af@sc@s]}\pn@tmp
+      \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1nfss\endcsname
+        {#2}[\pn@af@opts\pn@af@feat Scale=\pn@af@sc@ss]}\pn@tmp
+      \edef\pn@tmp{\noexpand\pn@refreshanchorface{#1}{\unexpanded\expandafter{\pn@af@shape}}}%
+      \pn@tmp
+      \expandafter\g@addto@macro\expandafter\pn@anchorrefresh\expandafter{\pn@tmp}%
+      \xdef\pn@bf@fam{\number\csname pn@#1fam\endcsname}%
+    \fi
+  \fi}
+% \pn@<id>nf 这个家族有没有 \pn@af@need 要求的 NFSS 档（如 b/it）→ \pn@af@ok = 1/0
+% 2026-10-08：只看"档有定义"不够——NFSS 代替过的档（如找不到粗体时 b/n 被代成 m/n）此后也
+% "有定义"，会跳过全名补找、建出没有真粗的族（实测：\registerfont[bolditalicfont=...]{Cambria}
+% 第③档丢失）。改为选中该档、核对字体自己报的字重/斜度（\pn@nfssfaceok，见下）。
+\def\pn@af@hasshape#1{%
+  \begingroup
+    \csname pn@#1nf\endcsname
+    \xdef\pn@af@fam{\f@family}%
+  \endgroup
+  \expandafter\pn@af@splitneed\pn@af@need\@nil
+  \edef\pn@tmp{\noexpand\pn@nfssfaceok{\pn@af@fam}{\pn@af@series}{\pn@af@sshape}}\pn@tmp
+  \let\pn@af@ok\pn@nf@ok}
+\def\pn@af@splitneed#1/#2\@nil{\def\pn@af@series{#1}\def\pn@af@sshape{#2}}
+% 种类 → 额外特性 / 选形命令 / 要求的 NFSS 档 / 全名补找的后缀
+% 合成斜的斜度 \pn@af@slant 默认 0.2；建注册字体的 \mathbfit 第 2 级各档时临时换成注册的 fakeslant=（2026-11-03，
+% 以前这里写死 0.2，斜体链用注册值、\mathbfit 却不用）
+\def\pn@af@slant{0.2}
+\def\pn@af@setkind#1{%
+  \def\pn@af@feat{}\def\pn@af@shape{}\def\pn@af@need{}%
+  \def\pn@af@full{}\def\pn@af@fullit{false}\def\pn@af@fullkey{}%
+  \def\pn@af@tmp{#1}%
+  \def\pn@af@k@it{it}\def\pn@af@k@fs{fs}\def\pn@af@k@fb{fb}\def\pn@af@k@fsfb{fsfb}%
+  \def\pn@af@k@itfb{itfb}\def\pn@af@k@bi{bi}\def\pn@af@k@bfs{bfs}%
+  \ifx\pn@af@tmp\pn@af@k@it
+    \def\pn@af@shape{\itshape}\def\pn@af@need{m/it}\fi
+  \ifx\pn@af@tmp\pn@af@k@fs \edef\pn@af@feat{FakeSlant=\pn@af@slant,}\fi
+  \ifx\pn@af@tmp\pn@af@k@fb \def\pn@af@feat{FakeBold=2,}\fi
+  \ifx\pn@af@tmp\pn@af@k@fsfb \edef\pn@af@feat{FakeSlant=\pn@af@slant,FakeBold=2,}\fi
+  \ifx\pn@af@tmp\pn@af@k@itfb
+    \def\pn@af@feat{ItalicFeatures={FakeBold=2},}%
+    \def\pn@af@shape{\itshape}\def\pn@af@need{m/it}\fi
+  \ifx\pn@af@tmp\pn@af@k@bi
+    \def\pn@af@shape{\bfseries\itshape}\def\pn@af@need{b/it}%
+    \def\pn@af@full{Bold Italic}\def\pn@af@fullit{true}\def\pn@af@fullkey{BoldItalicFont}\fi
+  \ifx\pn@af@tmp\pn@af@k@bfs
+    \edef\pn@af@feat{BoldFeatures={FakeSlant=\pn@af@slant},}%
+    \def\pn@af@shape{\bfseries}\def\pn@af@need{b/n}%
+    \def\pn@af@full{Bold}\def\pn@af@fullit{false}\def\pn@af@fullkey{BoldFont}\fi
+  % bf：真粗字重、不合成（2026-11-02，sans 四件套 \mathbfsf 搭档真粗）
+  \def\pn@af@k@bf{bf}%
+  \ifx\pn@af@tmp\pn@af@k@bf
+    \def\pn@af@shape{\bfseries}\def\pn@af@need{b/n}%
+    \def\pn@af@full{Bold}\def\pn@af@fullit{false}\def\pn@af@fullkey{BoldFont}\fi}
+
+% ---- 正文路线字体的字重：借用 fontspec 已建好的 NFSS 家族（2026-10-08，Phase 4a 条目 1b-1）----
+% text 模式各链（\mathbf 首选、\mathit=text 主字体合成斜、\mathbfit text）以前按正文字体的**名字**
+% 重新加载，\setmainfont/\setmathrm 里写的 BoldItalicFont=/Path= 等全丢（文件名加载时全名补找也
+% 跳过）。正文路线的 NFSS 家族名就是 fontspec 的 \g__fontspec_mathrm_tl（unicode-math 用它设
+% \mathtextrm/bf/it；**只能拿来做 NFSS 选择**，不能喂 \newfontfamily/\IfFontExistsTF，见 known_pits），
+% 它里面的各字重已带上用户的全部选项。
+% \pn@buildnfssface{<id>}{<NFSS 家族>}{<series>}{<shape>}：该档存在就直接用它建族（不加任何合成）。
+% \pn@buildfileface{<id>}{<NFSS 家族>}{<series>}{<shape>}{<种类>}：读出该档的确切文件，按文件 + Path=
+%   重新加载并加合成（种类同 \pn@buildface：fs/fb/fsfb），重新加载后核对 psname 一致才算建成。
+% 两者都输出 \pn@bf@fam（-1 = 没建成，调用方退回按名字的旧做法）。
+\def\pn@refreshnfssface#1#2#3#4{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \fontfamily{#2}\fontseries{#3}\fontshape{#4}\selectfont
+    \global\textfont\csname pn@#1fam\endcsname\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \fontfamily{#2}\fontseries{#3}\fontshape{#4}%
+    \fontsize{\dimexpr0.7\dimexpr\f@size pt\relax\relax}%
+             {\dimexpr0.84\dimexpr\f@size pt\relax\relax}\selectfont
+    \global\scriptfont\csname pn@#1fam\endcsname\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \fontfamily{#2}\fontseries{#3}\fontshape{#4}%
+    \fontsize{\dimexpr0.5\dimexpr\f@size pt\relax\relax}%
+             {\dimexpr0.6\dimexpr\f@size pt\relax\relax}\selectfont
+    \global\scriptscriptfont\csname pn@#1fam\endcsname\font}}
+% 档存在 + 选中后确实是所要的字重/字形（NFSS 代替过的档也"存在"，见 current_face_is）
+% → \pn@nf@ok = 1/0
+% 正文路线的"粗体"那一档：跟 unicode-math 的 \mathtextbf 用同一个值（它的 \__um_rm_series_default:n{bf}：
+% 有 \bfseries@rm 用它，没有用 \bfdefault；默认 bx）。2026-11-01 修：1b-1 曾写死 b——经典 lmr 家族里
+% b 是 LM Roman Demi（半粗）、bx 才是 LM Roman Bold，默认配置下 text 粗体因此拿到半粗；fontspec 家族
+% 两档是同一个字面，所以 Cambria 等测试没暴露（.dev/tests/textroute-nfss/p3-lm-series.tex）。
+\def\pn@trbfseries{\ifcsname bfseries@rm\endcsname\csname bfseries@rm\endcsname\else\bfdefault\fi}
+\def\pn@nfssfaceok#1#2#3{%
+  \gdef\pn@nf@ok{0}%
+  \expandafter\ifx\csname TU/#1/#2/#3\endcsname\relax\else
+    \setbox\pn@cmfrefreshbox\hbox{%
+      \fontfamily{#1}\fontseries{#2}\fontshape{#3}\selectfont
+      \xdef\pn@nf@ok{\directlua{xenomath.current_face_is("#2", "#3")}}}%
+  \fi}
+\newcommand\pn@buildnfssface[4]{%
+  \gdef\pn@bf@fam{-1}%
+  \pn@nfssfaceok{#2}{#3}{#4}%
+  \ifnum\pn@nf@ok=1
+    \expandafter\chardef\csname pn@#1fam\endcsname\pn@famnext
+    \pn@famtaken
+    \edef\pn@tmp{\noexpand\pn@refreshnfssface{#1}{#2}{#3}{#4}}%
+    \pn@tmp
+    \expandafter\g@addto@macro\expandafter\pn@anchorrefresh\expandafter{\pn@tmp}%
+    \xdef\pn@bf@fam{\number\csname pn@#1fam\endcsname}%
+  \fi}
+\newcommand\pn@buildfileface[5]{%
+  \gdef\pn@bf@fam{-1}%
+  \pn@nfssfaceok{#2}{#3}{#4}%
+  \ifnum\pn@nf@ok=1
+    \setbox\pn@cmfrefreshbox\hbox{%
+      \fontfamily{#2}\fontseries{#3}\fontshape{#4}\selectfont
+      \directlua{xenomath.capture_current_face("\f@size")}}%
+    \edef\pn@ffile@base{\directlua{xenomath.captured_face_field("base")}}%
+    \edef\pn@ffile@dir{\directlua{xenomath.captured_face_field("dir")}}%
+    \ifx\pn@ffile@base\@empty\else
+      % 带上用户这个字体的实际缩放（2026-11-20 task-019：\setmainfont[Scale=0.5] 时合成档以前按 1 倍重载）
+      \let\pn@ffile@savedscale\pn@bf@scale
+      \edef\pn@bf@scale{\directlua{xenomath.captured_face_field("scale")}}%
+      \pn@buildface{#1}{\pn@ffile@base}{Path=\pn@ffile@dir/}{#5}{0}%
+      \let\pn@bf@scale\pn@ffile@savedscale
+      \ifnum\pn@bf@fam<0 \else
+        \ifnum\directlua{tex.sprint(xenomath.fam_matches_captured(\pn@bf@fam) and 1 or 0)}=0
+          \gdef\pn@bf@fam{-1}%
+        \fi
+      \fi
+    \fi
+  \fi}
+% 正文路线 NFSS 家族名（展开后的字符串）
+\def\pn@trfam{\csname g__fontspec_mathrm_tl\endcsname}
+\def\pn@addnf#1[#2]{%
+  \def\pn@fs@name{#1}%
+  \pn@fs@italicfalse \pn@fs@uprightfalse
+  \def\pn@fs@slant{}\def\pn@fs@path{}\def\pn@fs@italicfont{}%
+  \def\pn@fs@boldfont{}\def\pn@fs@bolditalicfont{}\def\pn@fs@fakebold{}%
+  \pn@fs@nofakeboldfalse \pn@fs@usingfakeboldfalse
+  \setkeys{pnfont}{#2}%
+  \global\advance\pn@fcount\@ne
+  % 真斜体判定（供默认路径第一轮候选用，见下 famRI 段落）：
+  %   upright 给了 → 明确声明"这个字体不参与斜体判断"，不探测、不建真斜体候选；
+  %   italic 给了 → 直接信用户，不探测；
+  %   fakeslant 给了 → 直接判定没有真斜体，不探测（尊重"不用管、直接假斜"的明确要求）；
+  %   三者都没给（新的简化默认路径）→ 自动探测，见下方探测块。
+  \pn@fs@hasrealitfalse
+  \ifpn@fs@upright\else
+    \ifpn@fs@italic
+      \pn@fs@hasrealittrue
+    \else
+      \ifx\pn@fs@slant\@empty
+        % Italic 自动探测：照抄 Bold 自动探测原理（下方 boldprobe 段落），换成查
+        % NFSS 是否登记了该族的 /m/it（正常字重、斜体字形）存在性，不触发 \itshape、
+        % 不产生警告。实测 8 款真实字体（4 正 4 反）100% 准确，见
+        % .dev/tests/runtime-fallback/probe-italic-detect.tex。
+        \begingroup
+          \edef\x{\endgroup
+            \noexpand\newfontfamily\expandafter\noexpand
+              \csname pn@itprobe\the\pn@fcount\endcsname
+              {\pn@fs@name}[\ifx\pn@fs@path\@empty\else Path=\pn@fs@path,\fi]}%
+          \x
+          \begingroup
+            \csname pn@itprobe\the\pn@fcount\endcsname
+            \xdef\pn@ip@fam{\f@family}\xdef\pn@ip@enc{\f@encoding}%
+          \endgroup
+        \expandafter\ifx\csname\pn@ip@enc/\pn@ip@fam/m/it\endcsname\relax\else
+          \pn@fs@hasrealittrue
+        \fi
+      \fi
+    \fi
+  \fi
+  \ifpn@fs@hasrealit\pn@fs@italictrue\else\pn@fs@italicfalse\fi
+  % 记录本族的斜体策略，供 \pn@refreshdegree 日后（字号命令触发时）按显式族索引查询——
+  % \ifpn@fs@italic 本身是全局共享单值，注册完成后即被下一次 \registerfont 调用覆盖，
+  % 无法在事后按族区分，必须每族各存一份。用 \edef 存字符串 "1"/"0"、判断时用 \ifnum
+  % （TeX 原语），而非动态 \newif（\csname ifpn@italic<N>\endcsname 这种间接构造在某些
+  % 跳读场景下无法被正确识别，历史踩坑见 known_pits.md）。
+  \expandafter\edef\csname pn@italicflag\the\pn@fcount\endcsname{\ifpn@fs@italic 1\else 0\fi}
+  % famRI/famFS（默认路径两轮候选）是否为本族建过，同样按索引各存一份，供
+  % \pn@refreshonefam 日后刷新尺寸时判断要不要跟着重选（未建过的索引没有对应族号，
+  % \csname pn@famRI<N>\endcsname 会是 \relax，直接选族会报错，必须先查这个标记）。
+  \expandafter\edef\csname pn@hasrifam\the\pn@fcount\endcsname{\ifpn@fs@hasrealit 1\else 0\fi}
+  \expandafter\edef\csname pn@hasfsfam\the\pn@fcount\endcsname{\ifpn@fs@upright 0\else 1\fi}
+  % Bold 自动探测：用户未显式给 boldfont/bolditalicfont 时才介入。用一个临时探针族
+  % （名字/路径同本字体，其余特性无关，不必带）查 NFSS 是否已经登记了该族的 bold 形状
+  % （\csname<encoding>/<family>/b/n\endcsname 存在与否）——这是 fontspec 在
+  % \newfontfamily 定义期就已经确定的信息（试解析 Bold 字重成功与否），只是通常要等到
+  % \bfseries 真正选中时才会报警；这里提前查询同一份信息，不触发选中、不产生警告。
+  % 实测 9 个真实字体 100% 准确（见 .dev/unit-tests/v1-stress/d-sizes/probe-nfss-detect*.tex）。
+  % 没有 → 自动合成 FakeBold（默认强度 2，fakebold=<amount> 可覆盖，nofakebold 可关闭）。
+  \ifx\pn@fs@boldfont\@empty\ifx\pn@fs@bolditalicfont\@empty\ifpn@fs@nofakebold\else
+    \ifx\pn@fs@fakebold\@empty
+      \begingroup
+        \edef\x{\endgroup
+          \noexpand\newfontfamily\expandafter\noexpand
+            \csname pn@boldprobe\the\pn@fcount\endcsname
+            {\pn@fs@name}[\ifx\pn@fs@path\@empty\else Path=\pn@fs@path,\fi]}%
+      \x
+      \begingroup
+        \csname pn@boldprobe\the\pn@fcount\endcsname
+        \xdef\pn@bp@fam{\f@family}\xdef\pn@bp@enc{\f@encoding}%
+      \endgroup
+      \expandafter\ifx\csname\pn@bp@enc/\pn@bp@fam/b/n\endcsname\relax
+        % 家族里查不到 b/n 档，合成之前先按全名补找一次（见 \pn@findfullnameface：
+        % fontspec 可能把 Bold 解析回普通字重，如 Cambria）。只对系统字体名做（给了
+        % path= 的是文件名，全名查找不适用）；Bold 与 Bold Italic **两个都**确认找到
+        % 才采用，只找到一个就仍走合成，不引入"真粗 + 假粗斜"的混搭。
+        \pn@fs@fullnameboldfalse
+        \ifx\pn@fs@path\@empty
+          \pn@findfullnameface{\pn@fs@name}{Bold}{false}%
+          \let\pn@fs@ffbold\pn@ff@name
+          \pn@findfullnameface{\pn@fs@name}{Bold Italic}{true}%
+          \ifx\pn@fs@ffbold\@empty\else\ifx\pn@ff@name\@empty\else
+            \let\pn@fs@boldfont\pn@fs@ffbold
+            \let\pn@fs@bolditalicfont\pn@ff@name
+            \pn@fs@fullnameboldtrue
+          \fi\fi
+        \fi
+        \ifpn@fs@fullnamebold\else
+          \def\pn@fs@fakebold{2}%
+          \pn@fs@usingfakeboldtrue
+        \fi
+      \fi
+    \else
+      \pn@fs@usingfakeboldtrue
+    \fi
+    \ifpn@fs@usingfakebold
+      \edef\pn@fs@boldfont{\pn@fs@name}%
+      \edef\pn@fs@bolditalicfont{\pn@fs@name}%
+    \fi
+  \fi\fi\fi
+  % 用户只给了 boldfont= / bolditalicfont= 之一（2026-11-03）：上面的探测整段跳过，另一个字面就没人找了——Cambria
+  % 这类字体按家族名找不到粗体（.ttc），粗体档会拿到 fontspec 退回的普通字重（.dev/tests/register-bold/）。只管缺的
+  % 那一个：NFSS 没登记就按全名补找，找到就用；粗体找不到时只给粗体合成粗，不碰用户指定的粗斜（上面"两个都找到
+  % 才采用"是防真粗 + 合成粗斜混搭，用户自己指定了一个时不适用）。
+  \def\pn@fs@boldonlyfake{}%
+  \ifx\pn@fs@boldfont\@empty
+    \ifx\pn@fs@bolditalicfont\@empty\else\pn@fs@findonemissing{b/n}{Bold}{false}{bf}\fi
+  \else
+    \ifx\pn@fs@bolditalicfont\@empty\pn@fs@findonemissing{b/it}{Bold Italic}{true}{bi}\fi
+  \fi
+  % feat@base：Path=/ItalicFont=/BoldFont=/BoldItalicFont=，不含 FakeSlant（FakeSlant 单独存
+  % feat@slant，只在默认斜体链的三档族里附加；正体族/粗体族用的字体对象永远不带斜化）。
+  \def\pn@feat@base{}%
+  \ifx\pn@fs@path\@empty\else\edef\pn@feat@base{Path=\pn@fs@path,}\fi
+  \ifx\pn@fs@italicfont\@empty\else
+    \edef\pn@feat@base{\pn@feat@base ItalicFont=\pn@fs@italicfont,}\fi
+  \ifx\pn@fs@boldfont\@empty\else
+    \edef\pn@feat@base{\pn@feat@base BoldFont=\pn@fs@boldfont,}\fi
+  \ifx\pn@fs@bolditalicfont\@empty\else
+    \edef\pn@feat@base{\pn@feat@base BoldItalicFont=\pn@fs@bolditalicfont,}\fi
+  \ifx\pn@fs@boldonlyfake\@empty\else
+    \edef\pn@feat@base{\pn@feat@base BoldFont=\pn@fs@name,
+      BoldFeatures={FakeBold=\ifx\pn@fs@fakebold\@empty 2\else\pn@fs@fakebold\fi},}\fi
+  \ifpn@fs@usingfakebold
+    \edef\pn@feat@base{\pn@feat@base
+      BoldFeatures={FakeBold=\pn@fs@fakebold},BoldItalicFeatures={FakeBold=\pn@fs@fakebold},}%
+  \fi
+  % t/s/ss 永远建成干净基础字族，不烘焙任何斜化——FakeSlant 改到下面单独的 famFS 族
+  % （见"默认路径两轮候选"段落），t/s/ss 只作为 famU/famB/famBI/famRI 共同的选族来源。
+  \pn@deffam{t}{}%
+  \pn@deffam{s}{Scale=0.7,}%
+  \pn@deffam{ss}{Scale=0.5,}%
+  \expandafter\chardef\csname pn@fam\the\pn@fcount\endcsname\pn@famnext
+  \pn@famtaken
+  \pn@assignfam{t}{\textfont}%
+  \pn@assignfam{s}{\scriptfont}%
+  \pn@assignfam{ss}{\scriptscriptfont}%
+  % ---- 默认路径两轮候选（合并原"层2/层3"，见 known_pits.md/observations.md 记录）----
+  % 第一轮：探测到/声明真斜体 → 复用刚建好的干净 t/s/ss，itshape 选中即得真斜体字形，
+  % 不需要加载任何新字体文件。
+  \ifpn@fs@hasrealit
+    \expandafter\chardef\csname pn@famRI\the\pn@fcount\endcsname\pn@famnext
+    \pn@famtaken
+    \pn@assignital{t}{\textfont}{\csname pn@famRI\the\pn@fcount\endcsname}%
+    \pn@assignital{s}{\scriptfont}{\csname pn@famRI\the\pn@fcount\endcsname}%
+    \pn@assignital{ss}{\scriptscriptfont}{\csname pn@famRI\the\pn@fcount\endcsname}%
+    \ifpn@fs@isfinal
+      \directlua{xenomath.set_final_realitalic_fam(%
+        \number\csname pn@famRI\the\pn@fcount\endcsname)}%
+    \else
+      \directlua{xenomath.register_default_realitalic(%
+        \number\csname pn@famRI\the\pn@fcount\endcsname)}%
+    \fi
+  \else
+    % 最终兜底是"替换"：新字体没有真斜体（fakeslant= / upright / 字体本身无斜体）时清掉这一边旧兜底的真斜体档，
+    % 否则裸打仍先落旧的 NewCM 真斜体（2026-11-22 task-026 冷审第八轮；其余几档每次都覆盖，只有这一档是条件写）
+    \ifpn@fs@isfinal
+      \directlua{xenomath.set_final_realitalic_fam(nil)}%
+    \fi
+  \fi
+  % 第二轮：upright 声明 → 直接复用干净 t（不烘焙假斜，尊重"永远不斜"的声明）；否则
+  % 无论有没有真斜体，都额外建一份 FakeSlant 烘焙版兜底——即使第一轮命中了真斜体，
+  % 也可能有个别字符真斜体字重恰好缺、但正体字重有（已用真实数据验证：Cambria 正文
+  % 常规字重有 hbar U+210F，斜体字重 cambriai.ttf 没有），假斜兜底能把这类字符救回来。
+  \ifpn@fs@upright
+    \ifpn@fs@isfinal
+      \directlua{xenomath.set_final_fakeslant_fam(%
+        \number\csname pn@fam\the\pn@fcount\endcsname)}%
+    \else
+      \directlua{xenomath.register_default_fakeslant(%
+        \number\csname pn@fam\the\pn@fcount\endcsname)}%
+    \fi
+  \else
+    \edef\pn@fs@slantamt{\ifx\pn@fs@slant\@empty 0.2\else\pn@fs@slant\fi}%
+    \pn@deffam{fsl}{FakeSlant=\pn@fs@slantamt,}%
+    \pn@deffam{fsls}{FakeSlant=\pn@fs@slantamt,Scale=0.7,}%
+    \pn@deffam{fslss}{FakeSlant=\pn@fs@slantamt,Scale=0.5,}%
+    \expandafter\chardef\csname pn@famFS\the\pn@fcount\endcsname\pn@famnext
+    \pn@famtaken
+    \pn@assignplain{fsl}{\textfont}{\csname pn@famFS\the\pn@fcount\endcsname}%
+    \pn@assignplain{fsls}{\scriptfont}{\csname pn@famFS\the\pn@fcount\endcsname}%
+    \pn@assignplain{fslss}{\scriptscriptfont}{\csname pn@famFS\the\pn@fcount\endcsname}%
+    \ifpn@fs@isfinal
+      \directlua{xenomath.set_final_fakeslant_fam(%
+        \number\csname pn@famFS\the\pn@fcount\endcsname)}%
+    \else
+      \directlua{xenomath.register_default_fakeslant(%
+        \number\csname pn@famFS\the\pn@fcount\endcsname)}%
+    \fi
+  \fi
+  % registry-chain 模式用：把本族的真斜体/假斜体族号按"同一物理字体"配对记账（前两次
+  % 注册各自独立，不知道哪个真斜体条目对应哪个假斜体条目）。始终注册（不管当前
+  % fallback-priority 是不是 registry-chain），default/true-design 模式不会读取
+  % M.default_paired，多存一份数据的运行时代价可忽略不计（注册期一次性开销）。
+  % final-fallback 跳过这次登记：registry-chain 模式复用同一对 M.final_realitalic_fam/
+  % M.final_fakeslant_fam 标量（fix() 已在 registry-chain 分支里查询），不需要独立的
+  % paired 结构，见上方 \newif\ifpn@fs@isfinal 处注释。
+  \ifpn@fs@isfinal\else
+    \directlua{xenomath.register_default_paired(%
+      \ifpn@fs@hasrealit\number\csname pn@famRI\the\pn@fcount\endcsname\else false\fi,%
+      \ifpn@fs@upright\number\csname pn@fam\the\pn@fcount\endcsname
+      \else\number\csname pn@famFS\the\pn@fcount\endcsname\fi)}%
+  \fi
+  % 记录本族是否需要专门未斜化对象（供下面的正体/粗体数学族用）：italic/upright 策略下
+  % t/s/ss 本身不带斜化（\itshape 只在 \pn@assignfam/\pn@refreshdegree 数学侧选中时才按需
+  % 追加），直接复用，不必另建；fakeslant 策略下 FakeSlant 烘焙进 t/s/ss 字体定义，永久是
+  % 斜的，必须单建一组不带 FakeSlant 的 u/us/uss。
+  \expandafter\edef\csname pn@slantflag\the\pn@fcount\endcsname{\ifx\pn@fs@slant\@empty 0\else 1\fi}
+  \ifx\pn@fs@slant\@empty\else
+    \pn@deffam{u}{}%
+    \pn@deffam{us}{Scale=0.7,}%
+    \pn@deffam{uss}{Scale=0.5,}%
+  \fi
+  % 正体族（\mathrm/\mathup 重指目标）+ 粗体族（\mathbf 重指目标）：复用上面已经建好的
+  % 未斜化字体对象，不重新加载任何字体文件，只是再分配两组族号 + 初始赋值（同一批
+  % \check@mathfonts 刷新联动尺寸，见 \pn@refreshoneUB）。
+  \expandafter\chardef\csname pn@famU\the\pn@fcount\endcsname\pn@famnext
+  \pn@famtaken
+  \expandafter\chardef\csname pn@famB\the\pn@fcount\endcsname\pn@famnext
+  \pn@famtaken
+  \pn@refreshoneUB{\the\pn@fcount}%
+  \ifpn@fs@isfinal
+    \directlua{xenomath.set_final_upright_fam(%
+      \number\csname pn@famU\the\pn@fcount\endcsname)}%
+    \directlua{xenomath.set_final_bold_fam(%
+      \number\csname pn@famB\the\pn@fcount\endcsname)}%
+  \else
+    \directlua{xenomath.register_family_upright(%
+      \number\csname pn@famU\the\pn@fcount\endcsname)}%
+    \directlua{xenomath.register_family_bold(%
+      \number\csname pn@famB\the\pn@fcount\endcsname)}%
+  \fi
+  % \mathbfit 第 2 级（2026-10-06 重写，design-principles §5"四轮"）：按质量分轮扫全链——
+  % ① 有真粗斜的 ② 有真斜的（+合成粗）③ 有真粗的（+合成斜）④ 都合成。2026-10-08（Phase 4a
+  % 条目 1b-3）起每个字体四档**能建的都建**（以前只建"最好那一档" + ④）：一个字体的真粗斜字重
+  % 缺某字、真斜字重有时，第②轮能用到它自己的"真斜 + 合成粗"。旧实现每字体一个粗斜体族，走
+  % 合成粗路径时建出来的其实是**正体**加粗（没斜），2026-10-06 已修掉。
+  % 建族用干净的特性（Path=/ItalicFont=/真的 BoldFont=/BoldItalicFont=，不带合成粗）；字体已被
+  % 上面成功加载过，不再 \IfFontExistsTF 门禁。upright 声明的字体不建新族：直接用它的粗体族
+  % （真粗 → 第③轮，合成粗 → 第④轮），保持"永远不斜"。
+  \edef\pn@bfitlvl@opts{%
+    \ifx\pn@fs@path\@empty\else Path=\pn@fs@path,\fi
+    \ifx\pn@fs@italicfont\@empty\else ItalicFont=\pn@fs@italicfont,\fi
+    \ifpn@fs@usingfakebold\else
+      \ifx\pn@fs@boldfont\@empty\else BoldFont=\pn@fs@boldfont,\fi
+      \ifx\pn@fs@bolditalicfont\@empty\else BoldItalicFont=\pn@fs@bolditalicfont,\fi
+    \fi}%
+  % 四档族号 \pn@bfitlvl@tierI…IV（宏名不能带数字），-1 = 没有这一档
+  \def\pn@bfitlvl@tierI{-1}\def\pn@bfitlvl@tierII{-1}%
+  \def\pn@bfitlvl@tierIII{-1}\def\pn@bfitlvl@tierIV{-1}%
+  \ifpn@fs@upright
+    \ifpn@fs@usingfakebold
+      \edef\pn@bfitlvl@tierIV{\number\csname pn@famB\the\pn@fcount\endcsname}%
+    \else
+      \edef\pn@bfitlvl@tierIII{\number\csname pn@famB\the\pn@fcount\endcsname}%
+    \fi
+  \else
+    \let\pn@af@slant\pn@fs@slantamt   % 第③④档的合成斜用注册的 fakeslant=（上面斜体链同一个值）
+    \pn@buildface{bfitl2bi\the\pn@fcount}{\pn@fs@name}{\pn@bfitlvl@opts}{bi}{0}%
+    \let\pn@bfitlvl@tierI\pn@bf@fam
+    \ifpn@fs@hasrealit
+      \pn@buildface{bfitl2itfb\the\pn@fcount}{\pn@fs@name}{\pn@bfitlvl@opts}{itfb}{0}%
+      \let\pn@bfitlvl@tierII\pn@bf@fam
+    \fi
+    \pn@buildface{bfitl2bfs\the\pn@fcount}{\pn@fs@name}{\pn@bfitlvl@opts}{bfs}{0}%
+    \let\pn@bfitlvl@tierIII\pn@bf@fam
+    \pn@buildface{bfitl2fsfb\the\pn@fcount}{\pn@fs@name}{\pn@bfitlvl@opts}{fsfb}{0}%
+    \let\pn@bfitlvl@tierIV\pn@bf@fam
+    \def\pn@af@slant{0.2}%
+  \fi
+  % 码位版（注册的是数学字体时才可能命中，不另建族）：① 正体族查粗斜码位；② 合成粗族（famB，
+  % 仅当它是合成粗时）查斜体码位；③ 合成斜族查粗体码位
+  \directlua{xenomath.register_bfit_font{
+    tiers = {\pn@bfitlvl@tierI, \pn@bfitlvl@tierII, \pn@bfitlvl@tierIII, \pn@bfitlvl@tierIV},
+    plain = \number\csname pn@famU\the\pn@fcount\endcsname,
+    fb = \ifpn@fs@usingfakebold\number\csname pn@famB\the\pn@fcount\endcsname\else -1\fi,
+    fs = \ifpn@fs@upright -1\else\number\csname pn@famFS\the\pn@fcount\endcsname\fi,
+    final = \ifpn@fs@isfinal true\else false\fi}}%
+  }
+
+% 本包不再提供任何默认后备字体注册（罕见文字层面）——具体用什么罕见文字后备字体是
+% 消费文档自己的需求（如物理符号约定），不应该由包替用户决定。`\registerfont` 机制
+% 本身保留，用户按需自行注册（TEXMF/系统按名注册，或 [path=...] 项目自带路径注册
+% 均可）；New Computer Modern 广覆盖兜底见下方 \registerfont[final-fallback] 默认调用。
+\directlua{xenomath.enable()}
+
+% \registerfont[<mode>, <特性键...>]{<字体名或文件>}：统一入口，取代旧的
+%   \addnotationfont/default-fallback= 两套分散接口（搭档另由 \setcompanion 管，2026-11-08 起）。<mode> 二选一，跟
+%   <特性键>（italic/fakeslant=.../upright/path=.../italicfont=.../boldfont=.../
+%   bolditalicfont=.../fakebold=.../nofakebold）并列在同一个 pnfont keyval 家族、
+%   同一个 [...] 里一次性处理，不需要拆两层方括号：
+%   - add-fallback（默认，不给 mode 键即此）：等价于旧 \addnotationfont，注册进
+%     "按调用顺序排队"的后备字体链，逻辑完全不变，见 \pn@addnf。
+%   - final-fallback：注册/替换"最终兜底"——跟调用顺序无关，任何时候调用都保证排在
+%     所有 add-fallback 候选之后才被尝试（独立单值槽位，见 xenomath-runtime.lua
+%     的 M.final_*_fam），见下方 \pn@registerfinalfallback。字体名给 None/Null/
+%     Remove（大小写不敏感）表示清空最终兜底，不消耗字体族号。
+%   - ~~register-companion~~：2026-11-08 删除（Phase 4a 条目 4），改用 \setcompanion{X}；写了报错提示。
+% ===== \registerfont 分发（2026-11-02，Phase 4a 条目 2-1，design-principles §6"注册规则"）=====
+% 1. 字体本身必须存在（给了 path= 查那个文件，否则按名字查），不存在只报**一条**本包错误
+%    （以前直接进 \pn@addnf，刷约 70 条 fontspec 错误，deferred §0）；名字不是字体但是家族总称
+%    （DejaVu、Latin Modern…）就展开成双向表里的两个成员。
+% 2. 写了 [serif] / [sans] / 两个 → 字体本身进那条（几条）链，不找搭档。
+% 3. 都没写 → 选中字体读它自己的家族名，按 双向表 → 命名规律 → 单表 → 字体自报 判断哪一边
+%    （xenomath.classify_current）；判断不出报错请用户写键。本身进那一边；有搭档且装了 →
+%    搭档进另一边，带上描述"怎么用"的键（fakeslant / upright / fakebold / nofakebold），不带指向
+%    具体文件的键（path / italicfont / boldfont / bolditalicfont）。
+% 双向表成员被注册时先带上表里的默认键（如 NewCM 的 italicfont=，钉 10 pt），用户的键排在后面、会覆盖。
+\newif\ifpn@fexists \newif\ifpn@reg@final \newif\ifpn@ru@any
+\def\pn@fs@reset{%
+  \pn@fs@italicfalse \pn@fs@uprightfalse \pn@fs@nofakeboldfalse
+  \pn@fs@sideseriffalse \pn@fs@sidesansfalse \pn@fs@sidemonofalse
+  \def\pn@fs@slant{}\def\pn@fs@path{}\def\pn@fs@italicfont{}%
+  \def\pn@fs@boldfont{}\def\pn@fs@bolditalicfont{}\def\pn@fs@fakebold{}}
+% 键给出的边：serif / sans / mono 的逗号列表（如 serif,mono），空 = 没写（2026-11-08 起是列表，以前是 serif / sans / both）
+\def\pn@regsidekey{%
+  \ifpn@fs@sideserif serif\ifpn@fs@sidesans,sans\fi\ifpn@fs@sidemono,mono\fi
+  \else\ifpn@fs@sidesans sans\ifpn@fs@sidemono,mono\fi
+  \else\ifpn@fs@sidemono mono\fi\fi\fi}
+\def\pn@fontexists#1{%
+  \ifx\pn@fs@path\@empty
+    \IfFontExistsTF{#1}{\pn@fexiststrue}{\pn@fexistsfalse}%
+  \else
+    \ifnum\directlua{tex.sprint(lfs.isfile("\luaescapestring{\pn@fs@path #1}") and 1 or 0)}=1
+      \pn@fexiststrue\else\pn@fexistsfalse\fi
+  \fi}
+% 注册一个字体进 #1（serif / sans / mono 的逗号列表）的链：#2 字体，#3 键
+% 只进等宽链（#1 = mono）时走 \pn@regmono，只建一个正体族（2026-11-08 条目 2b）；否则照旧 \pn@addnf，
+% 列表里有 mono 时它的正体族顺带进等宽链（xenomath.register_family_upright）。
+% \ifpn@reg@nonmono：这次注册碰了衬线 / sans；\ifpn@reg@serif：碰了衬线（\pn@registerfinalfallback 据此决定要不要去掉
+% NewCM Math 第二档——它只属衬线链，2026-11-21 task-021 起只看衬线，以前看 nonmono，只换 sans 兜底也会把它去掉）。
+\newif\ifpn@reg@nonmono \newif\ifpn@reg@mono \newif\ifpn@reg@serif
+\def\pn@regone#1#2#3{%
+  \ifnum\directlua{xenomath.sides_mono_only("#1")}=1
+    \pn@regmono{#2}%
+  \else
+    \global\pn@reg@nonmonotrue
+    \ifnum\directlua{xenomath.sides_has_serif("#1")}=1 \global\pn@reg@seriftrue\fi
+    \edef\pn@ro@member{\directlua{xenomath.member_opts("\luaescapestring{#2}")}}%
+    \directlua{xenomath.set_reg_sides("#1")}%
+    \ifpn@reg@final\pn@fs@isfinaltrue\fi
+    \expandafter\pn@regone@addnf\expandafter{\pn@ro@member}{#2}{#3}%
+    \pn@fs@isfinalfalse
+    \directlua{xenomath.set_reg_sides("serif")}%
+  \fi}
+\def\pn@regone@addnf#1#2#3{\pn@addnf{#2}[#1,#3]}
+% 只进等宽链：一个正体族（三档尺寸 + 字号跟随，同第 1 级角色族的 \pn@buildface）。键里只有 path= 有用（斜体 / 粗体
+% 相关的键对等宽链没意义，忽略）。字体是否存在调用方已查过，不再门禁。
+\newcount\pn@monocount
+\def\pn@regmono#1{%
+  \global\pn@reg@monotrue
+  \global\advance\pn@monocount\@ne
+  \edef\pn@rm@opts{\ifx\pn@fs@path\@empty\else Path=\pn@fs@path\fi}%
+  \edef\pn@tmp{\noexpand\pn@buildface{monoreg\the\pn@monocount}{#1}{\pn@rm@opts}{plain}{0}}\pn@tmp
+  \ifnum\pn@bf@fam<0 \else
+    \ifpn@reg@final
+      \directlua{xenomath.set_final_mono(\pn@bf@fam)}%
+    \else
+      \directlua{xenomath.register_mono(\pn@bf@fam)}%
+    \fi
+  \fi}
+\def\pn@regdispatch#1#2{%
+  \edef\pn@rd@side{\pn@regsidekey}%
+  \edef\pn@cp@opts{%
+    \ifx\pn@fs@slant\@empty\else fakeslant=\pn@fs@slant,\fi
+    \ifpn@fs@upright upright,\fi
+    \ifx\pn@fs@fakebold\@empty\else fakebold=\pn@fs@fakebold,\fi
+    \ifpn@fs@nofakebold nofakebold,\fi}%
+  \pn@fontexists{#1}%
+  \ifpn@fexists\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+    {\ifx\pn@rd@side\@empty\expandafter\@firstoftwo\else\expandafter\@secondoftwo\fi
+       {\pn@regclassify{#1}{#2}}%
+       {\pn@regone{\pn@rd@side}{#1}{#2}}}%
+    {\pn@regumbrella{#1}{#2}}}
+% 选中字体（组内），让 Lua 读它的家族名 / 文件判断边、找搭档
+\def\pn@clsselect#1#2{%
+  \begingroup\fontspec{#1}[#2]\directlua{xenomath.classify_current("\luaescapestring{#1}")}\endgroup}
+\def\pn@regclassify#1#2{%
+  \begingroup\edef\x{\endgroup\noexpand\pn@clsselect{#1}{\ifx\pn@fs@path\@empty\else Path=\pn@fs@path\fi}}\x
+  \edef\pn@rc@side{\directlua{xenomath.cls_field("side")}}%
+  \edef\pn@rc@cp{\directlua{xenomath.cls_field("cp")}}%
+  \ifx\pn@rc@side\@empty
+    \PackageError{xenomath}{\string\registerfont: can't tell whether `#1'\MessageBreak
+      is a serif, a sans or a monospaced font}{Say which fallback chain(s) it should serve:\MessageBreak
+      \string\registerfont[serif]{#1}, \string\registerfont[sans]{#1},\MessageBreak
+      \string\registerfont[mono]{#1} or a combination such as\MessageBreak
+      \string\registerfont[sans,serif]{#1}. Nothing was registered for it.}%
+  \else
+    \pn@regone{\pn@rc@side}{#1}{#2}%
+    \ifx\pn@rc@cp\@empty\else
+      % Lua 吐出的字符串是"其他"类字符，不能跟字面 serif 用 \ifx 比，另一边也由 Lua 给；
+      % 键要先展开（直接传 \pn@cp@opts 宏，keyval 会把宏名当键名）
+      \edef\pn@rc@call{\noexpand\pn@regone{\directlua{xenomath.cls_field("other")}}%
+        {\pn@rc@cp}{\pn@cp@opts}}%
+      \IfFontExistsTF{\pn@rc@cp}{\pn@rc@call}{}%
+    \fi
+  \fi}
+% 名字不是装了的字体：家族总称就展开，否则报"找不到"（附名字相近的表成员）
+\def\pn@regumbrella#1#2{%
+  \edef\pn@ru@serif{\directlua{xenomath.umbrella_member("\luaescapestring{#1}","serif")}}%
+  \edef\pn@ru@sans{\directlua{xenomath.umbrella_member("\luaescapestring{#1}","sans")}}%
+  \ifx\pn@ru@serif\@empty
+    \edef\pn@ru@near{\directlua{xenomath.near_names("\luaescapestring{#1}")}}%
+    \PackageError{xenomath}{\string\registerfont: font `#1' not found%
+      \ifx\pn@ru@near\@empty\else;\MessageBreak similar names: \pn@ru@near\fi}%
+      {It is not installed, or not where path= points. Nothing was registered for it.}%
+  \else
+    \edef\pn@ru@filekeys{\pn@fs@path\pn@fs@italicfont\pn@fs@boldfont\pn@fs@bolditalicfont}%
+    \ifx\pn@ru@filekeys\@empty
+      \pn@regumbrella@go{#1}{#2}%
+    \else
+      \PackageError{xenomath}{\string\registerfont: `#1' is a family name\MessageBreak
+        standing for \pn@ru@serif\space and \pn@ru@sans}{path=, italicfont=, boldfont= and
+        bolditalicfont= point at one specific file;\MessageBreak register the font you mean by its own name.}%
+    \fi
+  \fi}
+\def\pn@regumbrella@go#1#2{%
+  \ifx\pn@rd@side\@empty
+    \pn@ru@anyfalse
+    \IfFontExistsTF{\pn@ru@serif}{\pn@ru@anytrue\pn@regone{serif}{\pn@ru@serif}{#2}}{}%
+    \IfFontExistsTF{\pn@ru@sans}{\pn@ru@anytrue\pn@regone{sans}{\pn@ru@sans}{#2}}{}%
+    \ifpn@ru@any\else
+      \PackageError{xenomath}{\string\registerfont: neither \pn@ru@serif\space nor
+        \pn@ru@sans\MessageBreak is installed (`#1')}{Nothing was registered.}%
+    \fi
+  \else
+    \ifpn@fs@sideserif\pn@regumbrella@one{serif}{\pn@ru@serif}{#1}{#2}\fi
+    \ifpn@fs@sidesans\pn@regumbrella@one{sans}{\pn@ru@sans}{#1}{#2}\fi
+    % 家族总称不连带等宽成员（2026-11-08 条目 2b）：[mono] 要写等宽字体自己的名字
+    \ifpn@fs@sidemono
+      \PackageError{xenomath}{\string\registerfont[mono]: `#1' is a family name\MessageBreak
+        standing for \pn@ru@serif\space and \pn@ru@sans}{Register the monospaced font by its own name,
+        e.g. \string\registerfont[mono]{DejaVu Sans Mono}.\MessageBreak Nothing was registered for the mono chain.}%
+    \fi
+  \fi}
+\def\pn@regumbrella@one#1#2#3#4{%
+  \IfFontExistsTF{#2}{\pn@regone{#1}{#2}{#4}}%
+    {\PackageError{xenomath}{\string\registerfont: `#2' (the #1 member of `#3')\MessageBreak
+       is not installed}{Nothing was registered for it.}}}
+% 最终兜底 None 时清哪边：键给的那几边，没写 = 全部三边（2026-11-08 条目 2b 起含等宽；意思是"不要任何兜底"）
+\def\pn@regsidekeyorall{%
+  \ifpn@fs@sideserif\pn@regsidekey\else\ifpn@fs@sidesans\pn@regsidekey\else
+  \ifpn@fs@sidemono\pn@regsidekey\else all\fi\fi\fi}
+\ExplSyntaxOn
+\NewDocumentCommand \registerfont { O{} m }
+  {
+    \def\pn@fs@mode{add-fallback}%
+    \pn@fs@reset
+    \setkeys{pnfont}{#1}%
+    \str_if_eq:eeTF {\pn@fs@mode} {register-companion}
+      {
+        % 2026-11-08（Phase 4a 条目 4）删除：搭档改由 \setcompanion 按位置指定；留报错提示怎么改写
+        \PackageError{xenomath}
+          {\string\registerfont[register-companion]~has~been~removed}
+          {Write~\string\setcompanion{#2}~instead~(it~sets~the~companion~of~the~math~font~in~use).~
+           Nothing~was~registered.}
+      }
+      {
+        \str_if_eq:eeTF {\pn@fs@mode} {final-fallback}
+          { \pn@registerfinalfallback{#2}[#1] }
+          { \pn@reg@finalfalse \pn@regdispatch{#2}{#1} }
+      }
+  }
+% final-fallback：None/Null/Remove（大小写不敏感）清空 5 个槽位，不建任何字体族，
+% 不消耗族号；否则置位 \ifpn@fs@isfinal，调用现有 \pn@addnf 完整复用字体构建逻辑
+% （斜体/Bold 自动探测、FakeSlant/FakeBold 合成全部不变，只是 \pn@addnf 内 6 处登记
+% 调用改写单值槽位而非追加进链，见上方 \ifpn@fs@isfinal 各处分支），用完立即复位标志
+% （单次注册，不留脏状态）。再次调用（不管给什么值）直接替换旧槽位值——旧族号变成
+% 孤儿但无害（LuaTeX 没有释放族号的机制，\pn@famnext/\pn@fcount 只增不减，旧族仍会被
+% \pn@refreshallfams 尺寸联动扫到，纯粹极小性能浪费，不是渲染错误，这个权衡不做额外
+% 处理）。
+% 2026-11-02 起每边一个槽：键给哪边就清 / 换哪边，没写 = 两边（None）或"本身 + 搭档"（字体，
+% 走跟 add-fallback 同一个 \pn@regdispatch，只是登记进槽位）。
+% 2026-11-08（条目 2b）加等宽槽：不写键的 None 清三边；不写键的字体按判断结果——等宽字体只换等宽槽，别的照旧换
+% "本身 + 搭档"、不动等宽槽；[mono] 只动等宽槽。
+\cs_new_protected:Npn \pn@registerfinalfallback #1 [#2]
+  {
+    % 用户换掉 / 去掉兜底时，默认兜底附带的 NewCM Math 第二档也不要（见下方默认注册处；包自己那次调用之后才置 1）。
+    % 没动衬线槽时不算（衬线兜底没变），还原——以前只豁免了只动等宽槽，只动 sans 槽也会去掉它（2026-11-21 task-021）。
+    \let\pn@finalmath@saved\pn@finalmath@want
+    \gdef\pn@finalmath@want{0}
+    \str_case:enTF { \str_lowercase:n {#1} }
+      {
+        { none } { }
+        { null } { }
+        { remove } { }
+      }
+      {
+        \directlua{xenomath.clear_final_fallback("\pn@regsidekeyorall")}
+        \int_compare:nNnT { \directlua{xenomath.sides_has_serif("\pn@regsidekeyorall")} } = { 0 }
+          { \global\let\pn@finalmath@want\pn@finalmath@saved }
+      }
+      {
+        \global\pn@reg@nonmonofalse
+        \global\pn@reg@monofalse
+        \global\pn@reg@seriffalse
+        \pn@reg@finaltrue
+        \pn@regdispatch{#1}{#2}
+        \pn@reg@finalfalse
+        \ifpn@reg@serif \else \global\let\pn@finalmath@want\pn@finalmath@saved \fi
+      }
+  }
+% \setcompanion[<路线>, target=<系列>, scale=<数>]{<字体>|None}（2026-11-08，Phase 4a 条目 4，design-principles
+% "各指令"§0）：用户改第 1 级搭档的唯一入口，按**位置**指定（第 1 级以 \begin{document} 时层 0 实际字体为锚，
+% "这个位置的搭档是 X"，不按字体名配对；导言区任何位置都行）：
+% 两个维度各一个键（2026-11-09 用户定，以前路线是光秃秃的 sym / text 两个键）：
+%   target = rm | sf | tt   系列（\mathrm 一族 = 衬线 / \mathsf 一族 / \mathtt），不写 = rm
+%   route  = sym | text     路线（层 0 是公式字体 / 正文路线字体），不写 = sym
+%   \setcompanion{X}                       衬线 sym：公式字体的搭档（斜体链、\mathrm / \mathbf / \mathbfit 共用）
+%   [route=text]{X}                        衬线 text：正文路线字体（\setmathrm 的，不写 = 正文字体）的搭档
+%   [target=sf] / [target=sf, route=text]  sans 两个位置；[target=tt] 等宽（等宽 text 没有第 1 级）
+%   {None}（Null / Remove，大小写不敏感）   这个位置不要任何搭档，连表外后备也不用
+%   scale=<数>                             借字缩放，只给 sf / tt（衬线的建族宏各自写死三档尺寸）
+%   [fallback] / [fallback, target=sf]      表外档位后备（2026-11-02 起；sym / text 共用一个；等宽没有）
+% 用户指定的优先于内建表、不算表外后备（xenomath-runtime.lua 的 M.user_companions）。不合法的组合 / 字体没装：
+% 一条本包错误、什么都不设。同一个位置写多次以最后一次为准。只能在导言区用。
+% 键先后不限；l3keys 解析（2026-11-08 前是去空格后整串匹配三种写法）。
+\bool_new:N \g_pn_docstarted_bool
+\AddToHook{begindocument/before}{\bool_gset_true:N \g_pn_docstarted_bool}
+\bool_new:N \l_pn_sc_text_bool
+\bool_new:N \l_pn_sc_fallback_bool
+\tl_new:N \l_pn_sc_target_tl
+\tl_new:N \l_pn_sc_route_tl
+\tl_new:N \l_pn_sc_scale_tl
+\tl_new:N \l_pn_sc_err_tl
+\tl_new:N \l_pn_sc_name_tl
+\keys_define:nn { pn / setcompanion }
+  {
+    fallback .bool_set:N = \l_pn_sc_fallback_bool ,
+    target   .tl_set:N   = \l_pn_sc_target_tl ,
+    route    .tl_set:N   = \l_pn_sc_route_tl ,
+    scale    .tl_set:N   = \l_pn_sc_scale_tl ,
+    unknown  .code:n     =
+      { \tl_if_empty:NT \l_pn_sc_err_tl { \tl_set:Nx \l_pn_sc_err_tl { unknown~key~`\l_keys_key_str' } } } ,
+  }
+% 条件 #1 成立且还没记过错误 → 记下 #2（只报第一条）
+\cs_new_protected:Npn \pn_sc_fail:nn #1#2
+  { \bool_if:nT {#1} { \tl_if_empty:NT \l_pn_sc_err_tl { \tl_set:Nn \l_pn_sc_err_tl {#2} } } }
+\cs_new_protected:Npn \pn_sc_check:
+  {
+    \exp_args:NV \str_case:nnF \l_pn_sc_target_tl { { } { } { rm } { } { sf } { } { tt } { } }
+      { \pn_sc_fail:nn { \c_true_bool } { target~must~be~rm,~sf~or~tt } }
+    \exp_args:NV \str_case:nnF \l_pn_sc_route_tl { { } { } { sym } { } { text } { } }
+      { \pn_sc_fail:nn { \c_true_bool } { route~must~be~sym~or~text } }
+    % target=rm 跟不写一样（下面按"空 = 衬线"判断）
+    \str_if_eq:eeT { \l_pn_sc_target_tl } { rm } { \tl_clear:N \l_pn_sc_target_tl }
+    \bool_set:Nn \l_pn_sc_text_bool { \str_if_eq_p:ee { \l_pn_sc_route_tl } { text } }
+    \bool_set:Nn \l_tmpa_bool { \str_if_eq_p:ee { \l_pn_sc_target_tl } { tt } }
+    \bool_set:Nn \l_tmpb_bool { ! \tl_if_empty_p:N \l_pn_sc_scale_tl }
+    \pn_sc_fail:nn { \l_pn_sc_fallback_bool && ! \tl_if_empty_p:N \l_pn_sc_route_tl }
+      { the~fallback~serves~both~routes;~drop~route= }
+    \pn_sc_fail:nn { \l_pn_sc_fallback_bool && \l_tmpa_bool }
+      { \string\mathtt\c_space_tl has~no~fallback~(off~the~pairing~table~it~has~no~level~1) }
+    \pn_sc_fail:nn { \l_pn_sc_text_bool && \l_tmpa_bool }
+      { \string\mathtt\c_space_tl has~no~level~1~on~route=text }
+    \pn_sc_fail:nn { \l_tmpb_bool && \tl_if_empty_p:N \l_pn_sc_target_tl }
+      { scale=~is~only~for~target=sf~or~target=tt }
+    \pn_sc_fail:nn { \l_tmpb_bool && \l_pn_sc_fallback_bool } { scale=~is~not~used~with~fallback }
+    \bool_if:NT \l_tmpb_bool
+      {
+        \int_compare:nNnF
+          { \directlua{xenomath.is_positive_number("\luaescapestring{\l_pn_sc_scale_tl}")} } = { 1 }
+          { \pn_sc_fail:nn { \c_true_bool } { scale=~must~be~a~positive~number } }
+      }
+  }
+% 写进 Lua：后备 → 两个后备槽；否则 → 位置 <系列>_<路线>（rm / sf / tt × sym / text）
+\cs_new_protected:Npn \pn_sc_store:
+  {
+    \bool_if:NTF \l_pn_sc_fallback_bool
+      {
+        \tl_if_empty:NTF \l_pn_sc_target_tl
+          { \directlua{xenomath.set_companion_backup("\luaescapestring{\l_pn_sc_name_tl}")} }
+          { \directlua{xenomath.set_sans_companion_backup("\luaescapestring{\l_pn_sc_name_tl}")} }
+      }
+      {
+        \directlua{xenomath.set_user_companion(
+          "\tl_if_empty:NTF \l_pn_sc_target_tl { rm } { \l_pn_sc_target_tl } _ \bool_if:NTF \l_pn_sc_text_bool { text } { sym }",
+          "\luaescapestring{\l_pn_sc_name_tl}", "\luaescapestring{\l_pn_sc_scale_tl}")}
+      }
+  }
+\NewDocumentCommand \setcompanion { O{} m }
+  {
+    \bool_if:NTF \g_pn_docstarted_bool
+      {
+        \PackageError{xenomath}
+          {\string\setcompanion\c_space_tl can~only~be~used~in~the~preamble}
+          {The~companion~fonts~are~resolved~at~\string\begin{document}.}
+      }
+      {
+        \group_begin:
+          \bool_set_false:N \l_pn_sc_text_bool
+          \bool_set_false:N \l_pn_sc_fallback_bool
+          \tl_clear:N \l_pn_sc_target_tl
+          \tl_clear:N \l_pn_sc_route_tl
+          \tl_clear:N \l_pn_sc_scale_tl
+          \tl_clear:N \l_pn_sc_err_tl
+          \keys_set:nn { pn / setcompanion } {#1}
+          \pn_sc_check:
+          \tl_if_empty:NTF \l_pn_sc_err_tl
+            {
+              \str_case:enTF { \str_lowercase:n {#2} }
+                { { none } { } { null } { } { remove } { } }
+                { \tl_clear:N \l_pn_sc_name_tl \pn_sc_store: }
+                {
+                  \IfFontExistsTF {#2}
+                    { \tl_set:Nn \l_pn_sc_name_tl {#2} \pn_sc_store: }
+                    {
+                      \PackageError{xenomath}
+                        {\string\setcompanion\c_colon_str\c_space_tl font~`#2'~not~found}
+                        {It~is~not~installed.~Nothing~was~set.}
+                    }
+                }
+            }
+            {
+              \PackageError{xenomath}
+                {\string\setcompanion[#1]:~\l_pn_sc_err_tl}
+                {Nothing~was~set.~Keys:~target=rm|sf|tt~(default~rm),~route=sym|text~
+                 (default~sym;~no~route=text~for~tt),~scale=<number>~(sf/tt~only),~fallback~
+                 (rm/sf,~no~route);~<font>~may~be~None.}
+            }
+        \group_end:
+      }
+  }
+\ExplSyntaxOff
+
+% 广覆盖兜底（默认自动注册，2026-07-19 引入，见 conversationlog）：包加载
+% 阶段直接调用一次 \registerfont[final-fallback]{...}——不再需要
+% \AtBeginDocument（旧 default-fallback= 选项靠这个时机保证"排在用户所有
+% \addnotationfont 之后"，新的独立槽位机制已经跟调用顺序无关，用户随时
+% \registerfont[final-fallback]{...} 都会正确替换）。跟"本包不自带任何后备字体"的
+% 原则不冲突——2026-07-17 那次删的是个人专属的稀有文字默认链，这里是一个广覆盖通用字体，
+% 不是针对某个具体生僻文字的个人选择。用户自己 \registerfont[final-fallback]{...}（换字体或
+% None 关闭）随时可以覆盖/替换。
+% 2026-11-02 由 Noto Serif 换成 New Computer Modern：一个字体就带希腊（含多音调）/西里尔/
+% 希伯来/切罗基/科普特/亚美尼亚/格鲁吉亚，且每种文字都有真斜体、粗体、粗斜；TeX 发行版里的
+% Noto Serif 只有拉丁/希腊/西里尔（其余文字是单独的 Noto 字体）。Noto 独有的只剩更偏的拉丁
+% 扩展 C/D/E、西里尔扩展 A/B/C（中世纪拉丁、古斯拉夫），需要的用户自己注册 Noto Serif。
+% 实测见 .dev/tests/newcm-final-fallback/。按名字加载时斜体会取到 NewCM08-Italic（8 pt 光学
+% 尺寸、Regular 字重，见 known_pits），所以斜体钉成 10 pt Book；正体/粗/粗斜按名字即对
+% （NewCM10-Book / Bold / BoldItalic）。没装就跳过并给一条警告——以前注释写"静默跳过"
+% 但实际没有门禁，不存在的字体会刷 70 条 fontspec 错误（同一份实测 p3-missing.tex）。
+% 2026-11-02（Phase 4a 条目 2-1）：不写键 = 衬线 NewCM 进衬线槽、它的双向表搭档 NewCM Sans 进 sans 槽
+% 一次设好两边；两边的斜体钉 10 pt 由双向表里的成员默认键带上（xenomath.member_opts，NewCM Sans
+% 按名字加载斜体同样落 8 pt，实测 .dev/tests/mathsf-impl/f1-sans-faces.tex），这里不再写 italicfont=。
+% 衬线最终兜底的第二档 NewCM Math（2026-11-03，用户定）：ℵ ℶ ℏ ℘ 这类"类字母符号"字体设计者一般只放进数学
+% 字体，NewCM 正文四个字面都没有（Noto Serif 有），text 路线遇到正文字体也没有它时就缺字。排在 NewCM 正文字面
+% 之后：正体 = Book、斜 = Book + 合成斜（数学字体没有斜体字面）、粗 = Bold 真粗、粗斜 = Bold + 合成斜。只跟默认
+% 兜底绑定：用户自己 \registerfont[final-fallback]{...}（换字体或 None）就不建（\pn@registerfinalfallback 里清
+% \pn@finalmath@want）。只进衬线链，sans 链不借。族在 \begin{document} 建（同其他第 1 级角色族）。
+\gdef\pn@finalmath@want{0}
+\def\pn@buildfinalmathrole#1#2#3{% #1 角色 #2 字体文件 #3 种类（plain / fs）
+  \pn@buildface{finalmath#1}{#2}{}{#3}{1}%
+  \ifnum\pn@bf@fam<0 \else\directlua{xenomath.set_final_math("#1", \pn@bf@fam)}\fi}
+\def\pn@buildfinalmath{%
+  \ifnum\pn@finalmath@want=1
+    \pn@buildfinalmathrole{up}{NewCMMath-Book.otf}{plain}%
+    \pn@buildfinalmathrole{fs}{NewCMMath-Book.otf}{fs}%
+    \pn@buildfinalmathrole{bf}{NewCMMath-Bold.otf}{plain}%
+    \pn@buildfinalmathrole{bfs}{NewCMMath-Bold.otf}{fs}%
+  \fi}
+\IfFontExistsTF{New Computer Modern}
+  {\registerfont[final-fallback]{New Computer Modern}\gdef\pn@finalmath@want{1}}
+  {\PackageWarningNoLine{xenomath}{%
+     Default final fallback font `New Computer Modern' not found;\MessageBreak
+     no final fallback is registered. Install the newcomputermodern\MessageBreak
+     package, or choose another font with\MessageBreak
+     \string\registerfont[final-fallback]{...}}}
+% 等宽链的最终兜底（2026-11-08，Phase 4a 条目 2b，design-principles §7）：NewCM Mono（希腊、西里尔、ϝ 都有，ℵ Ꭰ 没有）。
+% 钉 10 pt Book 文件：跟衬线兜底（按名字落 NewCM10-Book）同字重；按名字加载落 Regular（实测
+% .dev/tests/mathtt-impl/p1-names）。用户 [final-fallback, mono]{X} / [final-fallback]{<等宽字体>} 换，
+% [final-fallback, mono]{None} 去掉，不写键的 [final-fallback]{None} 连同衬线 / sans 一起去掉。
+\IfFontExistsTF{NewCMMono10-Book.otf}
+  {\registerfont[final-fallback, mono]{NewCMMono10-Book.otf}}
+  {\PackageWarningNoLine{xenomath}{%
+     Default monospaced final fallback `NewCMMono10-Book.otf'\MessageBreak
+     not found; \string\mathtt\space has no final fallback. Install the\MessageBreak
+     newcomputermodern package, or choose another font with\MessageBreak
+     \string\registerfont[final-fallback, mono]{...}}}
+
+% \mathbfit/整个 \sym... 系列插桩：这些命令对 fam 完全不产生信号（unicode-math 靠 Unicode
+% 样式码位替换或压根不处理，不换族），fix() 里的 fam 检测天生看不到。改用 LuaTeX attribute：
+% 向 unicode-math 内部样式切换 token list（g__um_switchto_<style>_tl，私有 API）追加局部
+% 赋值，标记随后建立的节点；unicode-math 自己的样式分组是标准 TeX group，局部赋值出组即
+% 失效，各 token list 独立赋值天然隔离，不需要 \global（探路证据见 .consult/tasks/
+% completed/task-002-mathbfit-signal-detection，`FINAL failures=0`，嵌套/隔离/公开命令
+% 定义不变均已实测确认）。注意 unicode-math 的 \setmathfont 会调用 \__um_init_alphabet:n，
+% 用 \tl_gclear_new:c 全局清空并重建这些 token list；因此包加载时的首次安装只覆盖尚未设字体
+% 的窗口，下面 hook \__um_setmathfont:nn 后还必须在每次字体设置完成后重装。各赋值各自
+% 封装为无参数 marker 宏，并在追加前查重，避免无关 range= 调用未清空目标 list 时重复增长。
+% 逐一存在性门禁（\tl_if_exist:cT）保持不变：token list 不存在（早期/未来 unicode-math
+% 版本改名）时静默跳过，不硬报错——延续本包默认超集、优雅降级的一贯风格；静默跳过的直接
+% 后果只是 \mathbfit/\sym... 对后备字符退回裸打（不崩，不劣于插桩前的行为）。`it` 不在
+% 这条路上装（见下方专节说明，`\mathit` 改走手动包一层 `\mathtextit` 的方式）。
+\edef\pn@styleattrid{\directlua{tex.sprint(xenomath.style_attr_id)}}%
+\ExplSyntaxOn
+\cs_new_protected:Npn \pn_style_tag_up:
+  { \tex_attribute:D \pn@styleattrid = 1 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_it:
+  { \tex_attribute:D \pn@styleattrid = 2 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_bf:
+  { \tex_attribute:D \pn@styleattrid = 3 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_bfit:
+  { \tex_attribute:D \pn@styleattrid = 4 \scan_stop: }
+% sym 下 \mathit（= \symit）专用标记（2026-10-06，\mathit 数字例外，design-principles §2）：
+% 只在 Lua 侧对数字 0–9 起作用（送进斜体补救链），**不算"已加样式"**——\mathit 里的
+% digamma/希伯来/大写希腊照常强制斜体，跟裸打一样。g__um_switchto_it_tl 只有 \symit /
+% sym 下 \mathit / \italpha 一类宏会执行，裸打字母不经过，所以裸打不受影响（实测）。
+% 跟已删除的 is_mathit_native 不是一回事：那个把整段 \mathit 内容拽进救援链，这个只管数字。
+\cs_new_protected:Npn \pn_style_tag_itsym:
+  { \tex_attribute:D \pn@styleattrid = 5 \scan_stop: }
+% sans 四件套（2026-11-02，Phase 4a 条目 2-2，design-principles §6）：unicode-math 六个 sans 字母表
+% 切换（sfup / sfit / bfsfup / bfsfit，以及 \mathsf / \mathbfsf 用的 sf / bfsf）各一个标记 6–11；
+% \mathtextsf（mathsf=text 时 \mathsf 走的经典 NFSS 字母表）包一层打 12。Lua 侧 fix_sans 只按标记
+% 定样式（\mathsf / \mathbfsf 固定正体，不看 sans-style=），第 0 级只认对应的 sans 码位（实测见 .dev/tests/mathsf-impl/u*.tex）。
+\cs_new_protected:Npn \pn_style_tag_sfup:   { \tex_attribute:D \pn@styleattrid = 6 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_sfit:   { \tex_attribute:D \pn@styleattrid = 7 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_bfsfup: { \tex_attribute:D \pn@styleattrid = 8 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_bfsfit: { \tex_attribute:D \pn@styleattrid = 9 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_sf:     { \tex_attribute:D \pn@styleattrid = 10 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_bfsf:   { \tex_attribute:D \pn@styleattrid = 11 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_sftext: { \tex_attribute:D \pn@styleattrid = 12 \scan_stop: }
+% \mathbfup / \symbfup（2026-11-08）：以前漏了没打标记，内容被当成裸打（Ж、Ꭰ 补成斜体）。Lua 侧按 sym \mathbf 处理。
+\cs_new_protected:Npn \pn_style_tag_bfup:   { \tex_attribute:D \pn@styleattrid = 13 \scan_stop: }
+% 正文路线 \mathrm（\mathtextrm）专用标记（同日）：以前跟 \symup 共用 1，Lua 侧分不出 sym / 正文路线；
+% 两者同等对待，只是 \symup 的补字固定用公式字体那一套、不跟 mathrm= 开关。
+\cs_new_protected:Npn \pn_style_tag_uptext: { \tex_attribute:D \pn@styleattrid = 14 \scan_stop: }
+% \symtt / sym 下的 \mathtt（2026-11-08，Phase 4a 条目 2b，design-principles §7）：等宽链。正文路线 \mathtt
+% （\mathtexttt）不打标记，Lua 凭探测到的族认（同 \mathtextrm / \mathtextbf 的族）。
+\cs_new_protected:Npn \pn_style_tag_tt:     { \tex_attribute:D \pn@styleattrid = 15 \scan_stop: }
+% \sym... 与 \math... 解耦（2026-11-15 Phase 4b 批 5b A3）：unicode-math 把 \mathbfit/\mathsfit/\mathbfsf/\mathbfsfup/\mathbfsfit/\mathsfup
+% 原生定义成直接展开到对应的 \sym...，导致 \unimathsetup{...=text} 时 \symbfit 等也被迫改走正文路线。为 \sym... 单独打 sym 标记，
+% \math... 仍走原来的 g__um_switchto_..._tl（保留响应开关、任意嵌套与 \__um_fontswitch:n 兼容）。native-style 下同样生效。
+\cs_new_protected:Npn \pn_style_tag_bfitsym:   { \tex_attribute:D \pn@styleattrid = 16 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_sfitsym:   { \tex_attribute:D \pn@styleattrid = 17 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_bfsfsym:   { \tex_attribute:D \pn@styleattrid = 18 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_bfsfupsym: { \tex_attribute:D \pn@styleattrid = 19 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_bfsfitsym: { \tex_attribute:D \pn@styleattrid = 20 \scan_stop: }
+\cs_new_protected:Npn \pn_style_tag_sfupsym:   { \tex_attribute:D \pn@styleattrid = 21 \scan_stop: }
+% 正文路线 \mathbf（\mathtextbf，mathbf=text 时 \mathbf 走这里）专用标记（2026-11-15 Phase 4b 收口，同 \mathtextrm 的 14）：
+% 经典字母表只给拉丁 / 数字等改族，\mathord 类的字（如 ϶）不跟 \fam 切换、留在公式字体，以前没有任何标记，被当裸打补成斜体。
+\cs_new_protected:Npn \pn_style_tag_bftext: { \tex_attribute:D \pn@styleattrid = 22 \scan_stop: }
+\cs_new_protected:Npn \pn_split_sym_math:nN #1#2
+  {
+    \cs_set_protected:cpx {math#1}
+      {
+        \exp_not:n
+          {
+            \__um_group_begin:
+              \mode_if_math:F { \exp_args:Nc \non@alpherr {math#1} }
+              \tl_set:Nn \l__um_mathstyle_tl {#1}
+              \__um_switch_to:n {#1}
+              \__um_mathgroup_set:n {-1}
+            \__um_group_end:n
+          }
+      }
+    \cs_set_protected:cpx {sym#1}
+      {
+        \exp_not:n
+          {
+            \__um_group_begin:
+              \mode_if_math:F { \exp_args:Nc \non@alpherr {sym#1} }
+              \tl_set:Nn \l__um_mathstyle_tl {#1}
+              \__um_switch_to:n {#1}
+              #2
+              \__um_mathgroup_set:n {-1}
+            \__um_group_end:n
+          }
+      }
+  }
+\cs_new_protected:Npn \pn_install_style_tag:nN #1#2
+  {
+    \tl_if_exist:cT {g__um_switchto_#1_tl}
+      {
+        \exp_args:Nc \tl_if_in:NnF {g__um_switchto_#1_tl}
+          {#2}
+          {
+            \exp_args:Nc \tl_gput_right:Nn {g__um_switchto_#1_tl}
+              {#2}
+          }
+      }
+  }
+\cs_new_protected:Npn \pn@install_style_tags:
+  {
+    \pn_install_style_tag:nN {up}   \pn_style_tag_up:
+    \pn_install_style_tag:nN {it}   \pn_style_tag_itsym:
+    \pn_install_style_tag:nN {bf}   \pn_style_tag_bf:
+    \pn_install_style_tag:nN {bfit} \pn_style_tag_bfit:
+    \pn_install_style_tag:nN {sfup}   \pn_style_tag_sfup:
+    \pn_install_style_tag:nN {sfit}   \pn_style_tag_sfit:
+    \pn_install_style_tag:nN {bfsfup} \pn_style_tag_bfsfup:
+    \pn_install_style_tag:nN {bfsfit} \pn_style_tag_bfsfit:
+    \pn_install_style_tag:nN {sf}     \pn_style_tag_sf:
+    \pn_install_style_tag:nN {bfsf}   \pn_style_tag_bfsf:
+    \pn_install_style_tag:nN {bfup}   \pn_style_tag_bfup:
+    \pn_install_style_tag:nN {tt}     \pn_style_tag_tt:
+    \pn_split_sym_math:nN {bfit}   \pn_style_tag_bfitsym:
+    \pn_split_sym_math:nN {sfit}   \pn_style_tag_sfitsym:
+    \pn_split_sym_math:nN {bfsf}   \pn_style_tag_bfsfsym:
+    \pn_split_sym_math:nN {bfsfup} \pn_style_tag_bfsfupsym:
+    \pn_split_sym_math:nN {bfsfit} \pn_style_tag_bfsfitsym:
+    \pn_split_sym_math:nN {sfup}   \pn_style_tag_sfupsym:
+  }
+% unicode-math 的 mathrm=text 分支调用 \mathtextrm（它在 unicode-math 加载期已经
+% 捕获了经典 NFSS \mathrm）。经典数学字母表只给自己覆盖的拉丁/数字等字符改 fam，
+% 表外字符既不改 fam 也不经过 g__um_switchto_up_tl，Lua 侧因而完全看不出它仍位于
+% \mathrm 参数内。保留原 \mathtextrm 的字体选择与参数处理，只在同一个局部分组里补上
+% STYLE_UP attribute；范围内字符仍由原 NFSS 路径选中 \setmathrm 字体并在层0放行，
+% 表外字符则能在层0失败后凭 attribute 进入 \mathrm 专属链。默认 mathrm=sym 分支根本
+% 不调用 \mathtextrm，继续只走 \symup/g__um_switchto_up_tl，行为不变。
+% 2026-11-20 task-020：四个 \mathtext… 包装共用 \pn_mathtext_wrap:NNn。unicode-math 排 \sin / \operatorname /
+% \DeclareMathOperator 时（\operator@font → \__um_fontswitch:n）把 \math@bgroup 临时设成 \scan_stop:、不带参数地调
+% \mathrm，让换族号"漏"到后面的算子名上；这时再包一层分组会把族号和样式标记一起弹掉（算子名落回公式字体、
+% 缺字按裸打变斜）。所以 \math@bgroup 是 \scan_stop: 时不开分组，标记跟族号一起漏到算子名所在的分组里。
+\cs_new_protected:Npn \pn_mathtext_wrap:NNn #1#2#3
+  {
+    \cs_if_eq:NNTF \math@bgroup \scan_stop:
+      { #1 #2 {#3} }
+      { \group_begin: #1 #2 {#3} \group_end: }
+  }
+\cs_new_eq:NN \pn_mathtextrm_orig:n \mathtextrm
+\cs_set_protected:Npn \mathtextrm #1
+  { \pn_mathtext_wrap:NNn \pn_style_tag_uptext: \pn_mathtextrm_orig:n {#1} }
+% \mathtextbf（2026-11-15 Phase 4b 收口）：同 \mathtextrm 的手法，mathbf=text 时 \mathbf 走这里；打 22，
+% Lua 侧当 \mathbf 内容、补字走正文路线那套（不是 sym）。
+\cs_new_eq:NN \pn_mathtextbf_orig:n \mathtextbf
+\cs_set_protected:Npn \mathtextbf #1
+  { \pn_mathtext_wrap:NNn \pn_style_tag_bftext: \pn_mathtextbf_orig:n {#1} }
+% \mathit 的 sym/text 对称化改造：`it` 不再往 g__um_switchto_it_tl 追加（那条
+% token list 会在整段 \mathit{...} 内容上无差别触发，不管字符本身认不认识——这正是
+% 旧版 is_mathit_native 需要一刀切处理的根本原因，实测坐实：连数学字体自己就有
+% 专属斜体码位的常见字母（x/α）裸打配合 \mathit 都会被打上这个标记）。改成跟
+% \mathtextrm/STYLE_UP 完全同构的手法：只包一层 \mathtextit（unicode-math 加载期
+% 已捕获的经典 NFSS \mathit，mathit=text 时才会被内部路由到这里），只有真正走这条
+% 路径的内容才带 STYLE_IT——sym 模式（现为默认值，见下方 \pn_unimathsetup_orig:n
+% {mathit=sym}）下 \mathit 完全不会被打标，天然跟裸字符同等对待，不需要 fix() 额外
+% 判断"sym 模式下看到这个标记要不要忽略"。
+\cs_new_eq:NN \pn_mathtextit_orig:n \mathtextit
+\cs_set_protected:Npn \mathtextit #1
+  { \pn_mathtext_wrap:NNn \pn_style_tag_it: \pn_mathtextit_orig:n {#1} }
+% \mathtextsf（2026-11-02，sans 四件套）：同 \mathtextrm 的手法，mathsf=text 时 \mathsf 走这里
+\cs_new_eq:NN \pn_mathtextsf_orig:n \mathtextsf
+\cs_set_protected:Npn \mathtextsf #1
+  { \pn_mathtext_wrap:NNn \pn_style_tag_sftext: \pn_mathtextsf_orig:n {#1} }
+\cs_new_eq:NN \pn@installstyletags \pn@install_style_tags:
+\ExplSyntaxOff
+\pn@installstyletags
+
+% 一次性探测 \mathrm/\mathup/\mathbf 各自把内容路由到哪个数学族（unicode-math
+% 动态分配，同一文档不同加载顺序号可能不同，绝不能硬编码——与 \mathcal 撞车那个坑同一
+% 教训，见 known_pits）。原理：临时挂一个诊断回调（M.__capture_next_fam，只捕获、不改动
+% 节点），处理一个丢弃的公式 $<命令>{A}$（'A' 是原生字符，重指回调对它层0放行，两个回调
+% 同时挂着互不干扰），从产生的 math_char 节点读出 fam，登记进 Lua（xenomath.
+% set_alphabet_fam），随后立即移除诊断回调（只跑一次，不留常驻开销）。\mathup 与 \mathrm
+% 实测同族，登记同一个 tag "rm" 即可，不需要分别探测。
+% \mathit 曾经也在这里探测（早期版本用于层1 tier(a)），2026-07-16 改用"数学字体姐妹
+% 正文字体配对表"取代主字体真斜体这一档后一度移除（探测结果当时不再被 fix() 读取）；
+% 2026-07-19 重新加回——unicode-math 原生把 \mathit 转去主字体斜体这件事，主字体
+% 凑巧覆盖到某个字符时会在层0直接成功，绕过我们"应该忠于数学字体姐妹字体"这个设计
+% 意图（跟公式里其它字符风格不一致）；重新探测这个族号是为了让 fix() 能识别"这是
+% unicode-math 转去主字体的 \mathit 内容"，强制跳过层0，见 FORCE_ITALIC_LETTERS
+% 同一类判断（当时的 M.mathit_fam，现已由 M.mathit_text_fam 取代，见 xenomath-runtime.lua）。
+% 踩坑：探针必须推迟到 \AtBeginDocument，不能在导言区直接跑——实测导言区（
+% \begin{document} 之前）unicode-math 的数学字母表族分配还没完全就绪，会出现
+% \mathrm/\mathbf 撞成同一个族号这种错误结果；\begin{document} 触发的字体/数学初始化
+% 收尾完成后再探测，各命令才会各自拿到正确、互不相同的族号。详见 known_pits.md。
+\newcommand\pn@probealphabetfam[2]{%
+  \directlua{xenomath.__probing = true
+    luatexbase.add_to_callback("pre_mlist_to_hlist_filter",
+      xenomath.__capture_next_fam, "xenomath.alphabetprobe")}%
+  \setbox\pn@cmfrefreshbox=\hbox{$#1{A}$}%
+  \directlua{luatexbase.remove_from_callback("pre_mlist_to_hlist_filter",
+    "xenomath.alphabetprobe")
+    xenomath.__probing = false}%
+  \directlua{xenomath.set_alphabet_fam("#2", xenomath.__captured_fam)}}
+% 建族与激活的完整调用点见本文件下方统一的 \pn@atbegindocumentbuild（跟
+% \unimathsetup 观察器安装在一起，靠近 \__um_setmathfont:nn hook 那一节）。
+
+% （2026-10-06 退役）这里原有 \pn@capturemainbfit：在 \begin{document} 用当前正文字体的
+% \bfseries\itshape 建一个"主字体粗斜体"族，供 \mathbfit 优先查。它跟的是 \setmainfont 而不是
+% 正文路线字体（\setmathrm），没有按层 0 字体为锚，也找不到 Cambria 这类按家族查不到粗斜的
+% 字体；已由 \mathbfit 的 text 链层 0（\pn@buildbfitprofiles 的 x_bi）取代。代码见 git 历史。
+
+% 层1第一级——给数学字体的官方姐妹正文字体（配对表 M.math_font_companions 查不到给
+% 表外档位后备，默认 New Computer Modern，2026-11-02 前 Noto Serif）现场建真斜体候选，供 fix() 优先于 family 0 本身使用。理由（详见
+% conversationlog）：数学字体对表外字符结构性地给不出真斜体（Unicode 没给这些字符
+% 分配"数学斜体"专属码位，NFSS 实测 6 款主流数学字体 \itshape 全部 undefined、静默
+% 退回正体）；姐妹正文字体是同厂商专门配对设计的，真斜体既忠于文字书写传统（比如
+% 西里尔 т 的斜体设计成 m 的形状，不是简单错切），又跟数学字体视觉协调。
+% #1=数学字体名（\setmathfont 的 #2 参数原样传入，见下方 hook）。
+% 容错：\IfFontExistsTF 先探测姐妹字体本机是否安装——配对表里的第三方字体（尤其
+% TeX Gyre 系列）不保证每台机器都装了，且已实测坐实 \newfontfamily 找不到字体是
+% 致命编译错误、不会静默降级，所以必须在尝试建族前先探测存在性，不存在就整个跳过；
+% 姐妹字体存在但没有真斜体（配对表都是靠谱字体，理论上不该发生）同样静默跳过。两种
+% 跳过情况下 M.sibling_realitalic_fam 保持 nil，fix() 自动退回 family 0 假斜/原生
+% 兜底（见 xenomath-runtime.lua）。
+\newif\ifpn@siblingready
+\def\pn@refreshsibling{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@siblingnf\itshape
+    \global\textfont\pn@siblingfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@siblingnfs\itshape
+    \global\scriptfont\pn@siblingfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@siblingnfss\itshape
+    \global\scriptscriptfont\pn@siblingfam\font}}
+% #1 = 已解析好的姐妹字体名（2026-10-05 起由 \AtBeginDocument 按 family 0 实际字体的家族名
+% 解析后传入，见 xenomath.resolve_anchors；不再在这里按 \setmathfont 原始参数查表）。
+\newcommand\pn@buildsiblingrealitalic[1]{%
+  \edef\pn@siblingname{#1}%
+  \IfFontExistsTF{\pn@siblingname}
+    {
+      \newfontfamily\pn@siblingnf{\pn@siblingname}%
+      \begingroup
+        \pn@siblingnf
+        \xdef\pn@sib@fam{\f@family}\xdef\pn@sib@enc{\f@encoding}%
+      \endgroup
+      \expandafter\ifx\csname\pn@sib@enc/\pn@sib@fam/m/it\endcsname\relax
+      \else
+        \chardef\pn@siblingfam\pn@famnext
+        \pn@famtaken
+        \newfontfamily\pn@siblingnfs{\pn@siblingname}[Scale=0.7]%
+        \newfontfamily\pn@siblingnfss{\pn@siblingname}[Scale=0.5]%
+        \pn@refreshsibling
+        \pn@siblingreadytrue
+        \directlua{xenomath.set_sibling_realitalic_fam(\number\pn@siblingfam)}%
+      \fi
+    }
+    {}}
+
+% 层1第三级——姊妹字体（跟上面 \pn@buildsiblingrealitalic 同一个，用它已经 \edef 好的
+% \pn@siblingname，不重复查配对表）的现场 FakeSlant 克隆，供 fix() 在①姊妹字体真斜体
+% 没覆盖到这个字符时使用。**无条件调用**（不管上面真斜体有没有找到）：逐字符查询精神
+% ——真斜体覆盖不到的字符，假斜体备胎可能覆盖得到，两者不是互斥关系（同一类教训见
+% \pn@buildmathbfbold 真Bold/假Bold 备胎，conversationlog 有记录）。跟 \pn@buildlayerfakeslant
+% （给 family 0 做的假斜体克隆）手法一致，FakeSlant 强度同为 0.2，不开放用户可调。
+% 容错同 \pn@buildsiblingrealitalic：姊妹字体本机未装则 \pn@siblingname 对应的
+% \IfFontExistsTF 自然跳过，M.sibling_fakeslant_fam 保持 nil。
+\newif\ifpn@siblingfsready
+\def\pn@refreshsiblingfakeslant{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@siblingfsnf
+    \global\textfont\pn@siblingfsfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@siblingfsnfs
+    \global\scriptfont\pn@siblingfsfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@siblingfsnfss
+    \global\scriptscriptfont\pn@siblingfsfam\font}}
+\newcommand\pn@buildsiblingfakeslant{%
+  \IfFontExistsTF{\pn@siblingname}
+    {
+      \chardef\pn@siblingfsfam\pn@famnext
+      \pn@famtaken
+      \newfontfamily\pn@siblingfsnf{\pn@siblingname}[FakeSlant=0.2]%
+      \newfontfamily\pn@siblingfsnfs{\pn@siblingname}[FakeSlant=0.2,Scale=0.7]%
+      \newfontfamily\pn@siblingfsnfss{\pn@siblingname}[FakeSlant=0.2,Scale=0.5]%
+      \pn@refreshsiblingfakeslant
+      \pn@siblingfsreadytrue
+      \directlua{xenomath.set_sibling_fakeslant_fam(\number\pn@siblingfsfam)}%
+    }
+    {}}
+
+% \mathit=text 模式专属：Level 1①姐妹字体真斜体。跟上面 \pn@buildsiblingrealitalic
+% 结构一致，区别在查配对表的方向和输入——这里用 resolve_mathit_sibling **反查**纯粹的
+% 主字体名字 \g_pn_mainfontname_tl（`\setmainfont` 原始参数捕获，不是跟 `\setmathrm{}`
+% 覆盖纠缠的 \g_pn_textprofiletarget_tl），得到主字体自己的官方数学搭档：LM Roman ->
+% LM Math、Cambria -> Cambria Math；主字体没有已知搭档（比如 Arial）才给表外档位后备（默认 NewCM）。
+% 这个数学搭档是主字体自己的配对方，跟本文 \setmathfont 设的公式字体是两回事（主字体
+% =LM Roman、\setmathfont=Cambria Math 时，姐妹是 LM Math，不是 Cambria Math）——之所以
+% 这一级敢采信数学搭档的斜体：正常字母该斜体的部分早在层0被主字体斜体处理掉了，走到这
+% 一级的只剩主字体斜体覆盖不到的生僻字符，交给主字体官方数学搭档的斜体最贴合。用专门的
+% resolve_mathit_sibling（只反向、查斜体码位），跟 \mathrm/\mathbf 的
+% resolve_companion_bidirectional（双向、查正体基础码位）分开——同一个数学搭档，这里要
+% 斜体、那边要正体，查的码位不同，见 .lua 两函数注释。
+% \pn@mathitsiblingname 无条件 \edef（不管本机有没有装、有没有真斜体），供下面
+% \pn@buildmathitfakeslant 的 sibling 调用复用，不重复查表。
+\newif\ifpn@mathitsiblingrealready
+\def\pn@refreshmathitsiblingreal{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@mathitsiblingnf\itshape
+    \global\textfont\pn@mathitsiblingrealfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@mathitsiblingnfs\itshape
+    \global\scriptfont\pn@mathitsiblingrealfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@mathitsiblingnfss\itshape
+    \global\scriptscriptfont\pn@mathitsiblingrealfam\font}}
+% #1 = 已解析好的姐妹（数学）字体名（2026-10-05 起按 \mathit 正文路线族实际字体的家族名
+% 解析，见 xenomath.resolve_anchors 的 text_it_sibling）。
+\newcommand\pn@buildmathitsiblingrealitalic[1]{%
+  \edef\pn@mathitsiblingname{#1}%
+  \IfFontExistsTF{\pn@mathitsiblingname}
+    {
+      \newfontfamily\pn@mathitsiblingnf{\pn@mathitsiblingname}%
+      \begingroup
+        \pn@mathitsiblingnf
+        \xdef\pn@misib@fam{\f@family}\xdef\pn@misib@enc{\f@encoding}%
+      \endgroup
+      \expandafter\ifx\csname\pn@misib@enc/\pn@misib@fam/m/it\endcsname\relax
+      \else
+        \chardef\pn@mathitsiblingrealfam\pn@famnext
+        \pn@famtaken
+        \newfontfamily\pn@mathitsiblingnfs{\pn@mathitsiblingname}[Scale=0.7]%
+        \newfontfamily\pn@mathitsiblingnfss{\pn@mathitsiblingname}[Scale=0.5]%
+        \pn@refreshmathitsiblingreal
+        \pn@mathitsiblingrealreadytrue
+        \directlua{xenomath.set_mathit_sibling_realitalic_fam(\number\pn@mathitsiblingrealfam)}%
+      \fi
+    }
+    {}}
+
+% \mathit=text 模式专属：Level 1②③假斜切克隆，参数化复用（照抄 \pn@buildlayerfakeslant/
+% \pn@buildsiblingfakeslant 的 FakeSlant=0.2 手法，两处调用共用同一份实现，用
+% \csname #1...\endcsname 区分角色，跟 \pn@buildmathbfbold 的参数化风格一致）。
+% #1=id（"mathitprimaryfs"/"mathitsiblingfs"）#2=字体名 #3=Lua 侧命名中缀
+% （"primary"/"sibling"，构造 xenomath.set_mathit_#3_fakeslant_fam 调用）。
+\def\pn@refreshmathitfakeslant#1{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@#1nf\endcsname
+    \global\textfont\csname pn@#1fam\endcsname\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@#1nfs\endcsname
+    \global\scriptfont\csname pn@#1fam\endcsname\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@#1nfss\endcsname
+    \global\scriptscriptfont\csname pn@#1fam\endcsname\font}}
+\newif\ifpn@mathitprimaryfsready
+\newif\ifpn@mathitsiblingfsready
+\newcommand\pn@buildmathitfakeslant[3]{%
+  \IfFontExistsTF{#2}
+    {
+      \expandafter\chardef\csname pn@#1fam\endcsname\pn@famnext
+      \pn@famtaken
+      \expandafter\newfontfamily\csname pn@#1nf\endcsname{#2}[FakeSlant=0.2]%
+      \expandafter\newfontfamily\csname pn@#1nfs\endcsname{#2}[FakeSlant=0.2,Scale=0.7]%
+      \expandafter\newfontfamily\csname pn@#1nfss\endcsname{#2}[FakeSlant=0.2,Scale=0.5]%
+      \pn@refreshmathitfakeslant{#1}%
+      \csname pn@#1readytrue\endcsname
+      \directlua{xenomath.set_mathit_#3_fakeslant_fam(\number\csname pn@#1fam\endcsname)}%
+    }
+    {}}
+% \mathit=text 模式专属：Level 1①.5 姐妹字体正体裸载族（不加任何倾斜），专门供
+% xenomath-runtime.lua 查希腊字母的专属数学斜体码位 U+1D6xx——那个码位的字形本身
+% 就是斜的（数学字体的真斜体希腊住在这里），必须拿正体族去查；拿上面的假斜切族查会
+% 把已经斜的字形再假斜一次成双重倾斜。数学字体姐妹（LM Math 等）才有这个专属码位，
+% 正文字体姐妹没有、runtime 查不到自然跳过。三尺寸结构跟假斜切建族一样，只是不加
+% FakeSlant；刷新复用 \pn@refreshmathitfakeslant（它只按 nf/nfs/nfss 装 textfont，跟有没有
+% FakeSlant 无关，名字里的 fakeslant 在这里只是沿用，不代表真加了倾斜）。#1=姐妹字体名。
+\newif\ifpn@mathitsiblingplainready
+\newcommand\pn@buildmathitsiblingplain[1]{%
+  \IfFontExistsTF{#1}
+    {
+      \chardef\pn@mathitsiblingplainfam\pn@famnext
+      \pn@famtaken
+      \newfontfamily\pn@mathitsiblingplainnf{#1}%
+      \newfontfamily\pn@mathitsiblingplainnfs{#1}[Scale=0.7]%
+      \newfontfamily\pn@mathitsiblingplainnfss{#1}[Scale=0.5]%
+      \pn@refreshmathitfakeslant{mathitsiblingplain}%
+      \pn@mathitsiblingplainreadytrue
+      \directlua{xenomath.set_mathit_sibling_plain_fam(\number\pn@mathitsiblingplainfam)}%
+    }
+    {}}
+% #1 = 加载名：\mathit 正文路线实际用的字体（\setmathrm 的字体，不写时 = 正文字体；捕获的原始
+%      名字，捕获不到时退用家族名），给"主字体合成斜"那一步加载用。
+% #2 = 已解析好的姐妹（数学）字体名。
+% 2026-10-05 前这里只收一个参数且是 \setmainfont 的名字——写了 \setmathrm{X} 时层 0 用 X 的斜体、
+% 层 1 却按正文字体建，两家混用（缺口 1，见 deferred.md §2）。
+\newcommand\pn@buildmathittextprofile[2]{%
+  \pn@buildmathitsiblingrealitalic{#2}%
+  \pn@buildmathitsiblingplain{\pn@mathitsiblingname}%
+  % 主字体合成斜（2026-10-08）：先按 fontspec 已建好的正文路线正体字重的确切文件重新加载（保留
+  % Path= 等），不行再按名字（#1）。
+  \pn@buildfileface{mathitprimaryfsx}{\pn@trfam}{m}{n}{fs}%
+  \ifnum\pn@bf@fam<0
+    \pn@buildmathitfakeslant{mathitprimaryfs}{#1}{primary}%
+  \else
+    \directlua{xenomath.set_mathit_primary_fakeslant_fam(\pn@bf@fam)}%
+  \fi
+  \pn@buildmathitfakeslant{mathitsiblingfs}{\pn@mathitsiblingname}{sibling}%
+}
+
+% \addmathrmcompanion{<数学字体名>}{<正文字体名>}：2026-11-08（Phase 4a 条目 4）删除——"给任意字体对登记配对"判为
+%   伪需求（2026-07-23 定），搭档改由 \setcompanion 按位置指定。留报错提示怎么改写。
+\newcommand\addmathrmcompanion[2]{%
+  \PackageError{xenomath}{\string\addmathrmcompanion\space has been removed}%
+    {Write \string\setcompanion{#2} instead (it sets the companion of the\MessageBreak
+     math font in use; \string\setcompanion[route=text]{...} for the text-route font).\MessageBreak
+     Nothing was registered.}}
+
+% \mathrm 新链层1-b——给"首选字体"（#2：math profile 是数学字体名，text profile 是
+% 正文/\setmathrm{} 指定的字体名，见下方 \AtBeginDocument 驱动的两次调用）建一个配对
+% 搭档的正体族，供 xenomath-runtime.lua 的 fix() 在首选字体本身缺字符时使用。跟
+% 上面的 \pn@buildsiblingrealitalic 结构类似，但两处不同：(1) 查配对表用双向版本
+% xenomath.resolve_companion_bidirectional（首选字体可能是数学字体也可能是正文
+% 字体，两个方向都要支持，见 xenomath-runtime.lua 的设计说明），\pn@buildsiblingrealitalic
+% 用的单向版本不受影响；(2) 不需要斜体，只建正体族，不用像姐妹字体真斜体那样额外探测
+% `/m/it` 形状是否存在——正体字重不存在"这是不是真的"这个问题，`\IfFontExistsTF` 探测
+% 字体本身是否安装即可。容错同上：查不到/没装静默跳过，fix() 自动退回下一级
+% （M.fams_upright 注册链）。
+% #1 = profile（"math"|"text"，构造 \csname pn@mathrmcompanion#1fam\endcsname 等，
+%      两套 profile 各自独立建族、独立族号，互不覆盖，照抄 \pn@buildmathbfbold 的
+%      id 参数化模式）。#2 = 待解析配对搭档的目标字体名。
+\newif\ifpn@mathrmcompanionmathready
+\newif\ifpn@mathrmcompaniontextready
+\def\pn@refreshmathrmcompanion#1{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@mathrmcompanion#1nf\endcsname
+    \global\textfont\csname pn@mathrmcompanion#1fam\endcsname\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@mathrmcompanion#1nfs\endcsname
+    \global\scriptfont\csname pn@mathrmcompanion#1fam\endcsname\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@mathrmcompanion#1nfss\endcsname
+    \global\scriptscriptfont\csname pn@mathrmcompanion#1fam\endcsname\font}}
+% （2026-10-05 起 #2 是**已解析好的搭档名**，由 \AtBeginDocument 按层 0 实际字体的家族名解析后
+% 传入，见 xenomath.resolve_anchors；不再在这里按名字查表。）
+\newcommand\pn@buildmathrmcompanion[2]{%
+  \edef\pn@mathrmcompanionname{#2}%
+  \IfFontExistsTF{\pn@mathrmcompanionname}
+    {
+      \expandafter\chardef\csname pn@mathrmcompanion#1fam\endcsname\pn@famnext
+      \pn@famtaken
+      \expandafter\newfontfamily\csname pn@mathrmcompanion#1nf\endcsname{\pn@mathrmcompanionname}%
+      \expandafter\newfontfamily\csname pn@mathrmcompanion#1nfs\endcsname{\pn@mathrmcompanionname}[Scale=0.7]%
+      \expandafter\newfontfamily\csname pn@mathrmcompanion#1nfss\endcsname{\pn@mathrmcompanionname}[Scale=0.5]%
+      \pn@refreshmathrmcompanion{#1}%
+      \csname pn@mathrmcompanion#1readytrue\endcsname
+      \directlua{xenomath.set_mathrm_companion_fam("#1",
+        \number\csname pn@mathrmcompanion#1fam\endcsname)}%
+    }
+    {}}
+
+% \mathbf 新链——探测"这个字体有没有真 Bold"的独立可复用版本：原技术内嵌在 \pn@addnf
+% 里（见上面 Bold 自动探测那段：建一次性探针族、查 \csname<enc>/<fam>/b/n\endcsname
+% 是不是 \relax），这里抽出来供 \mathbf 新链的首选字体/配对搭档两档各自独立调用一次。
+% 跟 \pn@addnf 内联版本的唯一差异：不处理 Path=（这里的字体名跟 \pn@buildmathrmcompanion/
+% \pn@buildsiblingrealitalic 一样，只处理 fontspec 认识的系统字体名），所以不需要
+% \pn@addnf 那套 \edef\x{\endgroup ...}\x 间接手法。
+% #1 = 唯一 id（构造一次性探针族名，"mathbfprimary"/"mathbfcompanion" 两个字面值即可，
+%      不会跟 \pn@addnf 自己的 \pn@boldprobe<N> 冲突）。#2 = 待探测的字体名。
+% 输出：\ifpn@hasrealbold（真=已探测到真 Bold 形状，假=需要改用 FakeBold 合成）。
+% 家族里查不到 b/n 档时，再按全名补找一次（\pn@findfullnameface，起因见其定义处：
+% fontspec 可能把 Bold 解析回普通字重，如 Cambria）；补找到的全名存 \pn@bp@boldname
+% （全局，否则为空），建族时要显式传 BoldFont=，否则 \bfseries 仍选不中它。
+\newif\ifpn@hasrealbold
+\newcommand\pn@probebold[2]{%
+  \pn@hasrealboldfalse
+  \gdef\pn@bp@boldname{}%
+  % \pn@bb@feat：主公式字体的选项（Path= 等，见 \pn@buildmathbfbold），其余调用为空
+  \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@boldprobe#1\endcsname{#2}%
+    [\unexpanded\expandafter{\pn@bb@feat}]}\pn@tmp
+  \begingroup
+    \csname pn@boldprobe#1\endcsname
+    \xdef\pn@bp@fam{\f@family}\xdef\pn@bp@enc{\f@encoding}%
+  \endgroup
+  \expandafter\ifx\csname\pn@bp@enc/\pn@bp@fam/b/n\endcsname\relax
+    \pn@findfullnameface{#2}{Bold}{false}%
+    \ifx\pn@ff@name\@empty\else
+      \global\let\pn@bp@boldname\pn@ff@name
+      \pn@hasrealboldtrue
+    \fi
+  \else
+    \pn@hasrealboldtrue
+  \fi}
+
+% \mathbf 新链——给"首选字体"（primary，跟 \mathrm 首选字体同一个名字，见下方两处调用点）
+% 和它的配对搭档（companion，同一份双向配对表）各自现场建一个 Bold 字体对象：真 Bold
+% 优先（探测到就直接用），没有就合成 FakeBold（强度 2，跟 \pn@addnf 默认值一致，不开放
+% 用户可调）。两档各自独立探测/独立合成，互不依赖对方是否成功。
+% #1 = id（"mathbfprimarymath"/"mathbfprimarytext"/"mathbfcompanionmath"/
+%      "mathbfcompaniontext"，构造 \csname pn@#1nf\endcsname 等，math/text 两套
+%      profile 各自独立建族、独立族号）
+% #2 = 字体名
+% #3 = profile（"math"|"text"，传给 Lua 侧写入对应 profile 表）
+% #4 = Lua 侧命名中缀（"primary"/"companion"，构造 xenomath.set_mathbf_#4_realbold_fam/
+%      _fakebold_fam 调用；跟 #1 分开传是因为 TeX 控制序列名与 Lua 字段名命名习惯不同）。
+\newif\ifpn@mathbfprimarymathready
+\newif\ifpn@mathbfprimarytextready
+\newif\ifpn@mathbfcompanionmathready
+\newif\ifpn@mathbfcompaniontextready
+% 真Bold 存在时额外建的假Bold备胎（逐字符 fallback 用，见下方 \pn@buildmathbfbold
+% 内 \ifpn@hasrealbold 分支新增的部分）——四个角色各自独立一份 ready 标记，命名规则
+% 是原 id 后缀 "fake"（如 "mathbfprimarymathfake"），供 \pn@refreshallfams 尺寸联动。
+\newif\ifpn@mathbfprimarymathfakeready
+\newif\ifpn@mathbfprimarytextfakeready
+\newif\ifpn@mathbfcompanionmathfakeready
+\newif\ifpn@mathbfcompaniontextfakeready
+\def\pn@refreshmathbfbold#1{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@#1nf\endcsname\bfseries
+    \global\textfont\csname pn@#1fam\endcsname\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@#1nfs\endcsname\bfseries
+    \global\scriptfont\csname pn@#1fam\endcsname\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@#1nfss\endcsname\bfseries
+    \global\scriptscriptfont\csname pn@#1fam\endcsname\font}}
+% \pn@bb@feat（2026-11-20 task-020）：调用方临时设的字体选项，默认空。主公式字体那次（\pn@buildmathbfprimary{math}）
+% 设成 \setmathfont 的选项：以前这档不带选项，Path= 加载的字体按名字查不到、整档不建（\mathbf{\hbar} 换成别家），
+% Scale= 也丢（\mathbf{\aleph} 比正文大）。带选项时不再按名字门禁（unicode-math 已经加载成功过），
+% 选项里有 Scale= 时三档按实测缩放比写（\pn@scaledopts）。
+\def\pn@bb@feat{}
+% 判空按内容（\detokenize），不用 \ifx 比 \@empty：expl3 里设的宏可能带 \long，\ifx 会判成非空
+\newcommand\pn@buildmathbfbold[4]{%
+  \if\relax\detokenize\expandafter{\pn@bb@feat}\relax
+    \IfFontExistsTF{#2}{\pn@buildmathbfbold@go{#1}{#2}{#3}{#4}}{}%
+  \else
+    \pn@buildmathbfbold@go{#1}{#2}{#3}{#4}%
+  \fi}
+\newcommand\pn@buildmathbfbold@go[4]{%
+      \pn@probebold{#1}{#2}%
+      \def\pn@bb@o{}\def\pn@bb@t{}\def\pn@bb@s{0.7}\def\pn@bb@ss{0.5}%
+      \if\relax\detokenize\expandafter{\pn@bb@feat}\relax\else
+        \edef\pn@bb@o{\unexpanded\expandafter{\pn@bb@feat},}%
+        \pn@hasscale\pn@bb@feat
+        \ifin@
+          \pn@scaledopts\pn@bb@feat{\csname pn@boldprobe#1\endcsname}%
+          \let\pn@bb@o\pn@so@opts \let\pn@bb@t\pn@so@t \let\pn@bb@s\pn@so@s \let\pn@bb@ss\pn@so@ss
+        \fi
+      \fi
+      \expandafter\chardef\csname pn@#1fam\endcsname\pn@famnext
+      \pn@famtaken
+      \ifpn@hasrealbold
+        % 全名补找到的 Bold（\pn@bp@boldname 非空）要显式 BoldFont=，家族自动找会落回普通字重
+        \edef\pn@bp@boldopt{\ifx\pn@bp@boldname\@empty\else BoldFont={\pn@bp@boldname},\fi}%
+        \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1nf\endcsname
+          {#2}[\unexpanded\expandafter{\pn@bb@o}\pn@bp@boldopt\pn@bb@t]}\pn@tmp
+        \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1nfs\endcsname
+          {#2}[\unexpanded\expandafter{\pn@bb@o}\pn@bp@boldopt Scale=\pn@bb@s]}\pn@tmp
+        \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1nfss\endcsname
+          {#2}[\unexpanded\expandafter{\pn@bb@o}\pn@bp@boldopt Scale=\pn@bb@ss]}\pn@tmp
+      \else
+        \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1nf\endcsname
+          {#2}[\unexpanded\expandafter{\pn@bb@o}BoldFont=#2,BoldFeatures={FakeBold=2}\ifx\pn@bb@t\@empty\else,\pn@bb@t\fi]}\pn@tmp
+        \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1nfs\endcsname
+          {#2}[\unexpanded\expandafter{\pn@bb@o}BoldFont=#2,BoldFeatures={FakeBold=2},Scale=\pn@bb@s]}\pn@tmp
+        \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1nfss\endcsname
+          {#2}[\unexpanded\expandafter{\pn@bb@o}BoldFont=#2,BoldFeatures={FakeBold=2},Scale=\pn@bb@ss]}\pn@tmp
+      \fi
+      \pn@refreshmathbfbold{#1}%
+      \csname pn@#1readytrue\endcsname
+      \ifpn@hasrealbold
+        \directlua{xenomath.set_mathbf_#4_realbold_fam("#3", \number\csname pn@#1fam\endcsname)}%
+        % 逐字符 fallback 备胎：真Bold 字重文件不保证覆盖了这次要用的每一个字符
+        % （已实测坐实：Latin Modern Roman 有真 Bold 字重，但这个真 Bold 文件本身
+        % 不含希腊字母）。真Bold 一旦选定，同一个字体的常规字重就再也没有机会被
+        % 查到，直接跳去下一个角色（配对搭档）——这跟原设计"逐字符查询、不是按
+        % 字体整体判断"（conversationlog Session 三十六）矛盾。这里额外建一份同一
+        % 字体的假Bold备胎（常规字重+合成加粗），供 fix() 在真Bold缺字时先在同一
+        % 字体内降级尝试，再考虑换角色。
+        \expandafter\chardef\csname pn@#1fakefam\endcsname\pn@famnext
+        \pn@famtaken
+        \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1fakenf\endcsname
+          {#2}[\unexpanded\expandafter{\pn@bb@o}BoldFont=#2,BoldFeatures={FakeBold=2}\ifx\pn@bb@t\@empty\else,\pn@bb@t\fi]}\pn@tmp
+        \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1fakenfs\endcsname
+          {#2}[\unexpanded\expandafter{\pn@bb@o}BoldFont=#2,BoldFeatures={FakeBold=2},Scale=\pn@bb@s]}\pn@tmp
+        \edef\pn@tmp{\noexpand\newfontfamily\expandafter\noexpand\csname pn@#1fakenfss\endcsname
+          {#2}[\unexpanded\expandafter{\pn@bb@o}BoldFont=#2,BoldFeatures={FakeBold=2},Scale=\pn@bb@ss]}\pn@tmp
+        \pn@refreshmathbfbold{#1fake}%
+        \csname pn@#1fakereadytrue\endcsname
+        \directlua{xenomath.set_mathbf_#4_fakebold_fam("#3", \number\csname pn@#1fakefam\endcsname)}%
+      \else
+        \directlua{xenomath.set_mathbf_#4_fakebold_fam("#3", \number\csname pn@#1fam\endcsname)}%
+      \fi}
+\newcommand\pn@buildmathbfprimary[2]{\pn@buildmathbfbold{mathbfprimary#1}{#2}{#1}{primary}}
+% #2 = 已解析好的搭档名（2026-10-05 起，同 \pn@buildmathrmcompanion）。
+\newcommand\pn@buildmathbfcompanion[2]{%
+  \edef\pn@mathbfcompanionname{#2}%
+  \pn@buildmathbfbold{mathbfcompanion#1}{\pn@mathbfcompanionname}{#1}{companion}}
+
+% 层1第二级——给 family 0（用户 \setmathfont 选定的数学字体本身）现场建一份 FakeSlant
+% 假斜克隆，供 fix() 在"姐妹字体没有这个字形（层1第一级查无）但 family 0 本身有"时
+% 使用，比直接退到下游默认链更贴近用户原始选择的字体观感。自动触发：拦截 unicode-math
+% 内部真正干活的函数 \__um_setmathfont:nn（普通 expl3 参数化宏），用户每次调用
+% \setmathfont{<字体名>} 时自动建好克隆，不需要用户手动登记。
+%
+% 为什么不能直接 hook \setmathfont 本身：\setmathfont 是 xparse/ltcmd 生成的命令，
+% `\show\setmathfont` 实测其替换文本里嵌了自己的字面 token（
+% `\__cmd_start:nNNnnn {...}\setmathfont \setmathfont code {...}`）——这类命令的
+% "身份"在运行时通过这个嵌入的字面 token 重新解析，不是定义那一刻固化的行为快照，
+% \let/\cs_set_eq:NN 复制的外壳内部那个写死的 \setmathfont token 依然会在调用时指向
+% "当前的 \setmathfont"，直接导致无限递归（实测坐实，TeX capacity exceeded）。
+% `\__um_setmathfont:nn` 是 `\setmathfont` 内部调用的普通参数化宏（`#1#2->...`，
+% `\show` 确认自身替换文本里没有嵌自己的字面 token），可以安全复制。
+%
+% 为什么不能像早期方案那样自动反推字体名（曾尝试从 \fontname\textfont0 读取已经
+% 加载完的字体名）：探路证实这条路走不通——`\fontname` 返回文本里的字母全部是
+% catcode 12（其他），不是正常输入时的 catcode 11（字母），任何后续字符串处理/宏
+% 参数分隔符匹配都会因 catcode 不一致而失配（连环踩坑：#/% 被误当参数符/注释符、
+% makeatletter 作用域漏包、控制序列名带数字被腰斩、\scantokens 隐式行尾打断 \edef
+% 配对，详见 conversationlog）。现在改为在 \__um_setmathfont:nn 这一层拦截——字体名
+% 此刻还只是用户刚打的普通宏参数（#2），从未被 \fontname 处理过，catcode 从头到尾
+% 正常，不需要任何字符串规范化。
+%
+% 硬性要求：\usepackage{xenomath} 必须在用户 \setmathfont{...} 之前加载——hook
+% 只能拦截"装上之后"发生的调用，用户主字体的 \setmathfont 如果在本包加载之前就已经
+% 调用过，那次调用早已完成，hook 来不及拦截（已用探针文件实测坐实：旧顺序下 hook
+% 拿到的字体名是空的，但不会报错，只是拿不到这个增强，层1第二级会自动跳过、退回
+% family 0 原生字形，见 fix() 的三级判据）。这也符合直觉：本包管理数学字体后备，
+% 理应先加载本包、后配置字体。
+\newif\ifpn@layerfsready
+\def\pn@refreshlayerfakeslant{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@layerfsnf
+    \global\textfont\pn@layerfsfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@layerfsnfs
+    \global\scriptfont\pn@layerfsfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@layerfsnfss
+    \global\scriptscriptfont\pn@layerfsfam\font}}
+% #1=features（\setmathfont 原调用的 leading+trailing 选项合并串，可能含 Path=/Extension=
+% 等——不转发会导致按文件路径加载的主数学字体在这里"文件名对但没给 Path"找不到文件，
+% 直接硬报错；已实测坐实，见 conversationlog）#2=字体名。#1 为空（用户没给任何选项，
+% 最常见情形）时会产生形如 "[,FakeSlant=0.2]" 的前导空逗号——fontspec 对空 key=val 项
+% 容忍，不需要额外判空处理（已实测确认两种情况都能正常建族）。
+\newcommand\pn@buildlayerfakeslant[2]{%
+  \chardef\pn@layerfsfam\pn@famnext
+  \pn@famtaken
+  \newfontfamily\pn@layerfsnf{#2}[#1,FakeSlant=0.2]%
+  % 主公式字体带 Scale= 时（2026-11-20 task-020）：上下标两档 = 实测缩放比 × 0.7 / 0.5，去掉用户那份 Scale=
+  \def\pn@lf@feat{#1}%
+  \pn@hasscale\pn@lf@feat
+  \ifin@
+    \pn@scaledopts\pn@lf@feat\pn@layerfsnf
+    \edef\pn@tmp{\noexpand\newfontfamily\noexpand\pn@layerfsnfs{\unexpanded{#2}}%
+      [\unexpanded\expandafter{\pn@so@opts}FakeSlant=0.2,Scale=\pn@so@s]}\pn@tmp
+    \edef\pn@tmp{\noexpand\newfontfamily\noexpand\pn@layerfsnfss{\unexpanded{#2}}%
+      [\unexpanded\expandafter{\pn@so@opts}FakeSlant=0.2,Scale=\pn@so@ss]}\pn@tmp
+  \else
+    \newfontfamily\pn@layerfsnfs{#2}[#1,FakeSlant=0.2,Scale=0.7]%
+    \newfontfamily\pn@layerfsnfss{#2}[#1,FakeSlant=0.2,Scale=0.5]%
+  \fi
+  \pn@refreshlayerfakeslant
+  \pn@layerfsreadytrue
+  \directlua{xenomath.set_layer1_fakeslant_fam(\number\pn@layerfsfam)}}
+
+% \mathbf text profile 的首选字体（2026-10-08）：真粗 = fontspec 为正文路线建好的 b/n 档（用户写的
+% BoldFont=/Path= 等都生效），合成粗备胎 = 正体档的确切文件 + FakeBold；正文路线没有 b/n 档时（如普通
+% \setmainfont{Cambria}，fontspec 按家族找不到它的 Bold）退回按名字的旧做法（\pn@buildmathbfprimary，
+% 含全名补找）。
+% 正文路线 m/n 字面的实际缩放比 → \pn@tr@scale（空 = 1 倍）。退回按名字重新加载的那几档要带上它（2026-11-22 task-026
+% 冷审第八轮：\setmainfont[Scale=0.5]{Cambria} 时 fontspec 按家族找不到 Bold，全名补找的 Cambria Bold 按 1 倍加载，
+% \mathbf{a} 比 \mathrm{a} 大一倍；\pn@buildfileface 那几档 2026-11-20 已带上）
+\def\pn@trscale{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \fontfamily{\pn@trfam}\fontseries{m}\fontshape{n}\selectfont
+    \directlua{xenomath.capture_current_face("\f@size")}}%
+  \edef\pn@tr@scale{\directlua{xenomath.captured_face_field("scale")}}}
+\newcommand\pn@buildmathbftextprimary{%
+  \pn@buildnfssface{mathbfprimarytextnfss}{\pn@trfam}{\pn@trbfseries}{n}%
+  \ifnum\pn@bf@fam<0
+    \pn@trscale
+    \let\pn@bb@savedfeat\pn@bb@feat
+    \ifx\pn@tr@scale\@empty\else
+      % 选项非空时 \pn@buildmathbfbold 不再按名字门禁，这里先自己查一次（同不带选项时的行为）
+      \IfFontExistsTF{\csname g_pn_textprofiletarget_tl\endcsname}{\edef\pn@bb@feat{Scale=\pn@tr@scale}}{}%
+    \fi
+    \pn@buildmathbfprimary{text}{\csname g_pn_textprofiletarget_tl\endcsname}%
+    \let\pn@bb@feat\pn@bb@savedfeat
+  \else
+    \directlua{xenomath.set_mathbf_primary_realbold_fam("text", \pn@bf@fam)}%
+    \pn@buildfileface{mathbfprimarytextfakex}{\pn@trfam}{m}{n}{fb}%
+    \ifnum\pn@bf@fam<0 \else
+      \directlua{xenomath.set_mathbf_primary_fakebold_fam("text", \pn@bf@fam)}%
+    \fi
+  \fi}
+
+% \mathbfit 层 1 角色族（2026-10-06，design-principles §5）：sym / text 两套都在 \begin{document}
+% 预建（\unimathsetup{mathbfit=...} 切换只换指针，同 rm/bf 的 profile）。
+% #1 = 模式（sym|text），#2 = 角色名，#3 = id，#4 = 字体名，#5 = 特性，#6 = 种类，#7 = 门禁
+\newcommand\pn@bfitrole[7]{%
+  \pn@buildface{#3}{#4}{#5}{#6}{#7}%
+  \ifnum\pn@bf@fam<0 \else
+    \directlua{xenomath.set_bfit_role("#1", "#2", \pn@bf@fam)}%
+  \fi}
+% \mathbfit text 的 X 三档退回按名字加载：#1 = 角色名，#2 = id，#3 = 种类；\pn@bf@scale 临时设成正文路线的缩放比
+\newcommand\pn@trtextbfitrole[3]{%
+  \pn@trscale
+  \let\pn@bfit@savedscale\pn@bf@scale
+  \let\pn@bf@scale\pn@tr@scale
+  \pn@bfitrole{text}{#1}{#2}{\csname g_pn_textprofiletarget_tl\endcsname}{}{#3}{1}%
+  \let\pn@bf@scale\pn@bfit@savedscale}
+\newcommand\pn@buildbfitprofiles{%
+  % sym：姐妹 = 公式字体（family 0）的正文搭档（\pn@anchor@symsibling，按 family 0 实际字体的
+  % 家族名解析）；"自家" = 公式字体本身（原始名字 + 原始特性，unicode-math 已加载过，不门禁）。
+  % 第 ③ 步"公式字体真粗码位 + 合成斜"直接用现成的 family 0 合成斜族（M.layer1_fakeslant_fam），
+  % 不另建。
+  \pn@bfitrole{sym}{sib_bi}{bfitsymsibbi}{\pn@anchor@symsibling}{}{bi}{1}%
+  \pn@bfitrole{sym}{sib_itfb}{bfitsymsibitfb}{\pn@anchor@symsibling}{}{itfb}{1}%
+  \expandafter\ifx\csname g_pn_mathfontname_tl\endcsname\@empty\else
+    \pn@bfitrole{sym}{own_fsfb}{bfitsymownfsfb}{\csname g_pn_mathfontname_tl\endcsname}{\csname g_pn_mathfontfeat_tl\endcsname}{fsfb}{0}%
+  \fi
+  \pn@bfitrole{sym}{sib_bfs}{bfitsymsibbfs}{\pn@anchor@symsibling}{}{bfs}{1}%
+  \pn@bfitrole{sym}{sib_fsfb}{bfitsymsibfsfb}{\pn@anchor@symsibling}{}{fsfb}{1}%
+  % text：X = 正文路线字体（\setmathrm 的字体，不写 = 正文字体；加载名同 \mathit=text），
+  % 搭档 C = X 的官方数学搭档（\pn@anchor@textit，按 \mathtextit 族实际字体的家族名解析）。
+  % C 是数学字体时它没有粗斜/斜体字重，查码位的那几步复用 \mathit=text 已建的
+  % M.mathit_sibling_plain_fam（C 不加倾斜）/ M.mathit_sibling_fakeslant_fam（C 合成斜）。
+  % X 的三档（2026-10-08）：先借用 fontspec 为正文路线建好的字重（用户的 BoldItalicFont=/Path= 等选项
+  % 都在），该档没有时才退回按名字重新加载（含全名补找）。
+  % 退回按名字重新加载时带上正文路线的缩放比（\pn@trtextbfitrole，2026-11-22 task-026，同 \pn@buildmathbftextprimary）
+  \pn@buildnfssface{bfittextxbi}{\pn@trfam}{\pn@trbfseries}{it}%
+  \ifnum\pn@bf@fam<0
+    \pn@trtextbfitrole{x_bi}{bfittextxbi}{bi}%
+  \else
+    \directlua{xenomath.set_bfit_role("text", "x_bi", \pn@bf@fam)}%
+  \fi
+  \pn@buildfileface{bfittextxbfs}{\pn@trfam}{\pn@trbfseries}{n}{fs}%
+  \ifnum\pn@bf@fam<0
+    \pn@trtextbfitrole{x_bfs}{bfittextxbfsn}{bfs}%
+  \else
+    \directlua{xenomath.set_bfit_role("text", "x_bfs", \pn@bf@fam)}%
+  \fi
+  \pn@buildfileface{bfittextxfsfb}{\pn@trfam}{m}{n}{fsfb}%
+  \ifnum\pn@bf@fam<0
+    \pn@trtextbfitrole{x_fsfb}{bfittextxfsfbn}{fsfb}%
+  \else
+    \directlua{xenomath.set_bfit_role("text", "x_fsfb", \pn@bf@fam)}%
+  \fi
+  \pn@bfitrole{text}{c_bi}{bfittextcbi}{\pn@anchor@textit}{}{bi}{1}%
+  \pn@bfitrole{text}{c_itfb}{bfittextcitfb}{\pn@anchor@textit}{}{itfb}{1}%
+  \pn@bfitrole{text}{c_fb}{bfittextcfb}{\pn@anchor@textit}{}{fb}{1}%
+  \pn@bfitrole{text}{c_bfs}{bfittextcbfs}{\pn@anchor@textit}{}{bfs}{1}%
+  \pn@bfitrole{text}{c_fsfb}{bfittextcfsfb}{\pn@anchor@textit}{}{fsfb}{1}}
+
+% \unimathsetup 观察器：\mathrm/\mathbf 的首选/搭档字体响应式跟随 unicode-math 原生
+% `\unimathsetup{mathrm|mathup=sym|text}`（本包不再提供独立的 mathrm-target= 包选项，
+% 完全依赖这个原生开关）。安全性论证：`\unimathsetup` 是简单 xparse 外壳
+% （`\NewDocumentCommand \unimathsetup {m} {\keys_set:nn {unicode-math} {#1}}`，只有
+% 一种调用形式），跟 `\setmathfont` 那种会自递归的通用参数分派外壳不是一回事——
+% `\show\setmathfont` 显示它的替换文本里字面嵌了自己的名字这个 token，`\let`/
+% `\cs_set_eq:NN` 复制后重定义会导致复制品在调用时仍然查"当前 `\setmathfont`"，
+% 无限递归（已实测坐实，TeX capacity exceeded，见上面 \__um_setmathfont:nn 一节的
+% 论证）；`\show\unimathsetup` 确认它没有这种自引用写法，用 `\NewCommandCopy`（比
+% `\cs_set_eq:NN` 更彻底地冻结独立实现）复制一份、只重定义公开外层是安全的，已用
+% 多组正/负例实测验证（.consult/tasks/completed/task-005-.../、task-006-.../）。
+% 只观察 mathrm/mathup（两者共享同一个 unicode-math 内部 bool）和 mathbf——\mathit
+% 自己独立的 sym|text 开关不需要在这里注册观察器：它的"当前生效链"不是靠切换一个
+% 扁平字段实现的（不像 mathrm/mathbf 那样需要 sync 函数在 sym/text 之间搬运
+% primary/companion 值），而是靠 attribute 有没有被打上来天然区分——sym 模式下
+% \mathit 内容不会被打 STYLE_IT（见下面 attribute 插桩改造），text 模式下才会
+% （靠手动包一层 \mathtextit），fix() 直接读这个 attribute 决定要不要进
+% \mathit=text 专属四级链，不需要额外的"当前是哪个模式"记账。我们自己的默认设置
+% 在包加载时就直接调用冻结的原始版本，绕开公开入口，不触发观察器——这次调用发生
+% 在任何用户导言区代码之前，天然不会覆盖用户后续设置，不需要额外的"用户是否碰过"
+% 标志位。（但会盖掉之前写在 unicode-math 包选项里的，所以设完再把那些选项重放一遍，见下方 task-022 段。）
+% \mathbf 有自己独立的 unicode-math 开关（跟 mathrm/mathup 共用的那个是两个不同的
+% 内部 bool），观察器分开监听、分开激活，让 \mathbf 的 profile 能独立于 \mathrm
+% 被用户控制（默认三个开关都拨到 sym，所以默认表现是"\mathbf 跟随 \mathrm"，这是
+% 默认值巧合相同的结果，不是耦合——见下方三条 \pn_unimathsetup_orig:n 初始化）。
+\ExplSyntaxOn
+\NewCommandCopy \pn_unimathsetup_orig:n \unimathsetup
+\cs_new_protected:Npn \pn@syncmathrmprofile:
+  { \directlua{xenomath.sync_mathrm_profile_from_live()} }
+\cs_new_protected:Npn \pn@syncmathbfprofile:
+  { \directlua{xenomath.sync_mathbf_profile_from_live()} }
+% unicode-math 当前 normal-style 的四个正体开关交给引擎（2026-11-23 task-027 冷审第九轮）：引擎自己决定斜体的那几处
+% （range 交出去的字母、表外字母、ϝ / ℵ）跟着用户的 math-style 走。只在主公式字体的 \setmathfont 之后同步（见下方 hook，
+% 2026-11-23 task-028 起；不带 \setmathfont 的文档 unicode-math 在 \begin{document} 加载默认 LM Math 也经过 hook），跟 unicode-math 配字母表同一时机。
+\cs_new_protected:Npn \pn@syncmathstyle:
+  {
+    \directlua{xenomath.set_um_upright(
+      \bool_if:NTF \g__um_upLatin_bool { true } { false },
+      \bool_if:NTF \g__um_uplatin_bool { true } { false },
+      \bool_if:NTF \g__um_upGreek_bool { true } { false },
+      \bool_if:NTF \g__um_upgreek_bool { true } { false },
+      \bool_if:NTF \g__um_literal_bool { true } { false })}
+  }
+\clist_new:N \l_pn_unimathsetup_unhandled_clist
+\keys_define:nn { pn / unimathsetup-watch }
+  {
+    mathrm .code:n = { \pn@syncmathrmprofile: } ,
+    mathup .code:n = { \pn@syncmathrmprofile: } ,
+    mathbf .code:n = { \pn@syncmathbfprofile: } ,
+    % 仅当 unicode-math 自己有 mathbfit 键时才会真正读到它的状态（见下）
+    mathbfit .code:n = { \directlua{xenomath.sync_mathbfit_mode_from_live()} } ,
+  }
+% \unimathsetup{mathbfit=sym|text}（2026-10-06）：unicode-math 没有这个开关（\mathbfit 永远是
+% 公式字体的粗斜体字母表，见 rules.md），本包补一个，写法跟 mathrm=/mathbf= 完全一样、可合写，
+% 默认 sym。本包的键先被这里消费掉、其余键原样转发给 unicode-math（不转发是因为 unicode-math
+% 不认识 mathbfit 会报错）；若 unicode-math 将来自己定义了 mathbfit，就整个让位给它、只监听。
+% 已知限制：\setmathfont[mathbfit=...] 本包够不着；\usepackage[mathbfit=...]{unicode-math} unicode-math 自己先报未知键。
+\bool_new:N \g_pn_upstream_mathbfit_bool
+\keys_if_exist:nnT { unicode-math } { mathbfit }
+  { \bool_gset_true:N \g_pn_upstream_mathbfit_bool }
+\bool_if:NF \g_pn_upstream_mathbfit_bool
+  {
+    \keys_define:nn { pn / unimathsetup-own }
+      {
+        mathbfit .choices:nn = { sym , text }
+          { \directlua{xenomath.set_mathbfit_mode("\l_keys_choice_tl")} } ,
+      }
+  }
+% sans 的三个开关（2026-11-02，Phase 4a 条目 2-2）：同 mathbfit=，unicode-math 没有才由本包定义；
+% mathsf= 是 unicode-math 自己的（\mathsfup 跟它共用）。各自默认 sym。
+\cs_new_protected:Npn \pn_define_sans_switch:w #1 / #2 \q_stop
+  {
+    \keys_if_exist:nnF { unicode-math } {#1}
+      {
+        \keys_define:nn { pn / unimathsetup-own }
+          {
+            #1 .choices:nn = { sym , text }
+              { \directlua{xenomath.set_sans_mode("#2","\l_keys_choice_tl")} } ,
+          }
+      }
+  }
+\clist_map_inline:nn { mathsfit / sfit , mathbfsf / bfsf , mathbfsfit / bfsfit }
+  { \pn_define_sans_switch:w #1 \q_stop }
+\clist_new:N \l_pn_unimathsetup_forward_clist
+\cs_set_protected:Npn \unimathsetup #1
+  {
+    \keys_set_known:nnN { pn / unimathsetup-own } {#1}
+      \l_pn_unimathsetup_forward_clist
+    \exp_args:NV \pn_unimathsetup_orig:n \l_pn_unimathsetup_forward_clist
+    \keys_set_known:nnN { pn / unimathsetup-watch } {#1}
+      \l_pn_unimathsetup_unhandled_clist
+  }
+% native-style 时不扳：保持 unicode-math 自己的默认 text（plan 条目 3 Q4）
+\ifpn@nativestyle\else
+  \pn_unimathsetup_orig:n {mathrm=sym}
+  \pn_unimathsetup_orig:n {mathbf=sym}
+  \pn_unimathsetup_orig:n {mathit=sym}
+  \pn_unimathsetup_orig:n {mathsf=sym}
+  % \mathtt（2026-11-08，条目 2b，用户定"默认去数学字体家族找等宽，同 bf / sf"）：公式字体的等宽码位 → 它家族的
+  % 等宽成员 → 等宽链，见 xenomath-runtime.lua 的 fix_mono
+  \pn_unimathsetup_orig:n {mathtt=sym}
+  % 用户写在 unicode-math 包选项里的开关重放一遍（2026-11-21 task-022）：unicode-math 必须先于本包加载，
+  % \usepackage[math-style=upright]{unicode-math} / [mathrm=text] 这类选项以前被上面（和开头 normal-style=ISO）
+  % 的默认值盖掉——x、α 变回斜体，\mathrm 仍走 sym。用户明确写的赢；走包装过的 \unimathsetup，本包的观察器一并同步。
+  % 取 \@raw@opt@（LaTeX 2022 起存原样选项），没有就退回 \opt@；unicode-math 的键都是同一组，没有只许加载时用的。
+  \cs_if_exist:cTF { @raw@opt@unicode-math.sty }
+    { \tl_set_eq:Nc \l_tmpa_tl { @raw@opt@unicode-math.sty } }
+    {
+      \cs_if_exist:cTF { opt@unicode-math.sty }
+        { \tl_set_eq:Nc \l_tmpa_tl { opt@unicode-math.sty } }
+        { \tl_clear:N \l_tmpa_tl }
+    }
+  \tl_if_blank:VF \l_tmpa_tl { \exp_args:NV \unimathsetup \l_tmpa_tl }
+\fi
+\ExplSyntaxOff
+
+% \setmathrm{}/\setmainfont{} 原始参数捕获（只捕获，不建族——建族统一挪到下面
+% \pn@atbegindocumentbuild 一次性做，避免重复分配族号）。安全性论证跟上面
+% \__um_setmathfont:nn 一致：\__fontspec_main_setmathrm:nn/\__fontspec_main_setmainfont:nn
+% 都是普通 expl3 参数化宏（`cs_new:Nn`，非 xparse/ltcmd 生成的公开命令外壳），字体名
+% 在这里还只是原始宏参数，未经过 \fontname 处理，可以安全复制/包装。
+%
+% 为什么不能改成直接读 fontspec 自己的 \g__fontspec_mathrm_tl（这样就不用维护
+% 这两个钩子了）：实测坐实那个变量是 fontspec 内部记账用的字体描述符（带去重
+% 后缀，比如 "cambria(1)"），不是能直接喂给 \newfontfamily/\IfFontExistsTF 的
+% 原始字体名——简单名字（"Aptos"）凑巧能过，但 `\setmainfont{cambria.ttc}
+% [Path=...]` 这种带 Path=/特性的调用，读回来的描述符直接喂给 \IfFontExistsTF
+% 会硬报错（不是静默失败），已在 v1-stress 回归里真实撞到过。捕获原始参数虽然
+% 放弃了"主字体在本包加载之前设置也能正确解析"这个理想情况，但这本来就是
+% `\setmathfont` 也有的同类限制（见文件顶部硬性顺序检查），比冒着崩溃风险去读
+% 内部记账变量更安全。
+\ExplSyntaxOn
+\tl_new:N \g_pn_mathrmname_tl
+\tl_new:N \g_pn_mainfontname_tl
+\cs_set_eq:NN \pn_fontspec_setmathrm_orig:nn \__fontspec_main_setmathrm:nn
+\cs_set_protected:Npn \__fontspec_main_setmathrm:nn #1#2
+  {
+    \pn_fontspec_setmathrm_orig:nn {#1} {#2}
+    \tl_gset:Nn \g_pn_mathrmname_tl {#2}
+  }
+\cs_set_eq:NN \pn_fontspec_setmainfont_orig:nn \__fontspec_main_setmainfont:nn
+\cs_set_protected:Npn \__fontspec_main_setmainfont:nn #1#2
+  {
+    \pn_fontspec_setmainfont_orig:nn {#1} {#2}
+    \tl_gset:Nn \g_pn_mainfontname_tl {#2}
+  }
+\ExplSyntaxOff
+
+% hook 本体：#1=features（leading-optional 与 trailing-optional 合并），#2=字体名。
+% 不是 range 调用（主字体调用）→ 先建姐妹字体真斜体候选（层1第一级），再建假斜克隆
+% （层1第二级；#1 原样转发给 \pn@buildlayerfakeslant，保证 Path=/Extension= 等按文件
+% 路径加载主字体所需的选项能传到克隆构建那一步，否则只拿到裸文件名、没有 Path 会直接
+% 找不到文件报硬错误，已实测坐实并修复）；是 range 调用且含 mathscr → 记"用户已接管
+% \mathscr"标记，供下方 \AtBeginDocument 默认值判断要不要跳过。
+\ExplSyntaxOn
+\bool_new:N \g_pn_mathscr_overridden_bool
+\bool_new:N \g_pn_mathcal_overridden_bool
+\tl_new:N \g_pn_mathfontname_tl
+\tl_new:N \g_pn_mathfontfeat_tl
+\clist_new:N \l_pn_bbfeat_clist
+\bool_new:N \g_pn_begundoc_bool
+% 组前缀 sf/（2026-11-16 Phase 4c 批 2b，计划决定 7、8）：unicode-math 把 sf / bfsf 列进 \g__um_bad_alpha_clist，
+% range=sf/{…} 会直接报错（range-not-bf-sf）。本包在调原函数**之前**把它拆成四个单样式前缀
+% （sfup/ sfit/ bfsfup/ bfsfit/），unicode-math 照单样式前缀处理、runtime 那边也按四个前缀记。
+% native-style 下只当 sfup/（unicode-math 原生 sans 只有正体），不报错、只给一条警告。
+% 只处理 range 键里的顶层项；不写 sf/ 的调用一个 token 都不改（\str_if_in 先判，避免动到别的键）。
+\tl_new:N \l_pn_sffeat_tl
+\tl_new:N \l_pn_sfitem_tl
+\tl_new:N \l_pn_sfval_tl
+\tl_new:N \l_pn_sfrest_tl
+\tl_new:N \l_pn_sfsplit_tl
+\clist_new:N \l_pn_sfval_clist
+\bool_new:N \l_pn_sffeatfirst_bool
+\bool_new:N \l_pn_sfvalfirst_bool
+\cs_new_protected:Npn \pn@sfeat_featsep:
+  {
+    \bool_if:NF \l_pn_sffeatfirst_bool { \tl_put_right:Nn \l_pn_sffeat_tl { , } }
+    \bool_set_false:N \l_pn_sffeatfirst_bool
+  }
+\cs_new_protected:Npn \pn@sfeat_valsep:
+  {
+    \bool_if:NF \l_pn_sfvalfirst_bool { \tl_put_right:Nn \l_pn_sfval_tl { , } }
+    \bool_set_false:N \l_pn_sfvalfirst_bool
+  }
+% 子项原样保留 / 换成 <前缀>/<子项>（整项包一层花括号保护里面的逗号）
+\cs_new_protected:Npn \pn@sfeat_keep:
+  { \pn@sfeat_valsep: \tl_put_right:NV \l_pn_sfval_tl \l_pn_sfrest_tl }
+\cs_new_protected:Npn \pn@sfeat_split:n #1
+  {
+    \tl_set:Nx \l_pn_sfsplit_tl { #1 / \exp_not:V \l_pn_sfrest_tl }
+    \pn@sfeat_valsep:
+    \tl_put_right:Nx \l_pn_sfval_tl { { \exp_not:V \l_pn_sfsplit_tl } }
+  }
+% 子项换成一个整条样式名（裸 sf 的四个样式没有子集，不带 /）
+\cs_new_protected:Npn \pn@sfeat_put:n #1
+  { \pn@sfeat_valsep: \tl_put_right:Nn \l_pn_sfval_tl {#1} }
+% 降级警告与标记（native-style 下 sf / sf/ 只当 sfup / sfup/，2026-11-16 批 2b 决定 8 + 2026-11-17 第二轮第 1 条）
+\cs_new_protected:Npn \pn@sfeat_native_warn:
+  {
+    \PackageWarning{xenomath}{`range=sf'~ and~ `range=sf/...'~ are~ treated~ as~
+      `range=sfup'~ and~ `range=sfup/...'~ under~ native-style:~ unicode-math's~ native~
+      sans~ alphabet~ has~ upright~ shapes~ only}
+    \directlua{xenomath.note_sf_group_native()}
+  }
+% sf/<子集> = 四个单样式前缀（同一子集）
+\cs_new_protected:Npn \pn@sfeat_sf_group:
+  {
+    \ifpn@nativestyle
+      \pn@sfeat_native_warn:
+      \pn@sfeat_split:n { sfup }
+    \else
+      \pn@sfeat_split:n { sfup }
+      \pn@sfeat_split:n { sfit }
+      \pn@sfeat_split:n { bfsfup }
+      \pn@sfeat_split:n { bfsfit }
+    \fi
+  }
+% 裸 sf = 四个整条样式（2026-11-17 第二轮第 1 条）。bfsf 不做，留给 unicode-math 原样报错
+\cs_new_protected:Npn \pn@sfeat_sf_bare:
+  {
+    \ifpn@nativestyle
+      \pn@sfeat_native_warn:
+      \pn@sfeat_put:n { sfup }
+    \else
+      \pn@sfeat_put:n { sfup }
+      \pn@sfeat_put:n { sfit }
+      \pn@sfeat_put:n { bfsfup }
+      \pn@sfeat_put:n { bfsfit }
+    \fi
+  }
+% range= 的值若整体包在一层花括号里（range={a,b}），clist 只会拆出一个子项（外层括号被剥掉、剩下的顶层逗号
+% 还留在里面），这时对这个子项再拆一次（2026-11-17 第二轮 bug 1）。子项本身是 sf/{...} 这种、里面没有顶层逗号时，
+% 再拆一次结果不变，所以不需要先判断"值是不是一个括号组"。
+\cs_new_protected:Npn \pn@sfeat_split_value:
+  {
+    \clist_set:NV \l_pn_sfval_clist \l_pn_sfitem_tl
+    \int_compare:nNnT { \clist_count:N \l_pn_sfval_clist } = { 1 }
+      { \clist_set:Nx \l_pn_sfval_clist { \clist_item:Nn \l_pn_sfval_clist { 1 } } }
+  }
+% 一个 range=<值> 项：按顶层子项重写，值整个包进花括号（keyval 会剥掉它，交给 unicode-math 的是子项列表）
+\cs_new_protected:Npn \pn@sfeat_range:
+  {
+    \regex_replace_once:nnN { \A \s* range \s* = \s* } { } \l_pn_sfitem_tl
+    \pn@sfeat_split_value:
+    \tl_clear:N \l_pn_sfval_tl
+    \bool_set_true:N \l_pn_sfvalfirst_bool
+    \clist_map_inline:Nn \l_pn_sfval_clist
+      {
+        \tl_set:Nn \l_pn_sfrest_tl {##1}
+        \regex_match:nnTF { \A \s* sf/ } {##1}
+          { \regex_replace_once:nnN { \A \s* sf/ } { } \l_pn_sfrest_tl \pn@sfeat_sf_group: }
+          {
+            \str_if_eq:nnTF {##1} {sf}
+              { \pn@sfeat_sf_bare: }
+              { \pn@sfeat_keep: }
+          }
+      }
+    \pn@sfeat_featsep:
+    \tl_put_right:Nx \l_pn_sffeat_tl { range={ \exp_not:V \l_pn_sfval_tl } }
+  }
+% 整串 features：#1 = 原 features，#2 = 存结果的 tl 变量
+\cs_new_protected:Npn \pn@sfeat_expand:nN #1#2
+  {
+    \tl_clear:N \l_pn_sffeat_tl
+    \bool_set_true:N \l_pn_sffeatfirst_bool
+    \clist_map_inline:nn {#1}
+      {
+        \tl_set:Nn \l_pn_sfitem_tl {##1}
+        \regex_match:nnTF { \A \s* range \s* = } {##1}
+          { \pn@sfeat_range: }
+          { \pn@sfeat_featsep: \tl_put_right:NV \l_pn_sffeat_tl \l_pn_sfitem_tl }
+      }
+    \tl_set_eq:NN #2 \l_pn_sffeat_tl
+  }
+% 转发用的薄包装：features 在第一个位置时只能靠 Vn 变体把 tl 展开（\exp_args:… 的第一个参数永远是 N）
+\cs_new_protected:Npn \pn@sfeat_run_orig:nn #1#2 { \pn_um_setmathfont_orig:nn {#1} {#2} }
+\cs_new_protected:Npn \pn@sfeat_record:nnn #1#2#3 { \pn@recordrangefont {#1} {#2} {#3} }
+\cs_generate_variant:Nn \pn@sfeat_run_orig:nn { Vn }
+\cs_generate_variant:Nn \pn@sfeat_record:nnn { VnV }
+\cs_generate_variant:Nn \pn@sfeat_expand:nN { VN }
+
+% ===== 文字名简写（2026-11-17 Phase 4c 批 3）=====
+% unicode-math 0.8r 不认裸文字名（range=Greek 直接报 Missing number，实测 b3 探针），所以调原函数**之前**
+% 把 range 值里的名字换掉：本包支持的 latin / greek / coptic / cyrillic / armenian / georgian / hebrew /
+% cherokee / vai / lineara 各有三种写法（全小写 = 小写字母、全大写 = 大写字母 + Lt、首字母大写 = 全部字母；
+% 不分大小写的文字三种写法都等于全部）。名字 → 码位的表在 runtime（单一真相源，数据来自 UnicodeData.txt
+% 的类别 + Scripts.txt 的归属），这里只做字符串改写，另外拿第二份"全部码位"的写法交给 range 记录：
+% 带前缀的文字名因此按"只写码位"记（批 3 决定，方案 A：文字名不再算整条样式声明）。
+%   · um = unicode-math 用的写法：表内文字（latin / greek）给字母表名（裸名字 = 衬线四种样式 →
+%     up/ it/ bfup/ bfit/ 四条，外加数学字母区的码位），其余文字全在符号表外 → 码位区间；
+%     带前缀的名字只给字母表名（表内）或第一个区间（表外，unicode-math 本来就整条忽略）。
+%   · rt = range 记录用的写法：一律全部码位。
+% 只在 features 里真的出现某个文字名时才动（\pn@scr_present:nT + changed 标记），不写名字的调用一个 token 都不改。
+\tl_new:N \l_pn_scrfeat_tl        % 一份改写结果（整串 features）
+\tl_new:N \l_pn_scrum_tl          % unicode-math 用的那份
+\tl_new:N \l_pn_scrrt_tl          % range 记录用的那份
+\tl_new:N \l_pn_scrval_tl         % 一个 range 值的改写结果
+\tl_new:N \l_pn_scritem_tl        % 一个 features 项 / 一个 range 子项
+\tl_new:N \l_pn_scrsubs_tl        % 带前缀项的子集（改完的）
+\tl_new:N \l_pn_scrpfx_tl         % 带前缀项的前缀
+\tl_new:N \l_pn_scrsrc_tl         % 还没改的子集原文
+\tl_new:N \l_pn_scr_mode_tl       % um | rt
+\tl_new:N \g_pn_scrres_tl         % Lua 写回的改写结果（空 = 不是文字名）
+\tl_new:N \g_pn_scrdeg_tl         % Lua 写回的"native 下要警告"标记
+\tl_new:N \l_pn_sfout_tl          % sf/ 拆写的输出暂存
+\clist_new:N \l_pn_scr_clist
+\clist_new:N \l_pn_scrsub_clist
+\seq_new:N \l_pn_scr_seq
+\bool_new:N \l_pn_scrfirst_bool
+\bool_new:N \l_pn_scrvalfirst_bool
+\bool_new:N \l_pn_scrsubfirst_bool
+\bool_new:N \l_pn_scrchanged_bool
+\bool_new:N \l_pn_scr_same_bool
+% 逗号/大括号的间隔符（跟 \pn@sfeat_* 那组一样的写法）
+\cs_new_protected:Npn \pn@scr_featsep:
+  {
+    \bool_if:NF \l_pn_scrfirst_bool { \tl_put_right:Nn \l_pn_scrfeat_tl { , } }
+    \bool_set_false:N \l_pn_scrfirst_bool
+  }
+\cs_new_protected:Npn \pn@scr_valsep:
+  {
+    \bool_if:NF \l_pn_scrvalfirst_bool { \tl_put_right:Nn \l_pn_scrval_tl { , } }
+    \bool_set_false:N \l_pn_scrvalfirst_bool
+  }
+% 按顶层逗号拆一个值，并且**整体包在花括号里**时（range={Greek,Latin}）再拆一次（同 \pn@sfeat_split_value:）
+\cs_new_protected:Npn \pn@scr_clist:Nn #1#2
+  {
+    \clist_set:Nn #1 {#2}
+    \int_compare:nNnT { \clist_count:N #1 } = { 1 }
+      { \clist_set:Nx #1 { \clist_item:Nn #1 { 1 } } }
+  }
+\cs_generate_variant:Nn \pn@scr_clist:Nn { NV }
+% 问 runtime：这个名字（在 #2 这个前缀下）怎么改写。#2 空 = 裸写法。
+% 两个参数都 \detokenize（2026-11-21 task-021）：子项可能是 \sqrt 这类带 \@ifnextchar 的命令，\luaescapestring
+% 会把它展开、条件判断错位（"Incomplete \iffalse" 停机）；命令不是文字名，Lua 那边原样留下。
+\cs_new_protected:Npn \pn@scr_lua:nn #1#2
+  {
+    \tl_gclear:N \g_pn_scrres_tl
+    \tl_gclear:N \g_pn_scrdeg_tl
+    \directlua{xenomath.emit_script_rewrite("\luaescapestring{\detokenize{#1}}", "\luaescapestring{\detokenize{#2}}",
+      \ifpn@nativestyle true\else false\fi, "\luaescapestring{\l_pn_scr_mode_tl}")}
+  }
+\cs_generate_variant:Nn \pn@scr_lua:nn { VV }
+% native-style 下全大写文字名降成大写：警告（决定 8：不报错、只警告）
+\cs_new_protected:Npn \pn@scr_degrade_warn:n #1
+  {
+    \tl_if_empty:NF \g_pn_scrdeg_tl
+      {
+        \PackageWarning{xenomath}{`range=#1'~ with~ an~ all-uppercase~ script~ name~ is~ treated~ as~
+          uppercase-only~ under~ native-style:~ unicode-math's~ own~ alphabet~ names~ are~ case-sensitive}
+        \directlua{xenomath.note_script_native()}
+      }
+  }
+% 带前缀项：<前缀>/<子集>，子集可以再是 {名1,名2,码位}
+\cs_new_protected:Npn \pn@scr_prefixed:
+  {
+    \pn@scr_clist:NV \l_pn_scrsub_clist \l_pn_scrsrc_tl
+    \tl_clear:N \l_pn_scrsubs_tl
+    \bool_set_true:N \l_pn_scrsubfirst_bool
+    \clist_map_inline:Nn \l_pn_scrsub_clist
+      {
+        \tl_set:Nn \l_pn_scritem_tl {##1}
+        \tl_trim_spaces:N \l_pn_scritem_tl
+        \pn@scr_lua:VV \l_pn_scritem_tl \l_pn_scrpfx_tl
+        \bool_if:NF \l_pn_scrsubfirst_bool { \tl_put_right:Nn \l_pn_scrsubs_tl { , } }
+        \bool_set_false:N \l_pn_scrsubfirst_bool
+        \tl_if_empty:NTF \g_pn_scrres_tl
+          { \tl_put_right:NV \l_pn_scrsubs_tl \l_pn_scritem_tl }
+          {
+            \bool_set_true:N \l_pn_scrchanged_bool
+            \tl_put_right:NV \l_pn_scrsubs_tl \g_pn_scrres_tl
+            \pn@scr_degrade_warn:n {##1}
+          }
+      }
+    \pn@scr_valsep:
+    \tl_put_right:Nx \l_pn_scrval_tl
+      { \exp_not:V \l_pn_scrpfx_tl / { \exp_not:V \l_pn_scrsubs_tl } }
+  }
+% 裸项：整个子项就是一个名字（或码位 / 别的写法）
+\cs_new_protected:Npn \pn@scr_bare:
+  {
+    \tl_set_eq:NN \l_pn_scritem_tl \l_pn_scrsrc_tl
+    \tl_trim_spaces:N \l_pn_scritem_tl
+    \pn@scr_lua:VV \l_pn_scritem_tl \c_empty_tl
+    \pn@scr_valsep:
+    \tl_if_empty:NTF \g_pn_scrres_tl
+      { \tl_put_right:NV \l_pn_scrval_tl \l_pn_scritem_tl }
+      {
+        \bool_set_true:N \l_pn_scrchanged_bool
+        \tl_put_right:NV \l_pn_scrval_tl \g_pn_scrres_tl
+        \pn@scr_degrade_warn:n { \l_pn_scritem_tl }
+      }
+  }
+% 一个 range 子项：有顶层 / 就是带前缀项
+\cs_new_protected:Npn \pn@scr_one:n #1
+  {
+    \regex_extract_once:nnNTF { \A \s* ([^/,]+) / (.*) \Z } {#1} \l_pn_scr_seq
+      {
+        \tl_set:Nx \l_pn_scrpfx_tl { \seq_item:Nn \l_pn_scr_seq { 2 } }
+        \tl_set:Nx \l_pn_scrsrc_tl { \seq_item:Nn \l_pn_scr_seq { 3 } }
+        \pn@scr_prefixed:
+      }
+      {
+        \tl_set:Nn \l_pn_scrsrc_tl {#1}
+        \pn@scr_bare:
+      }
+  }
+% 一个 range=<值> 项：按顶层子项重写，值整个包进花括号
+\cs_new_protected:Npn \pn@scr_range:
+  {
+    \regex_replace_once:nnN { \A \s* range \s* = \s* } { } \l_pn_scritem_tl
+    \tl_set_eq:NN \l_pn_scrsrc_tl \l_pn_scritem_tl
+    \pn@scr_clist:NV \l_pn_scr_clist \l_pn_scrsrc_tl
+    \tl_clear:N \l_pn_scrval_tl
+    \bool_set_true:N \l_pn_scrvalfirst_bool
+    \clist_map_inline:Nn \l_pn_scr_clist { \pn@scr_one:n {##1} }
+    \pn@scr_featsep:
+    \tl_put_right:Nx \l_pn_scrfeat_tl { range={ \exp_not:V \l_pn_scrval_tl } }
+  }
+% 整串 features：#1 = 原 features，#2 = um | rt，#3 = 存结果的 tl。一个文字名都没出现时原样返回 #1。
+\cs_new_protected:Npn \pn@scr_expand:nNn #1#2#3
+  {
+    \tl_clear:N \l_pn_scrfeat_tl
+    \bool_set_true:N \l_pn_scrfirst_bool
+    \bool_set_false:N \l_pn_scrchanged_bool
+    \tl_set:Nn \l_pn_scr_mode_tl {#2}
+    \clist_map_inline:nn {#1}
+      {
+        \tl_set:Nn \l_pn_scritem_tl {##1}
+        \regex_match:nnTF { \A \s* range \s* = } {##1}
+          { \pn@scr_range: }
+          { \pn@scr_featsep: \tl_put_right:NV \l_pn_scrfeat_tl \l_pn_scritem_tl }
+      }
+    \bool_if:NTF \l_pn_scrchanged_bool
+      { \tl_set:Nx #3 { \exp_not:V \l_pn_scrfeat_tl } }
+      { \tl_set:Nn #3 {#1} }
+  }
+% features 里有没有出现某一个文字名（30 种写法）：没有就整个改写器不跑，不写名字的文档零影响
+\cs_new_protected:Npn \pn@scr_present:nT #1#2
+  {
+    \regex_match:nnT
+      {
+        ( latin | LATIN | Latin | greek | GREEK | Greek | coptic | COPTIC | Coptic
+        | cyrillic | CYRILLIC | Cyrillic | armenian | ARMENIAN | Armenian
+        | georgian | GEORGIAN | Georgian | hebrew | HEBREW | Hebrew
+        | cherokee | CHEROKEE | Cherokee | vai | VAI | Vai | lineara | LINEARA | Lineara )
+      }
+      {#1} {#2}
+  }
+
+% range 字体记录（缺口 2，2026-10-05）：每次 \setmathfont[range=...] 跑完后，趁 unicode-math 的
+% 内部变量还在（\setmathfont 外壳不开组），记下这次分到的族号、字体名、去掉 range 等键后剩下的
+% fontspec 特性，以及 unicode-math 自己解析好的字母表列表（项 {名}{子集}{目标}，只取名）。
+% 用到的都是 unicode-math 私有变量，逐个存在性门禁：缺任何一个就不记，等同现行为（不建
+% range 锚、层 1 继续认公式主字体）。实测确认（.dev/tests/layer1-anchor/s0-range-hook.tex）：
+% 族号 = \sym__um_fam<N>，<N> = \g__um_fam_int；特性 = \l__um_unknown_keys_clist。
+% 2026-11-10 Phase 4b 批 3b：选项串 #1 也一起交给 Lua——range 写码位 / 符号命令 / 数学类别时
+% \g__um_mathalph_seq 是空的，本包得自己解析（runtime 的 note_range_font）。
+\int_new:N \g_pn_range_int
+% #1 = range 记录用的 features（文字名已展开成码位），#2 = 字体名，#3 = 交给 unicode-math 的那份 features
+% （只用来取"这次声明了哪些样式"：unicode-math 的字母表列表里有 bfup / bfit 带出来的 bfsfup / bfsfits，
+%  而用户其实没写它们，批 3 的裸 range=Greek 不能让 sans 的锚被抢走）
+\cs_new_protected:Npn \pn@recordrangefont #1#2#3
+  {
+    \bool_lazy_and:nnT
+      { \cs_if_exist_p:N \g__um_fam_int }
+      { \cs_if_exist_p:N \g__um_mathalph_seq }
+      {
+        \cs_if_exist:cT { sym__um_fam \int_use:N \g__um_fam_int }
+          {
+            \int_gincr:N \g_pn_range_int
+            \tl_gset:cx { g_pn_range_fam_ \int_use:N \g_pn_range_int _tl }
+              { \int_eval:n { \use:c { sym__um_fam \int_use:N \g__um_fam_int } } }
+            \tl_gset:cn { g_pn_range_name_ \int_use:N \g_pn_range_int _tl } {#2}
+            \cs_if_exist:NTF \l__um_unknown_keys_clist
+              {
+                \tl_gset_eq:cN { g_pn_range_feat_ \int_use:N \g_pn_range_int _tl }
+                  \l__um_unknown_keys_clist
+              }
+              { \tl_gclear:c { g_pn_range_feat_ \int_use:N \g_pn_range_int _tl } }
+            \directlua{xenomath.note_range_font(
+              \tl_use:c { g_pn_range_fam_ \int_use:N \g_pn_range_int _tl },
+              "\luaescapestring{#2}",
+              "\luaescapestring{\detokenize{#1}}",
+              "\luaescapestring{\detokenize{#3}}")}
+            \seq_map_inline:Nn \g__um_mathalph_seq
+              {
+                \directlua{xenomath.note_range_alphabet(
+                  \tl_use:c { g_pn_range_fam_ \int_use:N \g_pn_range_int _tl },
+                  "\luaescapestring{\use_i:nnn ##1}")}
+              }
+          }
+      }
+  }
+\cs_set_eq:NN \pn_um_setmathfont_orig:nn \__um_setmathfont:nn
+% 希腊字母命令当码位（2026-11-20 Phase 4c 批 4，用户定）：range=\alpha 等于 range="03B1（= \mupalpha），
+% 大写同理（\Omega = \mupOmega）。unicode-math 的符号表里只有 \mupalpha / \mitalpha 这种名字，写 \alpha
+% 直接报错 "not recognised as a maths symbol"。规则不写死字母表：range 里的命令若不在表里、而表里有
+% \mup<名> 或 \up<名>（digamma 叫 \updigamma），就换成那个表项的码位（"03B1）——按名字找，\phi / \varphi、
+% \epsilon / \varepsilon 这类 unicode-math 有意对调的字形自然对得上；换码位不换表名，因为带前缀子集里
+% unicode-math 会把表名当字母表名展开（导言区还没定义）。native-style 下也换（只是名字解析，不涉及样式语义）。
+% 没换到任何命令时一个 token 都不动（Lua 回空）。改写放在最前面：文字名展开、sf/ 拆写都在换完的串上做。
+\tl_new:N \l_pn_cmdfeat_tl
+\tl_new:N \g_pn_cmdres_tl
+% 这次调用有没有 range= 键（2026-11-20 task-019）：按键值解析，不再看字符串里有没有 "range"——
+% Path=./orange/ 这类路径以前会被当成 range 调用，主公式字体就没记下。下面钩子主体也用这个结果。
+\bool_new:N \l_pn_hasrange_bool
+\cs_set_protected:Npn \__um_setmathfont:nn #1#2
+  {
+    \tl_set:Nn \l_pn_cmdfeat_tl {#1}
+    \int_compare:nNnTF
+      { \directlua{xenomath.options_have_range("\luaescapestring{\detokenize{#1}}")} } = { 1 }
+      { \bool_set_true:N \l_pn_hasrange_bool }
+      { \bool_set_false:N \l_pn_hasrange_bool }
+    \bool_if:NT \l_pn_hasrange_bool
+      {
+        \tl_gclear:N \g_pn_cmdres_tl
+        \directlua{xenomath.emit_range_cmd_alias("\luaescapestring{\detokenize{#1}}")}
+        \tl_if_empty:NF \g_pn_cmdres_tl
+          { \tl_set_eq:NN \l_pn_cmdfeat_tl \g_pn_cmdres_tl }
+      }
+    \exp_args:NV \pn@um_setmathfont_body:nn \l_pn_cmdfeat_tl {#2}
+  }
+\cs_new_protected:Npn \pn@um_setmathfont_body:nn #1#2
+  {
+    % 两份 features：\l_pn_scrum_tl = 交给 unicode-math 的（表内文字用字母表名），
+    % \l_pn_scrrt_tl = 交给 range 记录的（文字名一律展开成全部码位）。不写文字名时两份相同、一个 token 都不改。
+    % 注意 \pn@sfeat_expand:nN 的暂存变量就是 \l_pn_sffeat_tl，所以两份结果都另存到自己的 tl 里，不借它。
+    \tl_set:Nn \l_pn_scrum_tl {#1}
+    \tl_set:Nx \l_pn_scrrt_tl { \exp_not:V \l_pn_scrum_tl }
+    \bool_set_true:N \l_pn_scr_same_bool
+    \bool_if:NT \l_pn_hasrange_bool
+      {
+        % 文字名（2026-11-17 批 3）：先展开名字、再拆 sf/（任务说明里的顺序）。
+        \pn@scr_present:nT {#1}
+          {
+            \pn@scr_expand:nNn {#1} {um} \l_pn_scrum_tl
+            \pn@scr_expand:nNn {#1} {rt} \l_pn_scrrt_tl
+            \bool_set_false:N \l_pn_scr_same_bool
+          }
+        \str_if_in:nnT {#1} {sf}
+          {
+            \pn@sfeat_expand:VN \l_pn_scrum_tl \l_pn_sfout_tl
+            \tl_set:Nx \l_pn_scrum_tl { \exp_not:V \l_pn_sfout_tl }
+            \bool_if:NTF \l_pn_scr_same_bool
+              { \tl_set:Nx \l_pn_scrrt_tl { \exp_not:V \l_pn_scrum_tl } }
+              {
+                \pn@sfeat_expand:VN \l_pn_scrrt_tl \l_pn_sfout_tl
+                \tl_set:Nx \l_pn_scrrt_tl { \exp_not:V \l_pn_sfout_tl }
+              }
+          }
+      }
+    \pn@sfeat_run_orig:Vn \l_pn_scrum_tl {#2}
+    % \setmathfont may have globally cleared/rebuilt one or more style token
+    % lists; reinstall idempotently only after unicode-math has finished.
+    \pn@installstyletags
+    % 主公式字体这次按哪套 math-style 配的字母表，引擎就按哪套（2026-11-23 task-028）：unicode-math 只在 \setmathfont 时按四个正体开关
+    % 配字母表，之后的 \unimathsetup{math-style=...} 它自己不生效；第九轮曾在每次 \unimathsetup 后同步，\setmathfont 之后再改时 x 仍斜、ж 却补成正体。
+    % 只看主字体（不带 range=）的那次：裸打字母的样子由它的字母表定。
+    \bool_if:NF \l_pn_hasrange_bool { \pn@syncmathstyle: }
+    \bool_if:NTF \l_pn_hasrange_bool
+      {
+        % 用户自己给了花体（2026-11-20 task-019：range=scr、\symscr、cal 等 unicode-math 认的写法都算，
+        % 以前只认字符串里有 mathscr / mathcal，用户的设置会被 \begin{document} 时的默认值盖掉）
+        \int_compare:nNnT
+          { \directlua{xenomath.range_names_alphabet("\luaescapestring{\detokenize{#1}}", "scr")} } = { 1 }
+          { \bool_gset_true:N \g_pn_mathscr_overridden_bool }
+        \int_compare:nNnT
+          { \directlua{xenomath.range_names_alphabet("\luaescapestring{\detokenize{#1}}", "cal")} } = { 1 }
+          { \bool_gset_true:N \g_pn_mathcal_overridden_bool }
+        \pn@sfeat_record:VnV \l_pn_scrrt_tl {#2} \l_pn_scrum_tl
+      }
+      {
+        % 只记普通版（2026-11-20 task-019）：\setmathfont[version=bold]{X} 是给 \boldmath 用的，以前也被当成
+        % 主公式字体记下，层 1 的合成斜体等就按 X 建、连普通公式都受影响。选项取 unicode-math 筛剩下的那份
+        % （\l__um_unknown_keys_clist：它自己的 math-style= 等键已拿走，只剩给 fontspec 的 Path= 等），
+        % 不把 unicode-math 的键转给下面建族用的 \newfontfamily。
+        \bool_lazy_or:nnT
+          { ! \tl_if_exist_p:N \l__um_mversion_tl }
+          { \str_if_eq_p:Vn \l__um_mversion_tl { normal } }
+          {
+            \tl_gset:Nn \g_pn_mathfontname_tl {#2}
+            \cs_if_exist:NTF \l__um_unknown_keys_clist
+              { \tl_gset_eq:NN \g_pn_mathfontfeat_tl \l__um_unknown_keys_clist }
+              { \tl_gset:Nn \g_pn_mathfontfeat_tl {#1} }
+          }
+        % （2026-11-08 删除：register-companion 的待定绑定，入口已删，见 \registerfont）
+        % 2026-10-05 起这里**只捕获**（名字 + 特性），默认斜体链（姐妹真斜 / 姐妹合成斜 /
+        % family 0 合成斜）挪到 \AtBeginDocument 一次性建：那时 family 0 的真实字体已装好，
+        % 可按它的家族名找姐妹（unicode-math 自己的默认 \setmathfont{latinmodern-math.otf}
+        % 也在我们之前跑完）；也省掉多次 \setmathfont 每次白分 3 个族。正文里再调
+        % \setmathfont 时层 1 不会跟着重建，给个警告。
+        \bool_if:NT \g_pn_begundoc_bool
+          {
+            \PackageWarning{xenomath}{\string\setmathfont\space in~ the~ document~
+              body:~ layer-1~ rescue~ fonts~ were~ built~ at~ \string\begin{document}~
+              and~ are~ not~ rebuilt}
+          }
+      }
+  }
+% native-style 时 \mathscr / \mathcal 都不设默认值（用上游的：公式字体的花体码位，plan 条目 3 Q5）
+\cs_new_protected:Npn \pn@maybedefaultmathscr
+  {
+    % \mathscr 已被换掉（euscript [mathscr] 等，2026-11-20 task-020，见 \pn@maybedefaultmathcal 前的说明）：不设默认值
+    \cs_if_eq:NNF \mathscr \pn_um_mathscr_ref:
+      { \bool_gset_true:N \g_pn_mathscr_overridden_bool }
+    \bool_if:NF \g_pn_mathscr_overridden_bool
+      {
+        \ifpn@nativestyle\else
+          % 先查装没装（2026-11-20 task-019，同 NewCM 兜底的先例）：没装 STIX 时 fontspec 直接报错、整份文档编不过；
+          % 没装就跳过，\mathscr 用公式字体自己的花体码位（= unicode-math 原样），给一条警告。
+          \IfFontExistsTF{STIX}
+            { \setmathfont[range=\mathscr]{STIX} }
+            {
+              \PackageWarningNoLine{xenomath}{
+                Default~ \string\mathscr\space font~ `STIX'~ not~ found;~ \string\mathscr\space
+                uses~ your~ math~ font's~ own~ script~ letters.~ Install~ the~ stix~ package,~ or~ choose~
+                a~ font~ with~ \string\setmathfont[range=\string\mathscr]{...}}
+            }
+        \fi
+      }
+  }
+% \mathcal 用户覆盖判定第二条路径：经典 \DeclareMathAlphabet{\mathcal}{...}（见上方
+% 大段注释——range= hook 逮不到这条路径，unicode-math 完全不碰 \mathcal，用户很自然
+% 会直接用经典机制指定字体，跟 examples/custom-mathscr 演示的用法一致）。包一层
+% \DeclareMathAlphabet 本身：保存原始版本，检测第一个参数是不是 \mathcal（\ifx 做
+% 控制序列级别的相等比较，比字符串比较更直接可靠），是就记标记，再照常调用原始版本
+% 完成真正的声明——用户的调用效果不受影响，只是顺带被本包看了一眼。
+\cs_set_eq:NN \pn_declaremathalphabet_orig:nnnnn \DeclareMathAlphabet
+\cs_set_protected:Npn \DeclareMathAlphabet #1#2#3#4#5
+  {
+    \pn_declaremathalphabet_orig:nnnnn {#1}{#2}{#3}{#4}{#5}
+    \tl_if_eq:nnT {#1} {\mathcal}
+      { \bool_gset_true:N \g_pn_mathcal_overridden_bool }
+  }
+% 第三条路径（2026-11-20 task-020，用户定"改代码"）：命令本身已被换掉——\usepackage[mathcal]{euscript}
+% （\renewcommand\mathcal{\EuScript}）、\let\mathcal… 之类。以前只认上面两条，\begin{document} 时本包的 cmsy
+% 默认值把用户的换回去（不管 euscript 写在本包前后）。unicode-math 原本的定义是 \mathcal = \symcal（\mathscr 同理）；
+% 到 \begin{document} 已不是这个，就当用户 / 宏包接管了，不设默认值。
+\cs_new:Npn \pn_um_mathcal_ref: { \symcal }
+\cs_new:Npn \pn_um_mathscr_ref: { \symscr }
+\cs_new_protected:Npn \pn@maybedefaultmathcal
+  {
+    \cs_if_eq:NNF \mathcal \pn_um_mathcal_ref:
+      { \bool_gset_true:N \g_pn_mathcal_overridden_bool }
+    \bool_if:NF \g_pn_mathcal_overridden_bool
+      { \ifpn@nativestyle\else \pn_declaremathalphabet_orig:nnnnn {\mathcal}{OMS}{cmsy}{m}{n} \fi }
+  }
+\ExplSyntaxOff
+
+% \mathrm/\mathbf 统一的 \AtBeginDocument 驱动：合并原来分散的两处
+% \AtBeginDocument 注册（探针序列 + \mathscr/\mathcal 默认值），预建"跟数学字体"
+% （math）和"跟正文字体"（text）两套完整 profile，最后按当前 unicode-math 原生
+% mathrm/mathup 开关的实时状态激活其中一套。（2026-10-05 订正：下面这几行是旧设想，
+% 实际**没有**采用——不读 \g__fontspec_mathrm_tl，原因见下方第 5 步；text profile 的
+% 加载名来自本包钩子捕获的 \setmathrm/\setmainfont 原始参数，搭档则按层 0 实际字体的
+% 家族名解析。原文保留如下备查：）不再需要 \g_pn_mathrm_overridden_bool/
+% \setmathrm/\setmainfont 钩子——text profile 的目标字体名直接读 fontspec 自己
+% 维护的 \g__fontspec_mathrm_tl（不管 \setmainfont 是不是在本包加载之前调用的，
+% 这个变量永远正确，天然绕开"主字体早加载捕获不到名字"这个旧钩子机制的缺口，
+% 已实测确认）。
+%
+% 关键顺序（务必按此顺序，这是本次改动最容易踩雷的地方）：
+% 1-2. \pn@maybedefaultmathscr/\pn@maybedefaultmathcal 必须无条件、最先执行——
+%    NFSS 经典数学字母表（\SetMathAlphabet 系列）首次实际使用时按数学版本自己的
+%    计数器动态分配 mathgroup，不认 \newfam；两个classical alphabet 建族顺序
+%    颠倒会导致后建的静默偷走先建的 mathgroup（零报错，纯渲染错误，详见
+%    known_pits.md 与 .consult/tasks/completed/task-004-.../changes.md）。旧代码
+%    只在"用户显式 \setmathrm{}"分支才提前建 \mathscr 默认值，因为只有那个分支
+%    会触碰经典字母表；本次改动后，不管用户有没有手动设置过 \mathrm，下面第3步
+%    都会无条件探测 \mathtextrm/\mathtextbf/\mathtextit（这本身就是一次经典数学
+%    字母表的实际使用），所以原来"只在覆盖分支才提前"的窄修复必须扩大成"永远
+%    无条件提前"。
+% 3. 探测 \mathtextrm/\mathtextbf/\mathtextit（模式无关的稳定 text-route 族号，
+%    见 xenomath-runtime.lua）——如果用户在导言区已经显式 \setmathrm{X}，那次
+%    调用早于 \begin{document} 已经完成经典字母表分配，这里探测到的是已经稳定
+%    分配好的族号，不会跟步骤1-2冲突。
+% 4. \pn@capturemainbfit 用本包自己的静态 \pn@famnext 倒数池（\chardef，不是
+%    动态 mathgroup 计数器），跟前面步骤零冲突风险。
+% 5. 解出 text profile 目标名：优先用 \g_pn_mathrmname_tl（\setmathrm{} 原始参数，
+%    hook 捕获，见下方 \__fontspec_main_setmathrm:nn），没有就退到
+%    \g_pn_mainfontname_tl（\setmainfont 原始参数，同样 hook 捕获）。**不能直接读
+%    fontspec 自己的 \g__fontspec_mathrm_tl**——它是 fontspec 内部记账用的字体
+%    描述符（带去重后缀，如 "cambria(1)"），不是能直接喂给 \newfontfamily/
+%    \IfFontExistsTF 的原始字体名，实测坐实：\newfontfamily{Aptos(1)} 这种简单
+%    名字凑巧能过，但 \setmainfont{cambria.ttc}[Path=...] 这种带 Path=/特性的调用，
+%    读回来的描述符直接喂给 \IfFontExistsTF 会硬报错（不是静默失败，`\IfFontExistsTF`
+%    对这种内部格式不走优雅降级）。捕获原始参数虽然放弃了"主字体在本包加载之前
+%    设置也能正确解析"这个理想情况，但这是本来就存在、`\setmathfont` 也有的同类
+%    限制（见文件顶部硬性顺序检查），比冒着崩溃风险去读内部记账变量更安全。两个
+%    变量都空（主字体在本包加载前设置、又没有 \setmathrm{} 覆盖）时，
+%    \g_pn_textprofiletarget_tl 保持空——\pn@buildmathrmcompanion/
+%    \pn@buildmathbfprimary/\pn@buildmathbfcompanion 传入空字符串会被
+%    \IfFontExistsTF 判定不存在，静默跳过（不建 text profile 的搭档/Bold 族），
+%    text profile 的首选字体族（M.mathrm_text_fam，探针来源，不受影响）依然正确，
+%    is_rm/is_bf 链条自动优雅降级到注册链/final-fallback，不会崩溃。
+% 6-7. 建 math/text 两套 profile 的搭档+粗体字族——全部走 \pn@famnext 静态池
+%    （\newfontfamily/\chardef，\registerfont 全文都是这条路），不走动态 mathgroup
+%    机制，两套之间、跟前面步骤之间都没有顺序风险。
+% 8. 标记 profile ready，`\mathrm`/`\mathbf` 各自做一次性独立激活（分别读各自
+%    的 live 开关状态——不管导言区 `\unimathsetup`/`\setmathrm` 被调用了多少次、
+%    什么顺序，`\AtBeginDocument` 在全部导言区代码跑完之后才执行，读到的必然是
+%    最终状态，天然正确；两条激活互不联动，`\mathbf` 默认恰好等于 `\mathrm` 只是
+%    因为两个开关的默认值都被拨到了 `sym`）。
+\ExplSyntaxOn
+\tl_new:N \g_pn_textprofiletarget_tl
+% 搭档按名字加载时额外带的选项（2026-11-01，xenomath.companion_load_features，如 New Computer
+% Modern 的斜体要指定 10 pt 字面）：建搭档字体那一段开头用 fontspec 的"按字体名默认选项"追加上去，
+% 段末还原成原样——用户自己给同名字体登记过的默认选项先存起来、最后放回，没登记过的删掉；段外
+% （正文、用户自己的 \newfontfamily）不受影响。直接读写 fontspec 内部的 \g__fontspec_fontopts_prop
+% （它没有公开的"取回 / 撤销"接口），键名用它自己的规范化函数算。
+\prop_new:N \g_pn_cfsaved_prop
+\seq_new:N \g_pn_cfnone_seq
+\tl_new:N \l_pn_cfkey_tl
+\tl_new:N \l_pn_cfold_tl
+\cs_new_protected:Npn \pn@cfeatpush #1#2
+  {
+    \__fontspec_sanitise_fontname:Nn \l_pn_cfkey_tl {#1}
+    \prop_get:NVNTF \g__fontspec_fontopts_prop \l_pn_cfkey_tl \l_pn_cfold_tl
+      { \prop_gput:NVV \g_pn_cfsaved_prop \l_pn_cfkey_tl \l_pn_cfold_tl }
+      { \seq_gput_right:NV \g_pn_cfnone_seq \l_pn_cfkey_tl }
+    \defaultfontfeatures+[#1]{#2}
+  }
+\cs_new_protected:Npn \pn@cfeatpop
+  {
+    \prop_map_inline:Nn \g_pn_cfsaved_prop
+      { \prop_gput:Nnn \g__fontspec_fontopts_prop {##1} {##2} }
+    \seq_map_inline:Nn \g_pn_cfnone_seq
+      { \prop_gremove:Nn \g__fontspec_fontopts_prop {##1} }
+    \prop_gclear:N \g_pn_cfsaved_prop
+    \seq_gclear:N \g_pn_cfnone_seq
+  }
+\cs_new_protected:Npn \pn@atbegindocumentbuild
+  {
+    \pn@maybedefaultmathscr
+    \pn@maybedefaultmathcal
+    \pn@probealphabetfam{\mathtextrm}{rm}%
+    \pn@probealphabetfam{\mathtextbf}{bf}%
+    \pn@probealphabetfam{\mathtextit}{it}%
+    % \mathtt 的正文路线族（缺字走等宽链；2026-11-08 条目 2b 起两种模式都探测——默认模式 mathtt=sym，用户改回
+    % text 时也要认得出来；以前只在 native-style 探测）
+    \pn@probealphabetfam{\mathtexttt}{tt}%
+    % native-style（plan 条目 3）："拉丁字母在各命令里拿到什么样式"——在组里逐个执行
+    % unicode-math 的样式切换（一串 mathcode 赋值），读 a / A / 1 的码位记下（normal-style= 等设置自动包含在内）。
+    \ifpn@nativestyle
+      \directlua{xenomath.native_note_latin("normal")}%
+      \clist_map_inline:nn { up , it , bf , bfup , bfit , sf , sfup , sfit , bfsf , bfsfup , bfsfit , tt }
+        {
+          \tl_if_exist:cT { g__um_switchto_##1_tl }
+            {
+              \group_begin:
+                \tl_use:c { g__um_switchto_##1_tl }
+                \directlua{xenomath.native_note_latin("##1")}%
+              \group_end:
+            }
+        }
+    \fi
+    \tl_if_empty:NTF \g_pn_mathrmname_tl
+      { \tl_gset_eq:NN \g_pn_textprofiletarget_tl \g_pn_mainfontname_tl }
+      { \tl_gset_eq:NN \g_pn_textprofiletarget_tl \g_pn_mathrmname_tl }
+    % 层 1 以层 0 实际字体为锚（2026-10-05）：上面的字母表探测已经排过一次数学公式，
+    % family 0 与正文路线族的字体都已装好，按它们的家族名解析各处搭档（查不到再退原始
+    % 名字，见 xenomath.resolve_anchors）。名字只用来**查表**；加载首选字体本身仍用
+    % 捕获的原始名字（+特性），Path= 加载的字体按家族名可能装不上。
+    \directlua{xenomath.resolve_anchors(
+      "\luaescapestring{\g_pn_mathfontname_tl}",
+      "\luaescapestring{\g_pn_textprofiletarget_tl}")}%
+    % 捕获不到正文路线字体的原始名字（没写 \setmainfont/\setmathrm，或主字体在本包之前
+    % 设置）时，加载名退用它的家族名（如默认的 Latin Modern Roman）。
+    \tl_if_empty:NT \g_pn_textprofiletarget_tl
+      {
+        \tl_gset:Nx \g_pn_textprofiletarget_tl
+          { \directlua{xenomath.anchor_name("text_load")} }
+      }
+    \edef\pn@anchor@symsibling{\directlua{xenomath.anchor_name("sym_sibling")}}%
+    \edef\pn@anchor@symcompanion{\directlua{xenomath.anchor_name("sym_companion")}}%
+    \edef\pn@anchor@textrm{\directlua{xenomath.anchor_name("text_rm_companion")}}%
+    \edef\pn@anchor@textbf{\directlua{xenomath.anchor_name("text_bf_companion")}}%
+    \edef\pn@anchor@textit{\directlua{xenomath.anchor_name("text_it_sibling")}}%
+    % 从这里到 range 角色建完：搭档按名字加载时带上额外选项（见 \pn@cfeatpush），段末 \pn@cfeatpop 还原
+    \directlua{xenomath.emit_companion_load_features()}%
+    % sym 默认斜体链（裸打 / sym 下 \mathit），2026-10-05 前在 \setmathfont hook 里按原始
+    % 名字建。
+    \pn@buildsiblingrealitalic{\pn@anchor@symsibling}
+    \pn@buildsiblingfakeslant
+    \tl_if_empty:NF \g_pn_mathfontname_tl
+      { \exp_args:NVV \pn@buildlayerfakeslant \g_pn_mathfontfeat_tl \g_pn_mathfontname_tl }
+    \pn@buildmathrmcompanion{math}{\pn@anchor@symcompanion}
+    % 带上主公式字体的选项（Path= / Scale= 等，2026-11-20 task-020），只给这一次。
+    % 去掉 Bold 开头的键：unicode-math 不写 \setmathfont 时自己加载 LM Math 带 BoldFont={latinmodern-math.otf}，
+    % 带进来会让探测把常规字重当成"真粗"、不再合成粗（\mathbf{\aleph} 变细）；这档要的粗由本包自己定
+    \clist_set:NV \l_pn_bbfeat_clist \g_pn_mathfontfeat_tl
+    \clist_clear:N \l_tmpa_clist
+    \clist_map_inline:Nn \l_pn_bbfeat_clist
+      {
+        \str_if_eq:eeF { \str_range:nnn { ##1 } { 1 } { 4 } } { Bold }
+          { \clist_put_right:Nn \l_tmpa_clist { ##1 } }
+      }
+    \cs_set_eq:NN \pn@bb@feat \l_tmpa_clist
+    \pn@buildmathbfprimary{math}{\g_pn_mathfontname_tl}
+    \cs_set_eq:NN \pn@bb@feat \@empty
+    \pn@buildmathbfcompanion{math}{\pn@anchor@symcompanion}
+    \directlua{xenomath.set_mathrm_profile_primary("math", 0)}%
+    \pn@buildmathrmcompanion{text}{\pn@anchor@textrm}
+    \pn@buildmathbftextprimary
+    \pn@buildmathbfcompanion{text}{\pn@anchor@textbf}
+    \directlua{xenomath.set_mathrm_profile_primary("text", xenomath.mathrm_text_fam)}%
+    \directlua{xenomath.mark_profiles_ready()}%
+    \pn@syncmathrmprofile:
+    \pn@syncmathbfprofile:
+    % \mathit=text 专属四级链只有一套 profile（没有"math"分支需要切换——sym 模式下
+    % \mathit 完全等同裸字符，见文件头/xenomath-runtime.lua 的设计说明），不需要 sync
+    % 函数、不需要跟 \unimathsetup 观察器挂钩。2026-10-05 起：加载名用正文路线字体 X
+    % （\setmathrm 的字体，不写时 = 正文字体），姐妹按 \mathit 正文路线族实际字体的家族名
+    % 解析——此前用 \setmainfont 的名字，写了 \setmathrm 时跟层 0 不同家（缺口 1）。
+    \pn@buildmathittextprofile{\g_pn_textprofiletarget_tl}{\pn@anchor@textit}
+    % \mathbfit 层 1（sym / text 两套，2026-10-06），要在 \mathit=text 链之后（复用它的搭档族）
+    \pn@buildbfitprofiles
+    % sans 四件套层 1 sym（2026-11-02，Phase 4a 条目 2-3）：公式字体的 sans 搭档（表外 = 档位后备 NewCM Sans）
+    \directlua{xenomath.resolve_sans_anchor("\luaescapestring{\g_pn_mathfontname_tl}")}%
+    \edef\pn@anchor@sfsym{\directlua{xenomath.anchor_name("sf_sym")}}%
+    \edef\pn@bf@scale{\directlua{xenomath.anchor_name("sf_sym_scale")}}%
+    \pn@buildsansroles{sym}{\pn@anchor@sfsym}%
+    \def\pn@bf@scale{}%
+    % sans 四件套层 1 text（2026-11-02，条目 2-4）：sans 正文家族 Y 的字面 + Y 的数学搭档
+    \pn@buildsanstext
+    % 等宽第 1 级（2026-11-08，条目 2b）：公式字体家族的等宽成员，只建正体一个族（Schola Math 借字放大 1.125）；
+    % 表外 = 不建（没有第 1 级）
+    \directlua{xenomath.resolve_mono_anchor("\luaescapestring{\g_pn_mathfontname_tl}")}%
+    \edef\pn@anchor@ttsym{\directlua{xenomath.anchor_name("tt_sym")}}%
+    \tl_if_empty:NF \pn@anchor@ttsym
+      {
+        \edef\pn@bf@scale{\directlua{xenomath.anchor_name("tt_sym_scale")}}%
+        \pn@buildface{monosymcup}{\pn@anchor@ttsym}{}{plain}{1}%
+        \int_compare:nNnF {\pn@bf@fam} < {0}
+          { \directlua{xenomath.set_mono_role("c_up", \pn@bf@fam)} }
+        \def\pn@bf@scale{}%
+      }
+    % range 字体的层 1 角色（缺口 2）：只为声明了 up / it / bfup 的 range 字体建。
+    \int_step_inline:nn { \g_pn_range_int } { \pn@buildrangeroles {##1} }
+    \pn@cfeatpop
+    \bool_gset_true:N \g_pn_begundoc_bool
+  }
+% 第 #1 个 range 调用的层 1 角色。族号是从 255 往下的有限静态池：剩余低于 40 就不建（警告），
+% 该 range 字体退回现行为（层 1 认公式主字体）。
+\tl_new:N \l_pn_rfam_tl
+\tl_new:N \l_pn_rname_tl
+\tl_new:N \l_pn_rfeat_tl
+\tl_new:N \l_pn_rcomp_tl
+\tl_new:N \l_pn_rsfname_tl
+\tl_new:N \l_pn_rmononame_tl
+% range 字体的 sans 角色族（2026-11-10 Phase 4b 批 3c）：角色名记成 sf_c_up … / sf_own_fs（runtime 按这个名取）。
+% \pn@rangesansrole：名字 = 已解析的 sans 搭档（\l_pn_rsfname_tl；空特性 → 建族前 \IfFontExistsTF 门禁）
+% \pn@rangesansown ：名字 = range 字体自己（\l_pn_rname_tl + 它的特性，不门禁，unicode-math 已成功加载过它）
+\cs_new_protected:Npn \pn@rangesansrole #1#2
+  {
+    \use:x
+      {
+        \exp_not:N \pn@buildanchorface
+          { rangesf#1\l_pn_rfam_tl } { \exp_not:V \l_pn_rsfname_tl } { }
+          { #2 } { \l_pn_rfam_tl } { sf_#1 }
+      }
+  }
+\cs_new_protected:Npn \pn@rangesansown #1#2
+  {
+    \use:x
+      {
+        \exp_not:N \pn@buildanchorface
+          { rangesf#1\l_pn_rfam_tl } { \exp_not:V \l_pn_rname_tl }
+          { \exp_not:V \l_pn_rfeat_tl } { #2 } { \l_pn_rfam_tl } { sf_#1 }
+      }
+  }
+% 按声明的样式建用得上的那几档（四种样式的角色名跟 family 0 那套一样）。
+% #1 = \pn@rangesansrole（锚是数学字体，名字 = 它的 sans 搭档）/ \pn@rangesansown（锚是正文字体，名字 = X 自己）
+% #2 = 1：按 X 自己的字面判断（只正文字体锚用）。X 本身已斜 / 已粗时用它**原样**（种类 plain）当那一档，
+%      不再建会在斜体 / 粗体字面上再合成一次斜 / 粗的那几档（2026-11-10 批 3c 审查修复：FiraSans-Italic 当
+%      range=sfit 时 c_fs 又合成一次斜，实测 slant=0.2；同衬线 range 的 it_own_fakeslant 门禁的规矩）。
+%      X 的字面与样式不符时照旧（如 sfup / sfit 都给 Regular → sfit 那支仍找 / 合成斜）。
+% 数学字体锚（#2 = 0）完全走原样：X 的合成斜 / 粗斜克隆另有门禁（调用处按 range_face_is 判断），搭档是另一款字体。
+\cs_new_protected:Npn \pn@rangesansset #1#2
+  {
+    \int_compare:nNnT
+      { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "sf_up")} } = { 1 }
+      { #1 { c_up } { plain } }
+    \int_compare:nNnT
+      { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "sf_it")} } = { 1 }
+      {
+        \int_compare:nNnTF
+          { #2 * \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "italic")} } > { 0 }
+          { #1 { c_it } { plain } }
+          { #1 { c_it } { it } #1 { c_fs } { fs } }
+      }
+    \int_compare:nNnT
+      { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "sf_bfup")} } = { 1 }
+      {
+        \int_compare:nNnTF
+          { #2 * \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "bold")} } > { 0 }
+          { #1 { c_bf } { plain } }
+          { #1 { c_bf } { bf } #1 { c_fb } { fb } }
+      }
+    \int_compare:nNnT
+      { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "sf_bfit")} } = { 1 }
+      {
+        \int_compare:nNnTF
+          {
+            #2 * ( \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "italic")}
+                 + \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "bold")} )
+          } = { 2 }
+          { #1 { c_bi } { plain } }
+          {
+            \int_compare:nNnTF
+              { #2 * \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "italic")} } > { 0 }
+              { #1 { c_bi } { bi } #1 { c_itfb } { fb } }
+              {
+                \int_compare:nNnTF
+                  { #2 * \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "bold")} } > { 0 }
+                  { #1 { c_bi } { bi } #1 { c_bfs } { fs } }
+                  { #1 { c_bi } { bi } #1 { c_itfb } { itfb } #1 { c_bfs } { bfs } #1 { c_fsfb } { fsfb } }
+              }
+          }
+      }
+  }
+% range 字体是正文字体时，建它自己同家族的真字面 / 混合合成档（2026-11-14，Phase 4b 批 3d）：
+% #1 = id 前缀（不含族号，如 rangeownit）、#2 = 角色名（如 it_own_real）、#3 = 种类（it / bf / bi / itfb / bfs / fb / fs）
+\cs_new_protected:Npn \pn@rangeownface #1#2#3
+  {
+    \use:x
+      {
+        \exp_not:N \pn@buildanchorface
+          { #1 \l_pn_rfam_tl } { \exp_not:V \l_pn_rname_tl }
+          { \exp_not:V \l_pn_rfeat_tl } { #3 } { \l_pn_rfam_tl } { #2 }
+      }
+  }
+\cs_new_protected:Npn \pn@buildrangeroles #1
+  {
+    \tl_set_eq:Nc \l_pn_rfam_tl  { g_pn_range_fam_ #1 _tl }
+    \tl_set_eq:Nc \l_pn_rname_tl { g_pn_range_name_ #1 _tl }
+    \tl_set_eq:Nc \l_pn_rfeat_tl { g_pn_range_feat_ #1 _tl }
+    % （2026-11-20 task-019：原来剩余族号 < 40 时只警告、不建这个 range 字体的层 1；用户定族号用完一律报错停下，
+    % 改由 \pn@famtaken 统一检查）
+    \use:n
+      {
+        \tl_set:Nx \l_pn_rcomp_tl
+          { \directlua{xenomath.resolve_range_companion(\l_pn_rfam_tl)} }
+        % up -> \mathrm：搭档正体（复用 \mathrm profile 建族宏，profile 名 r<族号>）
+        \int_compare:nNnT
+          { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "rm")} } = { 1 }
+          {
+            \pn@buildmathrmcompanion { r \l_pn_rfam_tl } { \l_pn_rcomp_tl }
+            \cs_if_exist:cT { pn@mathrmcompanionr \l_pn_rfam_tl fam }
+              {
+                \tl_gput_right:Nx \pn@anchorrefresh
+                  { \exp_not:N \pn@refreshmathrmcompanion { r \l_pn_rfam_tl } }
+              }
+          }
+        % bfup -> \mathbf：搭档真粗 / 合成粗（复用 \pn@buildmathbfbold），自身合成粗
+        \int_compare:nNnT
+          { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "bf")} } = { 1 }
+          {
+            \pn@buildmathbfbold { mathbfcompanionr \l_pn_rfam_tl } { \l_pn_rcomp_tl }
+              { r \l_pn_rfam_tl } { companion }
+            \cs_if_exist:cT { pn@mathbfcompanionr \l_pn_rfam_tl fam }
+              {
+                \tl_gput_right:Nx \pn@anchorrefresh
+                  { \exp_not:N \pn@refreshmathbfbold { mathbfcompanionr \l_pn_rfam_tl } }
+              }
+            \cs_if_exist:cT { pn@mathbfcompanionr \l_pn_rfam_tl fakefam }
+              {
+                \tl_gput_right:Nx \pn@anchorrefresh
+                  { \exp_not:N \pn@refreshmathbfbold { mathbfcompanionr \l_pn_rfam_tl fake } }
+              }
+            \int_compare:nNnF
+              { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "bold")} } = { 1 }
+              {
+                \use:x
+                  {
+                    \exp_not:N \pn@buildanchorface
+                      { rangeownfb \l_pn_rfam_tl } { \exp_not:V \l_pn_rname_tl }
+                      { \exp_not:V \l_pn_rfeat_tl } { fb } { \l_pn_rfam_tl } { bf_own_fakebold }
+                  }
+              }
+          }
+        % bfit -> \mathbfit sym 六步（2026-10-08，Phase 4a 条目 1b-2）：range 字体自己当"公式字体"、
+        % 它的搭档当"姐妹"。第 ③ 步（自身真粗码位 + 合成斜）需要 range 字体的合成斜族。
+        % range 字体本身已斜或已粗（如直接给了某个 Bold Italic 字面）时不建自身的两个合成族：
+        % 会重复合成，而且字符覆盖与它本身相同、它缺的字它们也缺，永远用不上。
+        \int_compare:nNnT
+          { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "bfit")} } = { 1 }
+          {
+            \use:x
+              {
+                \exp_not:N \pn@buildanchorface
+                  { rangebfitsibbi \l_pn_rfam_tl } { \exp_not:V \l_pn_rcomp_tl } { }
+                  { bi } { \l_pn_rfam_tl } { bfit_sib_bi }
+              }
+            \use:x
+              {
+                \exp_not:N \pn@buildanchorface
+                  { rangebfitsibitfb \l_pn_rfam_tl } { \exp_not:V \l_pn_rcomp_tl } { }
+                  { itfb } { \l_pn_rfam_tl } { bfit_sib_itfb }
+              }
+            \int_compare:nNnT
+              {
+                \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "italic")}
+                + \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "bold")}
+              } = { 0 }
+              {
+                \use:x
+                  {
+                    \exp_not:N \pn@buildanchorface
+                      { rangebfitownfs \l_pn_rfam_tl } { \exp_not:V \l_pn_rname_tl }
+                      { \exp_not:V \l_pn_rfeat_tl } { fs } { \l_pn_rfam_tl } { bfit_own_fs }
+                  }
+                \use:x
+                  {
+                    \exp_not:N \pn@buildanchorface
+                      { rangebfitownfsfb \l_pn_rfam_tl } { \exp_not:V \l_pn_rname_tl }
+                      { \exp_not:V \l_pn_rfeat_tl } { fsfb } { \l_pn_rfam_tl } { bfit_own_fsfb }
+                  }
+              }
+            \use:x
+              {
+                \exp_not:N \pn@buildanchorface
+                  { rangebfitsibbfs \l_pn_rfam_tl } { \exp_not:V \l_pn_rcomp_tl } { }
+                  { bfs } { \l_pn_rfam_tl } { bfit_sib_bfs }
+              }
+            \use:x
+              {
+                \exp_not:N \pn@buildanchorface
+                  { rangebfitsibfsfb \l_pn_rfam_tl } { \exp_not:V \l_pn_rcomp_tl } { }
+                  { fsfb } { \l_pn_rfam_tl } { bfit_sib_fsfb }
+              }
+            % range 字体是正文字体（如某个 Bold Italic 字面或正体家族）→ 搭档是数学字体：①②⑤ 的码位版
+            % （搭档原样 / 合成粗 / 合成斜，查粗斜 / 斜体 / 粗体码位，同 text 链 1b/2b/5b）；同时建同家族
+            % 真粗斜 / 真斜+合成粗 / 真粗+合成斜（2026-11-14 Phase 4b 批 3d，排在搭档数学码位之前；X 已斜 / 已粗
+            % 时只建不会重复合成的档，同 \pn@rangesansset）。
+            % 种类 plain = 不加任何合成（\pn@af@setkind 不认识的种类即原样）。
+            \int_compare:nNnT
+              { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "math")} } = { 0 }
+              {
+                \int_compare:nNnF
+                  {
+                    \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "italic")}
+                    + \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "bold")}
+                  } = { 2 }
+                  {
+                    \pn@rangeownface { rangebfitownbi } { bfit_own_bi } { bi }
+                    \int_compare:nNnTF
+                      { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "italic")} } = { 1 }
+                      { \pn@rangeownface { rangebfitownitfb } { bfit_own_itfb } { fb } }
+                      {
+                        \int_compare:nNnTF
+                          { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "bold")} } = { 1 }
+                          { \pn@rangeownface { rangebfitownbfs } { bfit_own_bfs } { fs } }
+                          {
+                            \pn@rangeownface { rangebfitownitfb } { bfit_own_itfb } { itfb }
+                            \pn@rangeownface { rangebfitownbfs }  { bfit_own_bfs }  { bfs }
+                          }
+                      }
+                  }
+                \use:x
+                  {
+                    \exp_not:N \pn@buildanchorface
+                      { rangebfitsibplain \l_pn_rfam_tl } { \exp_not:V \l_pn_rcomp_tl } { }
+                      { plain } { \l_pn_rfam_tl } { bfit_sib_plain }
+                  }
+                \use:x
+                  {
+                    \exp_not:N \pn@buildanchorface
+                      { rangebfitsibfb \l_pn_rfam_tl } { \exp_not:V \l_pn_rcomp_tl } { }
+                      { fb } { \l_pn_rfam_tl } { bfit_sib_fb }
+                  }
+                \use:x
+                  {
+                    \exp_not:N \pn@buildanchorface
+                      { rangebfitsibfs \l_pn_rfam_tl } { \exp_not:V \l_pn_rcomp_tl } { }
+                      { fs } { \l_pn_rfam_tl } { bfit_sib_fs }
+                  }
+              }
+          }
+        % it -> 斜体链：姐妹真斜 / 自身合成斜（自身已斜则不建）/ 姐妹合成斜
+        \int_compare:nNnT
+          { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "it")} } = { 1 }
+          {
+            \use:x
+              {
+                \exp_not:N \pn@buildanchorface
+                  { rangesibit \l_pn_rfam_tl } { \exp_not:V \l_pn_rcomp_tl } { }
+                  { it } { \l_pn_rfam_tl } { it_sibling_real }
+              }
+            \int_compare:nNnF
+              { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "italic")} } = { 1 }
+              {
+                \use:x
+                  {
+                    \exp_not:N \pn@buildanchorface
+                      { rangeownfs \l_pn_rfam_tl } { \exp_not:V \l_pn_rname_tl }
+                      { \exp_not:V \l_pn_rfeat_tl } { fs } { \l_pn_rfam_tl } { it_own_fakeslant }
+                  }
+              }
+            \use:x
+              {
+                \exp_not:N \pn@buildanchorface
+                  { rangesibfs \l_pn_rfam_tl } { \exp_not:V \l_pn_rcomp_tl } { }
+                  { fs } { \l_pn_rfam_tl } { it_sibling_fakeslant }
+              }
+            % range 字体是正文字体 → 同家族真斜体（X 已斜不建，2026-11-14 Phase 4b 批 3d）+ 姐妹是数学字体时的
+            % 数学斜体码位（如 α 的 U+1D6FC，算真斜，2026-11-09 Phase 4b 批 3a，排在同家族真斜之后）。
+            \int_compare:nNnT
+              { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "math")} } = { 0 }
+              {
+                \int_compare:nNnF
+                  { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "italic")} } = { 1 }
+                  { \pn@rangeownface { rangeownit } { it_own_real } { it } }
+                \use:x
+                  {
+                    \exp_not:N \pn@buildanchorface
+                      { rangesibitplain \l_pn_rfam_tl } { \exp_not:V \l_pn_rcomp_tl } { }
+                      { plain } { \l_pn_rfam_tl } { it_sibling_plain }
+                  }
+              }
+          }
+        % bfup 的同家族真粗（2026-11-14 Phase 4b 批 3d，X 已粗不建）与搭档码位版（2026-11-09 Phase 4b 批 3a）：
+        % range 字体是正文字体 → 先查同家族真粗，再查数学搭档的粗体码位（如 α 的 U+1D6C2）。
+        \int_compare:nNnT
+          { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "bf")} } = { 1 }
+          {
+            \int_compare:nNnT
+              { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "math")} } = { 0 }
+              {
+                \int_compare:nNnF
+                  { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "bold")} } = { 1 }
+                  { \pn@rangeownface { rangeownbf } { bf_own_realbold } { bf } }
+                \use:x
+                  {
+                    \exp_not:N \pn@buildanchorface
+                      { rangebfcompplain \l_pn_rfam_tl } { \exp_not:V \l_pn_rcomp_tl } { }
+                      { plain } { \l_pn_rfam_tl } { bf_companion_plain }
+                  }
+              }
+          }
+        % sans 四件套 / 等宽（2026-11-10 Phase 4b 批 3c）：range 声明了 sfup / sfit / bfsfup / bfsfit / tt 时，
+        % sans / 等宽链以这个字体为锚（runtime 按**样式**找锚，range_style_anchor）。只建这个字体声明了的样式
+        % 用得上的那几档族（族号是 255 往下的有限池，全建太费）。
+        %   sans，锚是数学字体：九档角色建在它的 sans 搭档上（内建表按家族名查，带 scale；表外 = NewCM Sans +
+        %     门禁），它自己另建合成斜 / 粗斜克隆（"自家"那几步用它的 sans 码位）。
+        %   sans，锚是正文字体：它没有 sans 码位，建的是它自己的九个字面（基础字母），"自家"那几步查它。
+        %   等宽，锚是数学字体：一个正体角色建在它的等宽搭档上（book / scale 照 resolve_mono_anchor）。
+        %   等宽，锚是正文字体：不建族，runtime 直接用 range 族自己查基础字母。
+        \int_compare:nNnT
+          {
+            \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "sf_up")}
+            + \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "sf_it")}
+            + \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "sf_bfup")}
+            + \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "sf_bfit")}
+          } > { 0 }
+          {
+            \int_compare:nNnTF
+              { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "math")} } = { 1 }
+              {
+                \tl_set:Nx \l_pn_rsfname_tl
+                  { \directlua{xenomath.resolve_range_sans_anchor(\l_pn_rfam_tl)} }
+                \tl_if_empty:NF \l_pn_rsfname_tl
+                  {
+                    \edef\pn@bf@scale
+                      { \directlua{xenomath.range_anchor_scale(\l_pn_rfam_tl, "sf")} }
+                    \pn@rangesansset \pn@rangesansrole { 0 }
+                    \def\pn@bf@scale{}
+                  }
+                % 自身合成斜 / 合成粗斜（同 family 0 的 layer1_fakeslant_fam / bfit own_fsfb）
+                \int_compare:nNnT
+                  { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "sf_it")} } = { 1 }
+                  {
+                    \int_compare:nNnF
+                      { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "italic")} } = { 1 }
+                      { \pn@rangesansown { own_fs } { fs } }
+                  }
+                \int_compare:nNnT
+                  { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "sf_bfit")} } = { 1 }
+                  {
+                    \int_compare:nNnT
+                      {
+                        \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "italic")}
+                        + \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "bold")}
+                      } = { 0 }
+                      { \pn@rangesansown { own_fsfb } { fsfb } }
+                  }
+              }
+              { \pn@rangesansset \pn@rangesansown { 1 } }
+          }
+        \int_compare:nNnT
+          { \directlua{xenomath.range_has_class(\l_pn_rfam_tl, "tt")} } = { 1 }
+          {
+            \int_compare:nNnT
+              { \directlua{xenomath.range_face_is(\l_pn_rfam_tl, "math")} } = { 1 }
+              {
+                \tl_set:Nx \l_pn_rmononame_tl
+                  { \directlua{xenomath.resolve_range_mono_anchor(\l_pn_rfam_tl)} }
+                \tl_if_empty:NF \l_pn_rmononame_tl
+                  {
+                    \edef\pn@bf@scale
+                      { \directlua{xenomath.range_anchor_scale(\l_pn_rfam_tl, "tt")} }
+                    \use:x
+                      {
+                        \exp_not:N \pn@buildanchorface
+                          { rangettmonoup \l_pn_rfam_tl } { \exp_not:V \l_pn_rmononame_tl } { }
+                          { plain } { \l_pn_rfam_tl } { mono_c_up }
+                      }
+                    \def\pn@bf@scale{}
+                  }
+              }
+          }
+      }
+  }
+\ExplSyntaxOff
+\AtBeginDocument{\pn@atbegindocumentbuild}
+\AtBeginDocument{\pn@buildfinalmath}
+% 各补字链的步骤表（回退优先级统一模型，2026-11-09 条目 5）从这里起才缓存：所有族都建完了
+\AtBeginDocument{\directlua{xenomath.mark_steps_ready()}}
+
+% 尺寸跟随修复已经由上面挂载的 \check@mathfonts 单一入口生效：字号命令（\Large 等）
+% 与 \fontsize{}{}\selectfont 触发时对已注册的每个族重新选族/重新赋值，inline/display/
+% align/gather 全部覆盖（实测证据见 .consult/tasks/completed/task-001-mathfont-size-followup
+% 与 .dev/unit-tests/v1-stress/REPORT.md D 域）。不再需要 \everymath/\everydisplay 兜底。
+
+% 正文/prose 场景永远不提供任何工具、不设置任何字体（见文件头范围声明）——公式内的等效
+% 需求用 `\mathrm{}`/`\mathbf{}` 等数学字母表命令；正文场景完全是消费文档自己的责任。
+
+\endinput

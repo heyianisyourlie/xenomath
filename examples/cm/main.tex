@@ -1,0 +1,36 @@
+% CM / Latin Modern style. Compile with LuaLaTeX.
+% Fuller tour of xenomath's math-mode fallback engine, still just three
+% lines of setup beyond the usual fontspec/unicode-math preamble.
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+% xenomath must be loaded before \setmathfont: it hooks unicode-math's
+% internal font-setting function to auto-register the math font for layer1
+% fallback (real italic first, FakeSlant clone second).
+\usepackage{xenomath}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+
+\begin{document}
+
+\section{Rare scripts: register what you need}
+
+xenomath ships only a broad-coverage New Computer Modern final fallback by
+default (see \verb|\registerfont[final-fallback]| in the package header).
+Register any extra font with \verb|\registerfont|, by system/TEXMF name or
+by bundled path (see examples/cambria and examples/bundled-overleaf for
+both patterns) — once registered, \verb|\mathrm|/\verb|\mathbf| correctly
+re-target the fallback font too, not just the default italic form.
+
+\section{\texttt{\textbackslash mathscr}/\texttt{\textbackslash mathcal} defaults}
+
+unicode-math's own script coverage is patchy (most math fonts have none at
+all), so xenomath defaults \verb|\mathscr| to STIX and \verb|\mathcal|
+to the classic Computer Modern calligraphic set — both overridable, see
+\texttt{examples/custom-mathscr}:
+
+\[
+  \mathscr{A}\mathscr{B} \qquad \mathcal{A}\mathcal{B}
+\]
+
+\end{document}

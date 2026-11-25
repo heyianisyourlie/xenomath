@@ -1,0 +1,30 @@
+% Self-contained / Overleaf example. Compile with LuaLaTeX.
+% This whole directory can be uploaded to Overleaf as-is: xenomath.sty,
+% xenomath-runtime.lua, and notation/fonts/ travel with the project, so
+% nothing needs to be installed on the server (no TEXMF registration).
+%
+% xenomath ships no default fallback fonts — register your own with
+% \addnotationfont, either by system/TEXMF name or, as here, [path=...]
+% pointing at fonts bundled inside the project itself.
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+% xenomath must be loaded before \setmathfont: it hooks unicode-math's
+% internal font-setting function to auto-register the math font for layer1
+% fallback (real italic first, FakeSlant clone second).
+\usepackage{xenomath}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+\addnotationfont{NotoSansCoptic-Regular.ttf}[path=./notation/fonts/]
+\addnotationfont{NotoSansCherokee.ttf}[path=./notation/fonts/]
+\addnotationfont{NotoSansVai-Regular.ttf}[path=./notation/fonts/]
+
+\begin{document}
+
+Fonts load from \texttt{./notation/fonts/} instead of by system/TEXMF name:
+
+\[
+  Ϣ \quad Ꭲ \quad ꗓ
+\]
+
+\end{document}

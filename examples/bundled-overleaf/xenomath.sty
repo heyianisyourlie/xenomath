@@ -1,0 +1,635 @@
+% xenomath.sty —— 数学模式罕见/扩展 Unicode 字符回退引擎
+%
+% 用法：
+%   \usepackage{xenomath}            % 默认：跨平台 Noto 字体族做罕见文字后备链
+%   \usepackage[bundled]{xenomath}   % 后备字体从项目本地 ./notation/fonts/ 加载
+%                                        %   （自包含部署，如 Overleaf，不依赖 TEXMF 注册）
+%   \usepackage[nomathscr]{xenomath} % 不要本包默认的 \mathscr（STIX）填坑
+%   \usepackage[nomathcal]{xenomath} % 不要本包默认的 \mathcal（经典 Computer Modern 花体）
+%
+% 范围声明：本包只管**数学模式**——公式内输入罕见/扩展字符，自动斜体（变量）；
+% `\mathrm{}`/`\mathit{}`/`\mathbf{}`/`\mathbfit{}`（及全部 `\sym...` 系列）同样正确处理
+% （数学字母表命令重指，见下）。正文/prose 环境本包永远不提供任何工具、不设置任何字体、
+% 不加载 CJK 支持——这些完全是消费文档自己的责任（跟 CJK 需要用户自己 \setCJKmainfont /
+% 加载 ctex 是一个道理）。本包也不选择主字体或主数学字体：`\setmainfont`/`\setmathfont`
+% 全部由用户在加载本包前后自行配置，本包只在用户已有的数学字体基础上叠加"这个字体没有的
+% 字符怎么办"这一层回退。
+%
+% `\mathbfit`/`\sym...` 对 fam 不产生信号，用 LuaTeX attribute 插桩 unicode-math 内部样式
+% 切换 token list（`g__um_switchto_<style>_tl`，私有 API，带存在性门禁）实现，详见
+% `.consult/tasks/completed/task-002-mathbfit-signal-detection` 与 known_pits.md。
+\NeedsTeXFormat{LaTeX2e}
+\ProvidesPackage{xenomath}[2026/07/14 xenomath: math-mode fallback for rare/extended Unicode notation]
+
+\newif\ifpn@bundled \pn@bundledfalse
+\newif\ifpn@nomathscr \pn@nomathscrfalse
+\newif\ifpn@nomathcal \pn@nomathcalfalse
+\DeclareOption{bundled}{\pn@bundledtrue}
+\DeclareOption{nomathscr}{\pn@nomathscrtrue}
+\DeclareOption{nomathcal}{\pn@nomathcaltrue}
+\DeclareOption*{\PackageWarning{xenomath}{Unknown option '\CurrentOption'}}
+\ProcessOptions\relax
+
+\RequirePackage{amsmath}
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+\RequirePackage{keyval}
+
+% 公用：\mathscr 用 STIX 填 unicode-math 默认覆盖不全的坑（多数数学字体没有花体字母）；
+% \mathcal 重定向到经典 Computer Modern 符号字体（cmsy，随任何 TeX 发行版自带，零额外
+% 依赖）。两者均为默认开、可被用户覆盖；`nomathscr`/`nomathcal` 选项用于彻底关闭。
+%
+% \mathscr 默认值改为 \AtBeginDocument 才真正赋值（而不是包加载时立刻执行），原因：
+% 本包现在要求 \setmathfont（用户的主数学字体）必须在 \usepackage{xenomath} 之后
+% 调用（见下方 \__um_setmathfont:nn hook 一节），如果 \mathscr 默认值还留在包加载时刻
+% 立刻执行，会抢在用户主字体设置之前调用 \setmathfont[range=\mathscr]{...}，unicode-math
+% 直接报错"no main font"（已实测坐实，见 conversationlog）。改成 \AtBeginDocument 后，
+% 不管用户主字体设置在 \usepackage{xenomath} 之后多久调用，\AtBeginDocument 保证
+% 排在所有导言区代码之后执行，主字体这时候必定已经就绪。
+% 用户覆盖判定：\AtBeginDocument 天然排在导言区最后，如果什么都不做，用户在导言区任何
+% 位置写的 `\setmathfont[range=\mathscr]{...}` 覆盖，都会被本包这个"迟到"的默认值重新
+% 覆盖回去——"后声明的赢"这条既有约定会被打破（已用一个刻意报错的假字体名实测坐实这个
+% 反例）。修复：下方 hook 顺手检测 range 参数里有没有 "mathscr"，检测到就记一个全局
+% 标记（\g_pn_mathscr_overridden_bool），\AtBeginDocument 赋默认值前先查这个标记，
+% 用户已覆盖就跳过。
+\ifpn@nomathcal\else
+  \DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+\fi
+
+% AMS digamma/varkappa：修 unicode-math"认领了但对应数学字体不渲染"的真实缺陷，用的是
+% 随处都有的 AMS 符号字体（msb），不是个人字体偏好。
+\DeclareSymbolFont{AMSAMSb}{U}{msb}{m}{n}
+\DeclareMathSymbol{\amsvarkappa}{\mathord}{AMSAMSb}{"7B}
+\let\digamma\relax
+\DeclareMathSymbol{\digamma}{\mathalpha}{AMSAMSb}{"7A}
+
+% ===== 数学侧四层覆盖驱动回退引擎（v1 noad 回调）=====
+\newcount\pn@fcount
+\newif\ifpn@fs@italic \newif\ifpn@fs@upright
+\newif\ifpn@fs@nofakebold \newif\ifpn@fs@usingfakebold
+\newif\ifpn@fs@hasrealit
+\newif\ifpn@cmfrefreshing
+% 族号从 255 向下自分配：\newfam(count18) 的号会被 NFSS 数学字母表(\mathcal 等)
+% 首次使用时的动态 mathgroup 分配覆盖（版本计数器不认 \newfam，实测 \textfont7 被
+% cmsy10 顶掉）；高位向下与其错开。LuaTeX 共 256 族。
+\newcount\pn@famnext \pn@famnext=255
+
+% 加载数学侧引擎（文件与本 .sty 同目录，经 TEXMF 按名可寻；纯自包含/无 TEXMF 场景下
+% kpse.find_file 已实测确认能正确命中随项目携带的本地副本）。
+\directlua{dofile(assert(kpse.find_file("xenomath-runtime.lua"),
+  "xenomath-runtime.lua not found in TEXMF"))}
+
+% \addnotationfont{<字体名或文件>}[italic|fakeslant=<x>|upright, path=<dir>, italicfont=<file>,
+%                                  boldfont=<file>, bolditalicfont=<file>, fakebold=<amount>,
+%                                  nofakebold]
+%   一行为任意 Unicode 文字加**数学侧**四层支持：建三档族（text/script=0.7/scriptscript=0.5）
+%   挂 FBFAMS 链尾，同时建一组未斜化的正体族与粗体族（供 `\mathrm{}`/`\mathbf{}` 重指用，
+%   见 xenomath-runtime.lua 的 fix()）。覆盖 = 链上字体 cmap 的并集。
+%   斜体策略：italic=公式用字体真斜体；fakeslant=<x> 假斜；upright=不斜（符号类）。缺省 italic。
+%   italicfont=<file>/boldfont=<file>/bolditalicfont=<file>：主字体的对应字重不能由 fontspec
+%   按命名约定自动找到时（如容器字体，斜体/粗体/粗斜体各是同目录另一文件），显式指定该文件。
+%   Bold 自动探测：未给 boldfont/bolditalicfont 时，注册期静默探测该字体有没有真实 Bold 形状
+%   （查 NFSS 存在性，不触发 \bfseries、不产生警告——原理与实测见 known_pits.md）；没有就自动
+%   用 FakeBold（合成粗体）顶上，默认强度 2。fakebold=<amount> 可手动指定强度（覆盖探测，强制
+%   合成）；nofakebold 可强制关闭合成，保留原有"警告 + 静默降级为 normal 粗细"的行为。
+\define@key{pnfont}{italic}[true]{\pn@fs@italictrue}
+\define@key{pnfont}{upright}[true]{\pn@fs@uprighttrue}
+\define@key{pnfont}{fakeslant}[0.2]{\def\pn@fs@slant{#1}}
+\define@key{pnfont}{path}{\def\pn@fs@path{#1}}
+\define@key{pnfont}{italicfont}{\def\pn@fs@italicfont{#1}}
+\define@key{pnfont}{boldfont}{\def\pn@fs@boldfont{#1}}
+\define@key{pnfont}{bolditalicfont}{\def\pn@fs@bolditalicfont{#1}}
+\define@key{pnfont}{fakebold}[2]{\def\pn@fs@fakebold{#1}}
+\define@key{pnfont}{nofakebold}[true]{\pn@fs@nofakeboldtrue}
+% 建一档字族：#1=档后缀 #2=该档字体特性（Scale/FakeSlant 等，随档而异）
+\def\pn@deffam#1#2{%
+  \begingroup\edef\x{\endgroup
+    \noexpand\newfontfamily
+      \expandafter\noexpand\csname pn@nf\the\pn@fcount #1\endcsname
+      {\pn@fs@name}[\pn@feat@base #2]}\x}
+% 选中一档（按斜体策略）并把当前字体挂到数学族的对应档：#1=档后缀 #2=\textfont 等
+\def\pn@assignfam#1#2{%
+  \begingroup
+    \csname pn@nf\the\pn@fcount #1\endcsname
+    \ifpn@fs@italic\itshape\fi
+    \global#2\csname pn@fam\the\pn@fcount\endcsname\font
+  \endgroup}
+% 通用版：选中任意后缀档，可选强制 itshape，赋给任意族号（供默认路径的 famRI/famFS
+% 用，famRI/famFS 跟 pn@fam<N> 不是同一个族号，不能复用 \pn@assignfam 硬编码的写死目标）。
+% #1=档后缀 #2=\textfont 等 #3=目标族号（\csname...\endcsname 形式）
+\def\pn@assignital#1#2#3{%
+  \begingroup
+    \csname pn@nf\the\pn@fcount #1\endcsname
+    \itshape
+    \global#2#3\font
+  \endgroup}
+\def\pn@assignplain#1#2#3{%
+  \begingroup
+    \csname pn@nf\the\pn@fcount #1\endcsname
+    \global#2#3\font
+  \endgroup}
+% 尺寸跟随修复：\textfont 等在 \pn@assignfam 里是包加载时一次性静态赋值，字号命令
+% （\Large 等）不会触发重新计算，导致后备字符尺寸永久锁死在包加载时刻的字号（实测
+% 精确量化，见 .dev/unit-tests/v1-stress/REPORT.md D 域）。修复：挂 \check@mathfonts
+% （LaTeX 内核标准的"字号变化时重设数学字体"钩子，由 \@setfontsize/\selectfont 触发，
+% 覆盖 \Large 等标准命令与 \fontsize{}{}\selectfont），字号真正改变时对已注册的每个族
+% 重新选族 + 重新赋值——原理是运行时动态选族天然不会冻结（选族动作本身不预先烘焙尺寸），
+% 把"运行时重选"从"用户手动调用"搬到"字号命令自动触发"。
+% 经 consult 实测（.consult/tasks/completed/task-001-mathfont-size-followup）：最初
+% 尝试挂 \everymath/\everydisplay 均有代价——\everydisplay 与 amsmath align/gather
+% 冲突报 "Improper \halign inside $$'s"；根因不是钩子本身，而是 \pn@refreshdegree
+% 内部裸 \hbox{} 在公式内会形成一个可见节点，插入 amsmath 维护的 token 流即冲突（改挂
+% \check@mathfonts 但保留裸 \hbox{} 同样会在 align 内报同一错误，实测证实）。改为专用
+% box register 执行并丢弃选族盒（只保留 \textfont 等全局赋值副作用，不产生任何节点），
+% 配合 \f@size 做尺寸缓存（避免 align/gather 内 \check@mathfonts 多次调用重复选族），
+% 即可在 inline/display/align/gather 全部场景正确工作，不再需要 \everymath 兜底。
+% \pn@refreshdegree 不能像 \pn@assignfam 那样用裸 \begingroup（\itshape 在数学模式内非法，
+% 实测 "Command \itshape invalid in math mode"），必须借用 \hbox{} 内部的文本模式。
+\newbox\pn@cmfrefreshbox
+\def\pn@refreshdegree#1#2#3{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@nf#1#2\endcsname
+    \ifnum\csname pn@italicflag#1\endcsname=1 \itshape\fi
+    \global#3\csname pn@fam#1\endcsname\font}}
+% 正体族（\mathrm/\mathup 用）与粗体族（\mathbf 用）——数学字母表命令重指的目标族，
+% 见下方 \pn@addnf 里的族号分配与探测机制。两族都**不含 \itshape**（unicode-math 里
+% \mathrm/\mathbf 语义都是正体，斜体交给默认链——默认链本就是斜体，\mathit 直接复用它，
+% 不需要单独建族，见 xenomath-runtime.lua 的 fix() 分流逻辑）。选族用哪套字体对象
+% （t/s/ss 还是 u/us/uss）由 \pn@slantflag<N> 决定：italic/upright 策略下 t/s/ss 本身就
+% 未烘焙斜化，直接复用；fakeslant 策略下 FakeSlant 烘焙进 t/s/ss，必须用专门另建的
+% 未斜化 u/us/uss（见 \pn@addnf 内 u/us/uss 建族处）。
+\def\pn@refreshdegreeU#1#2#3{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@nf#1#2\endcsname
+    \global#3\csname pn@famU#1\endcsname\font}}
+\def\pn@refreshdegreeB#1#2#3{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@nf#1#2\endcsname
+    \bfseries
+    \global#3\csname pn@famB#1\endcsname\font}}
+% 粗斜体族（\mathbfit/整个 \sym... 系列用，见下方内部 token list 插桩）：与正体/粗体族
+% 不同，这里**始终**用 t/s/ss 对象（不是 u/us/uss）——目标本来就是斜体，slantflag=1
+% （fakeslant 策略）时 t/s/ss 已经烘焙好斜化，直接 \bfseries 即可；slantflag=0（italic
+% 策略）时 t/s/ss 是未斜化对象，需要额外 \itshape 才能拿到斜体形状，两种策略殊途同归都
+% 落在"t/s/ss + 斜体 + 粗体"。
+\def\pn@refreshdegreeBI#1#2#3{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@nf#1#2\endcsname
+    \ifnum\csname pn@slantflag#1\endcsname=1\else\itshape\fi
+    \bfseries
+    \global#3\csname pn@famBI#1\endcsname\font}}
+\def\pn@refreshoneBI#1{%
+  \pn@refreshdegreeBI{#1}{t}{\textfont}%
+  \pn@refreshdegreeBI{#1}{s}{\scriptfont}%
+  \pn@refreshdegreeBI{#1}{ss}{\scriptscriptfont}}%
+\def\pn@refreshoneUB#1{%
+  \ifnum\csname pn@slantflag#1\endcsname=1
+    \pn@refreshdegreeU{#1}{u}{\textfont}%
+    \pn@refreshdegreeU{#1}{us}{\scriptfont}%
+    \pn@refreshdegreeU{#1}{uss}{\scriptscriptfont}%
+    \pn@refreshdegreeB{#1}{u}{\textfont}%
+    \pn@refreshdegreeB{#1}{us}{\scriptfont}%
+    \pn@refreshdegreeB{#1}{uss}{\scriptscriptfont}%
+  \else
+    \pn@refreshdegreeU{#1}{t}{\textfont}%
+    \pn@refreshdegreeU{#1}{s}{\scriptfont}%
+    \pn@refreshdegreeU{#1}{ss}{\scriptscriptfont}%
+    \pn@refreshdegreeB{#1}{t}{\textfont}%
+    \pn@refreshdegreeB{#1}{s}{\scriptfont}%
+    \pn@refreshdegreeB{#1}{ss}{\scriptscriptfont}%
+  \fi}
+% 默认路径两轮候选（famRI/famFS）的尺寸跟随：famRI 始终 itshape 选中（跟 famRI 建族时
+% 逻辑一致，见 \pn@addnf 的 \pn@assignital 调用）；famFS 直接选中已烘焙 FakeSlant 的
+% fsl/fsls/fslss 对象，不需要额外 itshape。两者是否为本族建过，查上面记的
+% pn@hasrifam<N>/pn@hasfsfam<N>，没建过就跳过（对应索引没有这个族号）。
+\def\pn@refreshdegreeRI#1#2#3{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@nf#1#2\endcsname
+    \itshape
+    \global#3\csname pn@famRI#1\endcsname\font}}
+\def\pn@refreshdegreeFS#1#2#3{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \csname pn@nf#1#2\endcsname
+    \global#3\csname pn@famFS#1\endcsname\font}}
+\def\pn@refreshoneRIFS#1{%
+  \ifnum\csname pn@hasrifam#1\endcsname=1
+    \pn@refreshdegreeRI{#1}{t}{\textfont}%
+    \pn@refreshdegreeRI{#1}{s}{\scriptfont}%
+    \pn@refreshdegreeRI{#1}{ss}{\scriptscriptfont}%
+  \fi
+  \ifnum\csname pn@hasfsfam#1\endcsname=1
+    \pn@refreshdegreeFS{#1}{fsl}{\textfont}%
+    \pn@refreshdegreeFS{#1}{fsls}{\scriptfont}%
+    \pn@refreshdegreeFS{#1}{fslss}{\scriptscriptfont}%
+  \fi}
+\def\pn@refreshonefam#1{%
+  \pn@refreshdegree{#1}{t}{\textfont}%
+  \pn@refreshdegree{#1}{s}{\scriptfont}%
+  \pn@refreshdegree{#1}{ss}{\scriptscriptfont}%
+  \pn@refreshoneUB{#1}%
+  \pn@refreshoneBI{#1}%
+  \pn@refreshoneRIFS{#1}}
+\def\pn@refreshallfams{%
+  \count@=1 %
+  \@whilenum\count@<\numexpr\pn@fcount+1\relax\do{%
+    \pn@refreshonefam{\the\count@}%
+    \advance\count@\@ne}%
+  \ifpn@mainbfitready\pn@refreshmainbfit\fi
+  \ifpn@layerfsready\pn@refreshlayerfakeslant\fi}
+% 挂载：包装 \check@mathfonts（保留内核原逻辑，不覆盖），用 \f@size 做尺寸缓存，只在
+% 字号真正改变时刷新一次；\ifpn@cmfrefreshing 防止刷新过程本身触发的 \selectfont
+% 递归重入（\pn@nf..\endcsname 选族内部会再次调用 \selectfont/\check@mathfonts）。
+\let\pn@original@check@mathfonts\check@mathfonts
+\edef\pn@cmflastsize{\f@size}
+\def\check@mathfonts{%
+  \pn@original@check@mathfonts
+  \edef\pn@cmfcurrentsize{\f@size}%
+  \ifx\pn@cmfcurrentsize\pn@cmflastsize\else
+    \ifpn@cmfrefreshing\else
+      \pn@cmfrefreshingtrue
+      \global\edef\pn@cmflastsize{\f@size}%
+      \pn@refreshallfams
+      \pn@cmfrefreshingfalse
+    \fi
+  \fi}
+\newcommand\addnotationfont[1]{\@ifnextchar[{\pn@addnf{#1}}{\pn@addnf{#1}[]}}
+\def\pn@addnf#1[#2]{%
+  \def\pn@fs@name{#1}%
+  \pn@fs@italicfalse \pn@fs@uprightfalse
+  \def\pn@fs@slant{}\def\pn@fs@path{}\def\pn@fs@italicfont{}%
+  \def\pn@fs@boldfont{}\def\pn@fs@bolditalicfont{}\def\pn@fs@fakebold{}%
+  \pn@fs@nofakeboldfalse \pn@fs@usingfakeboldfalse
+  \setkeys{pnfont}{#2}%
+  \global\advance\pn@fcount\@ne
+  % 真斜体判定（供默认路径第一轮候选用，见下 famRI 段落）：
+  %   upright 给了 → 明确声明"这个字体不参与斜体判断"，不探测、不建真斜体候选；
+  %   italic 给了 → 直接信用户，不探测；
+  %   fakeslant 给了 → 直接判定没有真斜体，不探测（尊重"不用管、直接假斜"的明确要求）；
+  %   三者都没给（新的简化默认路径）→ 自动探测，见下方探测块。
+  \pn@fs@hasrealitfalse
+  \ifpn@fs@upright\else
+    \ifpn@fs@italic
+      \pn@fs@hasrealittrue
+    \else
+      \ifx\pn@fs@slant\@empty
+        % Italic 自动探测：照抄 Bold 自动探测原理（下方 boldprobe 段落），换成查
+        % NFSS 是否登记了该族的 /m/it（正常字重、斜体字形）存在性，不触发 \itshape、
+        % 不产生警告。实测 8 款真实字体（4 正 4 反）100% 准确，见
+        % .dev/tests/runtime-fallback/probe-italic-detect.tex。
+        \begingroup
+          \edef\x{\endgroup
+            \noexpand\newfontfamily\expandafter\noexpand
+              \csname pn@itprobe\the\pn@fcount\endcsname
+              {\pn@fs@name}[\ifx\pn@fs@path\@empty\else Path=\pn@fs@path,\fi]}%
+          \x
+          \begingroup
+            \csname pn@itprobe\the\pn@fcount\endcsname
+            \xdef\pn@ip@fam{\f@family}\xdef\pn@ip@enc{\f@encoding}%
+          \endgroup
+        \expandafter\ifx\csname\pn@ip@enc/\pn@ip@fam/m/it\endcsname\relax\else
+          \pn@fs@hasrealittrue
+        \fi
+      \fi
+    \fi
+  \fi
+  \ifpn@fs@hasrealit\pn@fs@italictrue\else\pn@fs@italicfalse\fi
+  % 记录本族的斜体策略，供 \pn@refreshdegree 日后（字号命令触发时）按显式族索引查询——
+  % \ifpn@fs@italic 本身是全局共享单值，注册完成后即被下一次 \addnotationfont 调用覆盖，
+  % 无法在事后按族区分，必须每族各存一份。用 \edef 存字符串 "1"/"0"、判断时用 \ifnum
+  % （TeX 原语），而非动态 \newif（\csname ifpn@italic<N>\endcsname 这种间接构造在某些
+  % 跳读场景下无法被正确识别，历史踩坑见 known_pits.md）。
+  \expandafter\edef\csname pn@italicflag\the\pn@fcount\endcsname{\ifpn@fs@italic 1\else 0\fi}
+  % famRI/famFS（默认路径两轮候选）是否为本族建过，同样按索引各存一份，供
+  % \pn@refreshonefam 日后刷新尺寸时判断要不要跟着重选（未建过的索引没有对应族号，
+  % \csname pn@famRI<N>\endcsname 会是 \relax，直接选族会报错，必须先查这个标记）。
+  \expandafter\edef\csname pn@hasrifam\the\pn@fcount\endcsname{\ifpn@fs@hasrealit 1\else 0\fi}
+  \expandafter\edef\csname pn@hasfsfam\the\pn@fcount\endcsname{\ifpn@fs@upright 0\else 1\fi}
+  % Bold 自动探测：用户未显式给 boldfont/bolditalicfont 时才介入。用一个临时探针族
+  % （名字/路径同本字体，其余特性无关，不必带）查 NFSS 是否已经登记了该族的 bold 形状
+  % （\csname<encoding>/<family>/b/n\endcsname 存在与否）——这是 fontspec 在
+  % \newfontfamily 定义期就已经确定的信息（试解析 Bold 字重成功与否），只是通常要等到
+  % \bfseries 真正选中时才会报警；这里提前查询同一份信息，不触发选中、不产生警告。
+  % 实测 9 个真实字体 100% 准确（见 .dev/unit-tests/v1-stress/d-sizes/probe-nfss-detect*.tex）。
+  % 没有 → 自动合成 FakeBold（默认强度 2，fakebold=<amount> 可覆盖，nofakebold 可关闭）。
+  \ifx\pn@fs@boldfont\@empty\ifx\pn@fs@bolditalicfont\@empty\ifpn@fs@nofakebold\else
+    \ifx\pn@fs@fakebold\@empty
+      \begingroup
+        \edef\x{\endgroup
+          \noexpand\newfontfamily\expandafter\noexpand
+            \csname pn@boldprobe\the\pn@fcount\endcsname
+            {\pn@fs@name}[\ifx\pn@fs@path\@empty\else Path=\pn@fs@path,\fi]}%
+      \x
+      \begingroup
+        \csname pn@boldprobe\the\pn@fcount\endcsname
+        \xdef\pn@bp@fam{\f@family}\xdef\pn@bp@enc{\f@encoding}%
+      \endgroup
+      \expandafter\ifx\csname\pn@bp@enc/\pn@bp@fam/b/n\endcsname\relax
+        \def\pn@fs@fakebold{2}%
+        \pn@fs@usingfakeboldtrue
+      \fi
+    \else
+      \pn@fs@usingfakeboldtrue
+    \fi
+    \ifpn@fs@usingfakebold
+      \edef\pn@fs@boldfont{\pn@fs@name}%
+      \edef\pn@fs@bolditalicfont{\pn@fs@name}%
+    \fi
+  \fi\fi\fi
+  % feat@base：Path=/ItalicFont=/BoldFont=/BoldItalicFont=，不含 FakeSlant（FakeSlant 单独存
+  % feat@slant，只在默认斜体链的三档族里附加；正体族/粗体族用的字体对象永远不带斜化）。
+  \def\pn@feat@base{}%
+  \ifx\pn@fs@path\@empty\else\edef\pn@feat@base{Path=\pn@fs@path,}\fi
+  \ifx\pn@fs@italicfont\@empty\else
+    \edef\pn@feat@base{\pn@feat@base ItalicFont=\pn@fs@italicfont,}\fi
+  \ifx\pn@fs@boldfont\@empty\else
+    \edef\pn@feat@base{\pn@feat@base BoldFont=\pn@fs@boldfont,}\fi
+  \ifx\pn@fs@bolditalicfont\@empty\else
+    \edef\pn@feat@base{\pn@feat@base BoldItalicFont=\pn@fs@bolditalicfont,}\fi
+  \ifpn@fs@usingfakebold
+    \edef\pn@feat@base{\pn@feat@base
+      BoldFeatures={FakeBold=\pn@fs@fakebold},BoldItalicFeatures={FakeBold=\pn@fs@fakebold},}%
+  \fi
+  % t/s/ss 永远建成干净基础字族，不烘焙任何斜化——FakeSlant 改到下面单独的 famFS 族
+  % （见"默认路径两轮候选"段落），t/s/ss 只作为 famU/famB/famBI/famRI 共同的选族来源。
+  \pn@deffam{t}{}%
+  \pn@deffam{s}{Scale=0.7,}%
+  \pn@deffam{ss}{Scale=0.5,}%
+  \expandafter\chardef\csname pn@fam\the\pn@fcount\endcsname\pn@famnext
+  \global\advance\pn@famnext\m@ne
+  \pn@assignfam{t}{\textfont}%
+  \pn@assignfam{s}{\scriptfont}%
+  \pn@assignfam{ss}{\scriptscriptfont}%
+  % ---- 默认路径两轮候选（合并原"层2/层3"，见 known_pits.md/observations.md 记录）----
+  % 第一轮：探测到/声明真斜体 → 复用刚建好的干净 t/s/ss，itshape 选中即得真斜体字形，
+  % 不需要加载任何新字体文件。
+  \ifpn@fs@hasrealit
+    \expandafter\chardef\csname pn@famRI\the\pn@fcount\endcsname\pn@famnext
+    \global\advance\pn@famnext\m@ne
+    \pn@assignital{t}{\textfont}{\csname pn@famRI\the\pn@fcount\endcsname}%
+    \pn@assignital{s}{\scriptfont}{\csname pn@famRI\the\pn@fcount\endcsname}%
+    \pn@assignital{ss}{\scriptscriptfont}{\csname pn@famRI\the\pn@fcount\endcsname}%
+    \directlua{xenomath.register_default_realitalic(%
+      \number\csname pn@famRI\the\pn@fcount\endcsname)}%
+  \fi
+  % 第二轮：upright 声明 → 直接复用干净 t（不烘焙假斜，尊重"永远不斜"的声明）；否则
+  % 无论有没有真斜体，都额外建一份 FakeSlant 烘焙版兜底——即使第一轮命中了真斜体，
+  % 也可能有个别字符真斜体字重恰好缺、但正体字重有（已用真实数据验证：Cambria 正文
+  % 常规字重有 hbar U+210F，斜体字重 cambriai.ttf 没有），假斜兜底能把这类字符救回来。
+  \ifpn@fs@upright
+    \directlua{xenomath.register_default_fakeslant(%
+      \number\csname pn@fam\the\pn@fcount\endcsname)}%
+  \else
+    \edef\pn@fs@slantamt{\ifx\pn@fs@slant\@empty 0.2\else\pn@fs@slant\fi}%
+    \pn@deffam{fsl}{FakeSlant=\pn@fs@slantamt,}%
+    \pn@deffam{fsls}{FakeSlant=\pn@fs@slantamt,Scale=0.7,}%
+    \pn@deffam{fslss}{FakeSlant=\pn@fs@slantamt,Scale=0.5,}%
+    \expandafter\chardef\csname pn@famFS\the\pn@fcount\endcsname\pn@famnext
+    \global\advance\pn@famnext\m@ne
+    \pn@assignplain{fsl}{\textfont}{\csname pn@famFS\the\pn@fcount\endcsname}%
+    \pn@assignplain{fsls}{\scriptfont}{\csname pn@famFS\the\pn@fcount\endcsname}%
+    \pn@assignplain{fslss}{\scriptscriptfont}{\csname pn@famFS\the\pn@fcount\endcsname}%
+    \directlua{xenomath.register_default_fakeslant(%
+      \number\csname pn@famFS\the\pn@fcount\endcsname)}%
+  \fi
+  % 记录本族是否需要专门未斜化对象（供下面的正体/粗体数学族用）：italic/upright 策略下
+  % t/s/ss 本身不带斜化（\itshape 只在 \pn@assignfam/\pn@refreshdegree 数学侧选中时才按需
+  % 追加），直接复用，不必另建；fakeslant 策略下 FakeSlant 烘焙进 t/s/ss 字体定义，永久是
+  % 斜的，必须单建一组不带 FakeSlant 的 u/us/uss。
+  \expandafter\edef\csname pn@slantflag\the\pn@fcount\endcsname{\ifx\pn@fs@slant\@empty 0\else 1\fi}
+  \ifx\pn@fs@slant\@empty\else
+    \pn@deffam{u}{}%
+    \pn@deffam{us}{Scale=0.7,}%
+    \pn@deffam{uss}{Scale=0.5,}%
+  \fi
+  % 正体族（\mathrm/\mathup 重指目标）+ 粗体族（\mathbf 重指目标）：复用上面已经建好的
+  % 未斜化字体对象，不重新加载任何字体文件，只是再分配两组族号 + 初始赋值（同一批
+  % \check@mathfonts 刷新联动尺寸，见 \pn@refreshoneUB）。
+  \expandafter\chardef\csname pn@famU\the\pn@fcount\endcsname\pn@famnext
+  \global\advance\pn@famnext\m@ne
+  \expandafter\chardef\csname pn@famB\the\pn@fcount\endcsname\pn@famnext
+  \global\advance\pn@famnext\m@ne
+  \pn@refreshoneUB{\the\pn@fcount}%
+  \directlua{xenomath.register_family_upright(%
+    \number\csname pn@famU\the\pn@fcount\endcsname)}%
+  \directlua{xenomath.register_family_bold(%
+    \number\csname pn@famB\the\pn@fcount\endcsname)}%
+  % 粗斜体族（\mathbfit/\sym... 系列重指目标）：同样复用上面已建好的字体对象，不重新加载
+  % 任何字体文件，只多分配一组族号 + 初始赋值（同一批 \check@mathfonts 刷新联动尺寸，见
+  % \pn@refreshoneBI）。信号来源不是 fam 重定向（unicode-math 对这些命令根本不改 fam），
+  % 而是下面对内部 token list 插桩产生的 attribute，见 \pn@installstyletags。
+  \expandafter\chardef\csname pn@famBI\the\pn@fcount\endcsname\pn@famnext
+  \global\advance\pn@famnext\m@ne
+  \pn@refreshoneBI{\the\pn@fcount}%
+  \directlua{xenomath.register_family_bolditalic(%
+    \number\csname pn@famBI\the\pn@fcount\endcsname)}}
+
+% 默认后备链（内部与用户同接口；顺序即优先级）。只保留一套跨平台 Noto 家族默认——不再
+% 区分"cambria 风格"（Windows 专属系统字体 Segoe/Gadugi/Ebrima）与"cm 风格"，想要那种
+% 视觉风格的用户自己 \addnotationfont 注册即可，跟注册任何其他自定义后备字体没有区别。
+% 不再手动声明 italic/fakeslant——注册期自动探测（见 \pn@addnf），这五行本身就是最强的
+% 回归验证：探测结果必须跟以前手动声明的策略完全一致（Noto Serif 探测出真斜体，四个
+% Noto Sans 罕见文字字体探测出没有、自动假斜），已实测确认（.dev/tests/runtime-fallback/
+% probe-italic-detect.tex，8 款字体 100% 准确，含这五个字体）。
+\addnotationfont{Noto Serif}
+% bundled：字体随项目自包含目录携带（notation/fonts/）；否则按系统/TEXMF 字体名加载。
+% path= 相对路径机制已实测确认（e13-bundled-runtime、g-overleaf-bundled-e2e 均验证通过，
+% 编译日志确认从 ./notation/fonts/ 相对路径加载、非 TEXMF/系统误命中）。
+\ifpn@bundled
+  \addnotationfont{NotoSansCoptic-Regular.ttf}[path=./notation/fonts/]
+  \addnotationfont{NotoSansCherokee.ttf}[path=./notation/fonts/]
+  \addnotationfont{NotoSansVai-Regular.ttf}[path=./notation/fonts/]
+  \addnotationfont{NotoSansLinearA-Regular.ttf}[path=./notation/fonts/]
+\else
+  \addnotationfont{Noto Sans Coptic}
+  \addnotationfont{Noto Sans Cherokee}
+  \addnotationfont{Noto Sans Vai}
+  \addnotationfont{Noto Sans Linear A}
+\fi
+\directlua{xenomath.enable()}
+
+% \mathbfit/整个 \sym... 系列插桩：这些命令对 fam 完全不产生信号（unicode-math 靠 Unicode
+% 样式码位替换或压根不处理，不换族），fix() 里的 fam 检测天生看不到。改用 LuaTeX attribute：
+% 向 unicode-math 内部样式切换 token list（g__um_switchto_<style>_tl，私有 API）追加局部
+% 赋值，标记随后建立的节点；unicode-math 自己的样式分组是标准 TeX group，局部赋值出组即
+% 失效，四个 token list 各自独立赋值天然隔离，不需要 \global（探路证据见 .consult/tasks/
+% completed/task-002-mathbfit-signal-detection，`FINAL failures=0`，嵌套/隔离/公开命令
+% 定义不变均已实测确认）。逐一存在性门禁（\tl_if_exist:cT）：token list 不存在（早期/未来
+% unicode-math 版本改名）时静默跳过，不硬报错——延续本包默认超集、优雅降级的一贯风格；
+% 静默跳过的直接后果只是 \mathbfit/\sym... 对后备字符退回裸打（不崩，不劣于插桩前的行为）。
+\edef\pn@styleattrid{\directlua{tex.sprint(xenomath.style_attr_id)}}%
+\ExplSyntaxOn
+\cs_new_protected:Npn \pn@install_style_tags:
+  {
+    \tl_if_exist:cT {g__um_switchto_up_tl}
+      {
+        \exp_args:Nc \tl_gput_right:Nn {g__um_switchto_up_tl}
+          {\tex_attribute:D \pn@styleattrid = 1 \scan_stop:}
+      }
+    \tl_if_exist:cT {g__um_switchto_it_tl}
+      {
+        \exp_args:Nc \tl_gput_right:Nn {g__um_switchto_it_tl}
+          {\tex_attribute:D \pn@styleattrid = 2 \scan_stop:}
+      }
+    \tl_if_exist:cT {g__um_switchto_bf_tl}
+      {
+        \exp_args:Nc \tl_gput_right:Nn {g__um_switchto_bf_tl}
+          {\tex_attribute:D \pn@styleattrid = 3 \scan_stop:}
+      }
+    \tl_if_exist:cT {g__um_switchto_bfit_tl}
+      {
+        \exp_args:Nc \tl_gput_right:Nn {g__um_switchto_bfit_tl}
+          {\tex_attribute:D \pn@styleattrid = 4 \scan_stop:}
+      }
+  }
+\cs_new_eq:NN \pn@installstyletags \pn@install_style_tags:
+\ExplSyntaxOff
+\pn@installstyletags
+
+% 一次性探测 \mathrm/\mathup/\mathit/\mathbf 各自把内容路由到哪个数学族（unicode-math
+% 动态分配，同一文档不同加载顺序号可能不同，绝不能硬编码——与 \mathcal 撞车那个坑同一
+% 教训，见 known_pits）。原理：临时挂一个诊断回调（M.__capture_next_fam，只捕获、不改动
+% 节点），处理一个丢弃的公式 $<命令>{A}$（'A' 是原生字符，重指回调对它层0放行，两个回调
+% 同时挂着互不干扰），从产生的 math_char 节点读出 fam，登记进 Lua（xenomath.
+% set_alphabet_fam），随后立即移除诊断回调（只跑一次，不留常驻开销）。\mathup 与 \mathrm
+% 实测同族，登记同一个 tag "rm" 即可，不需要分别探测。
+% 踩坑：探针必须推迟到 \AtBeginDocument，不能在导言区直接跑——实测导言区（
+% \begin{document} 之前）unicode-math 的数学字母表族分配还没完全就绪，会出现
+% \mathit/\mathbf 撞成同一个族号这种错误结果；\begin{document} 触发的字体/数学初始化
+% 收尾完成后再探测，三个命令才会各自拿到正确、互不相同的族号。详见 known_pits.md。
+\newcommand\pn@probealphabetfam[2]{%
+  \directlua{luatexbase.add_to_callback("pre_mlist_to_hlist_filter",
+    xenomath.__capture_next_fam, "xenomath.alphabetprobe")}%
+  \setbox\pn@cmfrefreshbox=\hbox{$#1{A}$}%
+  \directlua{luatexbase.remove_from_callback("pre_mlist_to_hlist_filter",
+    "xenomath.alphabetprobe")}%
+  \directlua{xenomath.set_alphabet_fam("#2", xenomath.__captured_fam)}}
+\AtBeginDocument{%
+  \pn@probealphabetfam{\mathrm}{rm}%
+  \pn@probealphabetfam{\mathit}{it}%
+  \pn@probealphabetfam{\mathbf}{bf}%
+  \pn@capturemainbfit}
+
+% \mathbfit/整个 \sym... 系列没有 unicode-math 自身的族路由可探测（上面三个探针靠的是
+% "先看 unicode-math 把 \mathrm/\mathbf 路由到哪个族"，\mathbfit 对 fam 完全不产生信号，
+% 无路由可看）。主字体的粗斜体字重改为主动构建：\bfseries\itshape 是 NFSS 经典机制（非
+% unicode-math 私有 API），直接选中的字体对象就是 fontspec 建立的 BoldItalicFont，登记成
+% 一个新族，供 fix() 在 \mathbfit 分支优先查（查不到才退到 \addnotationfont 链，见
+% xenomath-runtime.lua）。跟另外三个探针放一起用 \AtBeginDocument，与其保持一致的
+% 就绪时机（求稳，非本机制本身要求）。
+%
+% 尺寸跟随：这个族不是走 \pn@addnf/\pn@deffam（那条路径靠 fontspec Scale=0.7/0.5 建独立
+% 的 script/scriptscript 字体对象），所以不会被 \pn@refreshonefam 自动扫到——字号命令
+% （\Huge 等）触发 \check@mathfonts 时这个族会被晾在原地，实测确认过（\Huge 下明显偏小）。
+% 修复：显式把 \pn@refreshmainbfit 接进 \pn@refreshallfams（见上），script/scriptscript
+% 两档用 \dimexpr 对 \f@size 手动算 70%/50% 尺寸后 \fontsize{}{}\selectfont 重选（
+% \f@size 是无单位纯数字，需要嵌套 \dimexpr\f@size pt\relax 先转成 dimen 才能再乘系数，
+% 直接写 `0.7\f@size pt` 会被 TeX 当成两个小数拼一起报 "Illegal unit of measure"，实测
+% 踩过）。跟 \pn@refreshdegree 系列一样必须借用 \pn@cmfrefreshbox 内部的文本模式
+% （\itshape 在数学模式内非法）。
+\newif\ifpn@mainbfitready
+\def\pn@refreshmainbfit{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \bfseries\itshape
+    \global\textfont\pn@mainbfitfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \bfseries\itshape
+    \fontsize{\dimexpr0.7\dimexpr\f@size pt\relax\relax}%
+             {\dimexpr0.84\dimexpr\f@size pt\relax\relax}\selectfont
+    \global\scriptfont\pn@mainbfitfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \bfseries\itshape
+    \fontsize{\dimexpr0.5\dimexpr\f@size pt\relax\relax}%
+             {\dimexpr0.6\dimexpr\f@size pt\relax\relax}\selectfont
+    \global\scriptscriptfont\pn@mainbfitfam\font}}
+\newcommand\pn@capturemainbfit{%
+  \chardef\pn@mainbfitfam\pn@famnext
+  \global\advance\pn@famnext\m@ne
+  \pn@refreshmainbfit
+  \pn@mainbfitreadytrue
+  \directlua{xenomath.set_mainfont_bfit_fam(\number\pn@mainbfitfam)}}
+
+% 层1两轮优先级的第二轮——给 family 0（用户 \setmathfont 选定的数学字体本身）现场建
+% 一份 FakeSlant 假斜克隆，供 fix() 在"主字体没有真斜体（M.mathit_fam 查无）但
+% family 0 本身有这个字形"时优先使用，比直接退到下游默认链更贴近用户原始选择的字体
+% 观感。自动触发：拦截 unicode-math 内部真正干活的函数 \__um_setmathfont:nn（普通
+% expl3 参数化宏），用户每次调用 \setmathfont{<字体名>} 时自动建好克隆，不需要用户
+% 手动登记。
+%
+% 为什么不能直接 hook \setmathfont 本身：\setmathfont 是 xparse/ltcmd 生成的命令，
+% `\show\setmathfont` 实测其替换文本里嵌了自己的字面 token（
+% `\__cmd_start:nNNnnn {...}\setmathfont \setmathfont code {...}`）——这类命令的
+% "身份"在运行时通过这个嵌入的字面 token 重新解析，不是定义那一刻固化的行为快照，
+% \let/\cs_set_eq:NN 复制的外壳内部那个写死的 \setmathfont token 依然会在调用时指向
+% "当前的 \setmathfont"，直接导致无限递归（实测坐实，TeX capacity exceeded）。
+% `\__um_setmathfont:nn` 是 `\setmathfont` 内部调用的普通参数化宏（`#1#2->...`，
+% `\show` 确认自身替换文本里没有嵌自己的字面 token），可以安全复制。
+%
+% 为什么不能像早期方案那样自动反推字体名（曾尝试从 \fontname\textfont0 读取已经
+% 加载完的字体名）：探路证实这条路走不通——`\fontname` 返回文本里的字母全部是
+% catcode 12（其他），不是正常输入时的 catcode 11（字母），任何后续字符串处理/宏
+% 参数分隔符匹配都会因 catcode 不一致而失配（连环踩坑：#/% 被误当参数符/注释符、
+% makeatletter 作用域漏包、控制序列名带数字被腰斩、\scantokens 隐式行尾打断 \edef
+% 配对，详见 conversationlog）。现在改为在 \__um_setmathfont:nn 这一层拦截——字体名
+% 此刻还只是用户刚打的普通宏参数（#2），从未被 \fontname 处理过，catcode 从头到尾
+% 正常，不需要任何字符串规范化。
+%
+% 硬性要求：\usepackage{xenomath} 必须在用户 \setmathfont{...} 之前加载——hook
+% 只能拦截"装上之后"发生的调用，用户主字体的 \setmathfont 如果在本包加载之前就已经
+% 调用过，那次调用早已完成，hook 来不及拦截（已用探针文件实测坐实：旧顺序下 hook
+% 拿到的字体名是空的，但不会报错，只是拿不到这个增强，层1第二级会自动跳过、退回
+% family 0 原生字形，见 fix() 的三级判据）。这也符合直觉：本包管理数学字体后备，
+% 理应先加载本包、后配置字体。
+\newif\ifpn@layerfsready
+\def\pn@refreshlayerfakeslant{%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@layerfsnf
+    \global\textfont\pn@layerfsfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@layerfsnfs
+    \global\scriptfont\pn@layerfsfam\font}%
+  \setbox\pn@cmfrefreshbox\hbox{%
+    \pn@layerfsnfss
+    \global\scriptscriptfont\pn@layerfsfam\font}}
+\newcommand\pn@buildlayerfakeslant[1]{%
+  \chardef\pn@layerfsfam\pn@famnext
+  \global\advance\pn@famnext\m@ne
+  \newfontfamily\pn@layerfsnf{#1}[FakeSlant=0.2]%
+  \newfontfamily\pn@layerfsnfs{#1}[FakeSlant=0.2,Scale=0.7]%
+  \newfontfamily\pn@layerfsnfss{#1}[FakeSlant=0.2,Scale=0.5]%
+  \pn@refreshlayerfakeslant
+  \pn@layerfsreadytrue
+  \directlua{xenomath.set_layer1_fakeslant_fam(\number\pn@layerfsfam)}}
+
+% hook 本体：#1=features（leading-optional 与 trailing-optional 合并），#2=字体名。
+% 不是 range 调用（主字体调用）→ 自动建假斜克隆；是 range 调用且含 mathscr →
+% 记"用户已接管 \mathscr"标记，供下方 \AtBeginDocument 默认值判断要不要跳过。
+\ExplSyntaxOn
+\bool_new:N \g_pn_mathscr_overridden_bool
+\cs_set_eq:NN \pn_um_setmathfont_orig:nn \__um_setmathfont:nn
+\cs_set_protected:Npn \__um_setmathfont:nn #1#2
+  {
+    \pn_um_setmathfont_orig:nn {#1} {#2}
+    \str_if_in:nnTF {#1} {range}
+      {
+        \str_if_in:nnT {#1} {mathscr}
+          { \bool_gset_true:N \g_pn_mathscr_overridden_bool }
+      }
+      { \pn@buildlayerfakeslant{#2} }
+  }
+\cs_new_protected:Npn \pn@maybedefaultmathscr
+  {
+    \bool_if:NF \g_pn_mathscr_overridden_bool
+      { \ifpn@nomathscr\else\setmathfont[range=\mathscr]{STIX}\fi }
+  }
+\ExplSyntaxOff
+\AtBeginDocument{\pn@maybedefaultmathscr}
+
+% 尺寸跟随修复已经由上面挂载的 \check@mathfonts 单一入口生效：字号命令（\Large 等）
+% 与 \fontsize{}{}\selectfont 触发时对已注册的每个族重新选族/重新赋值，inline/display/
+% align/gather 全部覆盖（实测证据见 .consult/tasks/completed/task-001-mathfont-size-followup
+% 与 .dev/unit-tests/v1-stress/REPORT.md D 域）。不再需要 \everymath/\everydisplay 兜底。
+
+% 正文/prose 场景永远不提供任何工具、不设置任何字体（见文件头范围声明）——公式内的等效
+% 需求用 `\mathrm{}`/`\mathbf{}` 等数学字母表命令；正文场景完全是消费文档自己的责任。
+
+\endinput

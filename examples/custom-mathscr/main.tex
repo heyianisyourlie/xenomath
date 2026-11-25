@@ -1,0 +1,38 @@
+% Overriding the default \mathscr/\mathcal. Compile with LuaLaTeX.
+% xenomath defaults \mathscr to STIX and \mathcal to classic Computer
+% Modern as a convenience — both are ordinary unicode-math/NFSS
+% declarations with no dedicated on/off switch. Redeclaring them after
+% loading the package simply wins (last declaration wins), which is the
+% only override mechanism you need.
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+% xenomath must be loaded before \setmathfont: it hooks unicode-math's
+% internal font-setting function to auto-register the math font for layer1
+% fallback (real italic first, FakeSlant clone second).
+\usepackage{xenomath}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+
+% Bring your own \mathscr (here: whatever Latin Modern Math itself has,
+% i.e. none of xenomath's STIX patch) and \mathcal (AMS Euler Script,
+% ships with amsfonts — always available, unlike STIX). Declared after
+% loading xenomath, so these win over its STIX/Computer Modern defaults:
+\setmathfont[range=\mathscr]{Latin Modern Math}
+\DeclareMathAlphabet{\mathcal}{U}{eus}{m}{n}
+
+\begin{document}
+
+Redeclared after loading xenomath, \verb|\mathscr|/\verb|\mathcal| are
+exactly as declared above instead of its own STIX/Computer Modern defaults:
+
+\[
+  \mathscr{A}\mathscr{B} \qquad \mathcal{A}\mathcal{B}
+\]
+
+The rare-script fallback chain (registered separately with
+\verb|\registerfont|, see examples/cambria and examples/bundled-overleaf)
+is completely unaffected by this — it still works the same way it does
+everywhere else.
+
+\end{document}

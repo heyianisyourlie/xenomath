@@ -1,0 +1,9 @@
+* text=auto eol=lf
+*.py   text eol=lf
+*.tex  text eol=lf
+*.sty  text eol=lf
+*.md   text eol=lf
+
+*.ttf binary
+*.otf binary
+*.pdf binary

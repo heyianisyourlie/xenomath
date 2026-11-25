@@ -1,0 +1,27 @@
+% Minimal example. Compile with LuaLaTeX.
+% xenomath adds a fallback layer for rare/extended Unicode characters
+% inside math mode ONLY — it does not choose your main font or math font,
+% and ships only a broad-coverage New Computer Modern final fallback by default:
+% register whatever else your document actually needs with \registerfont
+% (see examples/bundled-overleaf and examples/cambria for the two ways to
+% do that).
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+% xenomath must be loaded before \setmathfont: it hooks unicode-math's
+% internal font-setting function to auto-register the math font for layer1
+% fallback (real italic first, FakeSlant clone second).
+\usepackage{xenomath}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+
+\begin{document}
+
+Characters unicode-math and Latin Modern Math already cover render as
+usual, no setup needed:
+
+\[
+  \alpha \quad \aleph \quad \hbar
+\]
+
+\end{document}
