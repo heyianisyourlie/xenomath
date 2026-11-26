@@ -1,0 +1,48 @@
+% serif/sym/native-french —— native-style（2026-11-05）+ math-style=french（拉丁小写斜、大写正；bold-style=upright）：
+% 公式字体 LM Math。看点：补回来的字母分大小写跟拉丁走——Ж、Ꭰ 裸打补正体，ж、ꭰ 补斜体（大小写按 Unicode 类别判，
+% 切罗基文 Unicode 8 起有小写）。selfcheck.py 另做跟纯 unicode-math 的逐格核对。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[math-style=french]{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\unimathsetup{mathrm=sym, mathit=sym, mathbf=sym}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR}{LMRoman10-Regular}{衬线搭档 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/native-french}：\verb|native-style| + \verb|math-style=french|，公式字体 Latin Modern Math，
+\verb|\mathit|、\verb|\mathrm|、\verb|\mathbf| 都切 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{A}{A}{L0/LMM/0041}{L0/LMM/1D434}{L0/LMM/0041}{L0/LMM/1D400}{L0/LMM/1D468}
+\serifrow{alpha}{α}{L0/LMM/03B1}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\serifrow{Omega}{Ω}{L0/LMM/03A9}{L0/LMM/1D6FA}{L0/LMM/03A9}{L0/LMM/1D6C0}{L0/LMM/1D734}
+\serifrow{Zhe}{Ж}{L2/NC}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{zhe}{ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{cherokee-sm}{ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item unicode-math 出了字的格子全照上游：\verb|math-style=french| 下拉丁大写、希腊（大小写）裸打正体，拉丁小写斜体。
+\item \textbf{补回来的字母分大小写跟拉丁走}：裸打 $Ж$、$Ꭰ$（大写）补正体，$ж$、$ꭰ$（小写）补斜体。大小写按 Unicode 字符类别判
+  （读发行版的 UnicodeData.txt）——切罗基文 Unicode 8 起才有小写，LuaTeX 自带的大小写函数不知道，用它会把 $Ꭰ$ 当小写。
+\item \verb|\mathit| 拉丁大小写都斜、\verb|\mathrm| 都正、\verb|\mathbf| 都粗正（french 的 \verb|bold-style=upright|）、
+  \verb|\mathbfit| 都粗斜，补回来的字一样。
+\end{enumerate}
+\end{document}

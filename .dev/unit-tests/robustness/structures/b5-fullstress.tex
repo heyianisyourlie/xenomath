@@ -1,0 +1,37 @@
+% B5 完整压测：物理符号笔记原式逐字复现（主要纯原生，验证零干扰）+
+% 自建复杂结构×后备字符混排（真正的压力测试，B1-B4 各类结构叠加在一个公式里）。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x28C] = "NotoSerif-Italic", [0x3E8] = "NewCM10-BookItalic", [0x442] = "NotoSerif-Italic", [0x13A2] = "NewCM10-BookItalic", [0x2C80] = "NewCM10-BookItalic", [0xA5D3] = "NotoSansVai-Regular/0.2", [0x10600] = "NotoSansLinearA-Regular/0.2"}}
+\begin{document}
+\section*{笔记原式逐字复现（原生为主，验证零干扰）}
+
+场方程: $\mathcal{R}_{\overline{\mu,\nu}}-\frac{1}{2}\mathcal{R}\zeta_{\overline{\mu,\nu}}
++ʌ\,\zeta_{\overline{\mu,\nu}}=8\pi k_{\mathbfsf{G}}\mathscr{W}_{\overline{\mu,\nu}}$
+
+拉格朗日方程: $\dfrac{\mathrm d}{\mathrm d t}\left(\dfrac{\partial {\mathcal L}
+[{\mathscr q},\dot {\mathscr q}_{[t]},t]}{\partial \dot {\mathscr q}_{[t]}}\right)
+=\dfrac{\partial {\mathcal L}[{\mathscr q},\dot {\mathscr q}_{[t]},t]}{\partial {\mathscr q}}$
+
+傅里叶变换定义: $\hat F[f[t]][\nu] = \int_{-\infty}^{+\infty} f[t]\,
+\mathrm e^{-2 \pi \mathrm i \nu t}\, \mathrm dt$
+
+爱因斯坦求和: $a_{\overline{{}_{\texttt{\#}}i}}b_{\underline{{}_{\texttt{\#}}i}}$
+
+\section*{自建压力测试：结构叠加 × 后备字符混排}
+
+多重结构叠加（accent + 上下标 + frac + 定界符 + 后备字符 一次全上）:
+\[
+  \hat{Ⲁ}_{ꗓ}^{Ϩ} \;=\; \dfrac{\dot{т}+\sqrt[Ꭲ]{𐘀}}{\left(Ⲁ_ꗓ - Ϩ\right)}
+  \;+\; \overline{\underline{т}}_{{}^{\texttt{\#}}\!Ꭲ}
+\]
+
+矩阵 + accent + 后备字符:
+\[
+  \begin{pmatrix} \hat{Ꭲ} & \dot{ꗓ} \\ \overline{Ϩ} & \vec{𐘀} \end{pmatrix}
+\]
+\end{document}

@@ -1,0 +1,42 @@
+% register/r12-true-design-final —— true-design 下最终兜底也在池子里（2026-11-09，Phase 4a 条目 5）：不分层，从公式字体一家到最终兜底
+% （NewCM 四个字面 + NewCM Math 一档）一个池子按档轮。公式 LM Math，不注册字体，最终兜底默认；\mathbf 切 text（正文 LM Roman）。
+% ℵ：LM 一家只有 LM Math 有（只能合成），NewCM 正文字面没有，NewCM Math 有正体 / 真粗。default 下这几格都是 LM Math 合成。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage[fallback-priority=true-design]{xenomath}
+\unimathsetup{mathbf=text}
+\def\cclibdir{../_lib}
+\input{../serif/_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 合成粗斜}
+\ccabbr{NCM}{NewCMMath-Book}{兜底 NewCM Math 正}
+\ccabbr[slant]{NCM+sl}{NewCMMath-Book}{NewCM Math 合成斜}
+\ccabbr{NCM-B}{NewCMMath-Bold}{兜底 NewCM Math 粗}
+\ccabbr[slant]{NCM-B+sl}{NewCMMath-Bold}{NewCM Math 粗 + 合成斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{NCM}{NewCMMath-Book.otf}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{register/r12-true-design-final}：\verb|fallback-priority=true-design|，公式 LM Math，不注册字体（最终兜底默认），\verb|mathbf=text|。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/LMM+sl}{L0/LMM/2135}{L2/NCM-B}{L2/NCM-B+sl}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item true-design 不分层：最终兜底（NewCM 四个字面 + NewCM Math）也在池子里，每一轮排在最后。text \verb|\mathbf|$\{\aleph\}$：真粗那一轮里正文路线一家
+  （LM Roman、LM Math）都没有真粗 $\aleph$，兜底 NewCM Math 有，用它的真粗（default 下是 LM Math 合成粗：第 1 级整个在前，原则 3）。
+\item \verb|\mathbfit|$\{\aleph\}$：真粗斜、真斜 + 合成粗两轮谁都没有；第三轮"真粗 + 合成斜"兜底 NewCM Math 有（粗体 + 合成斜），排在第四轮 LM Math 自己
+  双合成前面（default 下是 LM Math 双合成）。
+\item 裸打 / \verb|\mathit|：真斜那一轮谁都没有 $\aleph$（NewCM 正文斜体没有），合成斜那一轮 LM Math 排最前，跟 default 一样。
+\item 2026-11-09 以前（Phase 4a 条目 5 之前）true-design 把最终兜底挂在池子外面、所有轮之后，这两格也会是 LM Math 合成。
+\end{enumerate}
+\end{document}

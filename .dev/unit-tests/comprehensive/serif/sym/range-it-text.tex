@@ -1,0 +1,61 @@
+% serif/sym/range-it-text —— 公式字体 Cambria Math + range=it 交给正文字体文件 lmroman10-italic.otf（2026-11-09 Phase 4b 批 3a）。
+% 斜体字母表的第 0 级是 LM Roman 斜体字面；它缺的字（小写希腊等）从它反查到的搭档 LM Math 那一套补：先用 LM Math 现成的
+% 数学斜体码位（算真斜），再合成斜；不找 Cambria。range 字面本身已斜，不建它自己的合成斜角色。照 range-bfit-text。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Cambria Math}
+\setmathfont[range=it]{lmroman10-italic.otf}
+\input{../_serif-common}
+
+\ccabbr{CM}{CambriaMath}{公式字体 Cambria Math}
+\ccabbr[slant]{CM+sl}{CambriaMath}{Cambria Math 自己合成斜}
+\ccabbr[bold]{CM+bd}{CambriaMath}{Cambria Math 自己合成粗}
+\ccabbr[slant,bold]{CM+sb}{CambriaMath}{Cambria Math 自己合成粗斜}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr{LMM}{LatinModernMath-Regular}{Latin Modern Math（range 字面的搭档）}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 合成斜}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜（range 字面）}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{LMR-I}{lmroman10-italic.otf}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/range-it-text}：正文 Cambria，公式字体 Cambria Math，\verb|\setmathfont[range=it]{lmroman10-italic.otf}|。四个命令都是 sym。
+\directlua{
+  local r
+  for _, t in pairs(xenomath.range_anchors) do if t.classes.it then r = t end end
+  cellcheck.assert(r ~= nil, "a range font with class it was recorded")
+  cellcheck.role("companion code-point role", r and r.it_sibling_plain, "Latin Modern Math")
+  cellcheck.assert(r and r.it_own_fakeslant == nil, "no own fake-slant role for an already italic range face")
+  cellcheck.assert(xenomath.fam_face_info(r and r.it_sibling_plain).math, "companion is a math font")}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMR-I/0061}{L0/LMR-I/0061}{L0/CM/0061}{L0/CM/1D41A}{L0/CM/1D482}
+\serifrow{A}{A}{L0/LMR-I/0041}{L0/LMR-I/0041}{L0/CM/0041}{L0/CM/1D400}{L0/CM/1D468}
+\serifrow{1}{1}{L0/CM/0031}{L1/C-I}{L0/CM/0031}{L0/CM/1D7CF}{L1/C-BI}
+\serifrow{alpha}{α}{L1/LMM/1D6FC}{L1/LMM/1D6FC}{L0/CM/03B1}{L0/CM/1D6C2}{L0/CM/1D736}
+\serifrow{Omega}{Ω}{L0/LMR-I/03A9}{L0/LMR-I/03A9}{L0/CM/03A9}{L0/CM/1D6C0}{L1/C-BI}
+\serifrow{digamma}{ϝ}{L1/C-I}{L1/C-I}{L0/CM/03DD}{L0/CM/1D7CB}{L1/C-BI}
+\serifrow{aleph}{ℵ}{L1/CM+sl}{L1/CM+sl}{L0/CM/2135}{L1/CM+bd}{L1/CM+sb}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L0/CM/0416}{L1/C-B}{L1/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/CM}{--/CM}{--/CM}{--/CM}{--/CM}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|range=it| 交给 LM Roman 斜体字面（正文字体）：裸打、\verb|\mathit| 的拉丁和 $\Omega$ 在这个字面第 0 级。
+\item \textbf{裸打 / \texttt{\textbackslash mathit} 的 $\alpha$}：字面没有小写希腊，由它反查到的搭档 LM Math 补，用的是 LM Math 现成的
+  \textbf{数学斜体码位} U+1D6FC（算真斜，2026-11-09 Phase 4b 批 3a；以前是 LM Math 的正体 $\alpha$ 再合成斜）。不找 Cambria。
+\item 数字、$ϝ$、$\aleph$、西里尔不在斜体字母表里，照旧是公式字体那一家 Cambria（同 \verb|serif/sym/cambria|）。其余列同 \verb|serif/sym/cambria|。
+\end{enumerate}
+\end{document}

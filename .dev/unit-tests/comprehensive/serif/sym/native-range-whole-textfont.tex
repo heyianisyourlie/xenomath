@@ -1,0 +1,62 @@
+% serif/sym/native-range-whole-textfont —— native-style + 整条样式交正文字体（2026-11-18 Phase 4c 批 3b）。
+%   - 包：range=it / range=bfit 交 Libertinus Serif（native 下照 unicode-math 原样：字母表映射到 X 的
+%     普通码位，正体就正体，不踢、不补斜）；
+%   - 纯 unicode-math 那遍（\ccvanilla）写完全相同的 range 声明，逐格比要 0 differ；
+%   - 默认模式下同样的配置是"斜的就是斜的"（见 range-whole-textfont.tex），native 这份钉住
+%     "native 照 upstream 原样"这条线。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\setmainfont{Cambria}
+\unimathsetup{mathrm=sym, mathit=sym, mathbf=sym}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=it]{Libertinus Serif}
+\setmathfont[range=bfit]{Libertinus Serif}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LS}{LibertinusSerif-Regular}{range 落点 Libertinus Serif 正}
+\ccabbr{LS-I}{LibertinusSerif-Italic}{Libertinus Serif 斜}
+\ccabbr{LS-B}{LibertinusSerif-Bold}{Libertinus Serif 粗}
+\ccabbr{LS-BI}{LibertinusSerif-BoldItalic}{Libertinus Serif 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LS}{Libertinus Serif}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, A/A, alpha/α, Omega/Ω}
+
+\begin{document}
+\textbf{serif/sym/native-range-whole-textfont}：\verb|native-style|，公式字体 LM Math，整条样式
+\texttt{range=it} 与 \texttt{range=bfit} 交 Libertinus Serif。native 下照 unicode-math 原样（X 正体），
+与纯 unicode-math 逐格 0 differ（\texttt{selfcheck.py} 自动核对）。
+\ifdefined\ccvanilla\else
+\directlua{
+  local it, bfit
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Libertinus Serif" then
+      if t.classes and t.classes.it then it = t end
+      if t.classes and t.classes.bfit then bfit = t end
+    end
+  end
+  cellcheck.assert(it ~= nil and bfit ~= nil, "two range records: it and bfit declared under native-style")
+}
+\fi
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LS/0061}{L0/LS/0061}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LS/0061}
+\serifrow{A}{A}{L0/LS/0041}{L0/LS/0041}{L0/LMM/0041}{L0/LMM/1D400}{L0/LS/0041}
+\serifrow{alpha}{α}{L0/LS/03B1}{L0/LS/03B1}{L0/LMM/03B1}{L0/LS/03B1}{L0/LS/03B1}
+\serifrow{Omega}{Ω}{L0/LMM/03A9}{L0/LS/03A9}{L0/LMM/03A9}{L0/LMM/1D6C0}{L0/LS/03A9}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|native-style| 下整条样式交正文字体照 unicode-math 原样：字母映射到 X 的普通码位（正体），
+  本包不踢、不补斜——跟纯 unicode-math 逐格一致。
+\item 对照默认模式的 \verb|range-whole-textfont|（同样的配置、斜的就是斜的）：差别只在包选项。
+\end{enumerate}
+\end{document}

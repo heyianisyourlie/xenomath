@@ -1,0 +1,23 @@
+% E12：\unimathsetup{mathrm=text} 下的算子名（2026-11-20 task-020 引擎冷审第二轮，Antigravity / opencode 报、委托方修）。
+% unicode-math 排 \sin / \operatorname / \DeclareMathOperator 时不带参数地调 \mathrm，让换字体"漏"到后面的算子名上；
+% 本包包 \mathtextrm 时多开的一层分组把这股泄漏截住了：算子名落回公式字体（应为正文字体），
+% \DeclareMathOperator 里缺的字没带 \mathrm 标记、按裸打补成斜体。
+% 判据：sin / argmax / max 的字母都落 TeX Gyre Heros（同纯 unicode-math）；\myop 的 Ж 落 NewCM 正体（同 \mathrm{Ж}）；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{TeX Gyre Heros}
+\setmathfont{Latin Modern Math}
+\unimathsetup{mathrm=text}
+\DeclareMathOperator{\myop}{Ж}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x73] = "TeXGyreHeros-Regular", [0x69] = "TeXGyreHeros-Regular", [0x6E] = "TeXGyreHeros-Regular",
+    [0x61] = "TeXGyreHeros-Regular", [0x72] = "TeXGyreHeros-Regular", [0x67] = "TeXGyreHeros-Regular",
+    [0x6D] = "TeXGyreHeros-Regular", [0x78] = "TeXGyreHeros-Regular", [0x416] = "NewCM10-Book"}}
+\begin{document}
+\pagestyle{empty}
+$\sin y\quad\operatorname{argmax}_y f\quad\max\quad\myop(y)\quad\mathrm{Ж}$
+\end{document}

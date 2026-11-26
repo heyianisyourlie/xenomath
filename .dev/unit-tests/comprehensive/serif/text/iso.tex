@@ -1,0 +1,53 @@
+% serif/text/iso —— 同 mathfont-change（正文 Cambria、公式 Cambria Math），但 math-style=ISO：text 下 \mathbf 不看 bold-style=，仍是正文
+% 字体粗正（2026-11-03 用户定"严格贴合语义"）。原 mathbf-strict/m1。
+% 四个命令都切 text（\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text}）；裸打列不受开关影响。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[math-style=ISO]{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Cambria Math}
+\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text}
+\input{../_serif-common}
+
+\ccabbr{C}{Cambria}{Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr[slant]{C+sl}{Cambria}{Cambria 合成斜}
+\ccabbr[bold]{C+bd}{Cambria}{Cambria 合成粗}
+\ccabbr[slant,bold]{C+sb}{Cambria}{Cambria 合成粗斜}
+\ccabbr{CM}{CambriaMath}{Cambria Math}
+\ccabbr[slant]{CM+sl}{CambriaMath}{Cambria Math 合成斜}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{C}{Cambria}
+\ccrawface{C-I}{Cambria Italic}
+\ccrawface{C-B}{Cambria Bold}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/text/iso}：正文字体 Cambria，公式字体 Cambria Math，\verb|math-style=ISO|，四个命令都是 text。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/CM/1D44E}{L0/C-I/0061}{L0/C/0061}{L0/C-B/0061}{L0/C-BI/0061}
+\serifrow{A}{A}{L0/CM/1D434}{L0/C-I/0041}{L0/C/0041}{L0/C-B/0041}{L0/C-BI/0041}
+\serifrow{1}{1}{L0/CM/0031}{L0/C-I/0031}{L0/C/0031}{L0/C-B/0031}{L0/C-BI/0031}
+\serifrow{alpha}{α}{L0/CM/1D6FC}{L0/C-I/03B1}{L0/C/03B1}{L0/C-B/03B1}{L0/C-BI/03B1}
+\serifrow{Omega}{Ω}{L1/C-I}{L0/C-I/03A9}{L0/C/03A9}{L0/C-B/03A9}{L0/C-BI/03A9}
+\serifrow{digamma}{ϝ}{L1/C-I}{L0/C-I/03DD}{L0/C/03DD}{L0/C-B/03DD}{L0/C-BI/03DD}
+\serifrow{aleph}{ℵ}{L1/CM+sl}{L1/C+sl}{L0/C/2135}{L1/C+bd}{L1/C+sb}
+\serifrow{Zhe}{Ж}{L1/C-I}{L0/C-I/0416}{L0/C/0416}{L0/C-B/0416}{L0/C-BI/0416}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/CM}{--/CM}{--/CM}{--/CM}{--/CM}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 跟 \verb|mathfont-change| 逐格相同：text 下四列都是正文字体的字面，\verb|math-style=ISO| 带来的
+  \verb|bold-style=ISO| 不影响 \verb|\mathbf|——拉丁、数字、希腊都是 Cambria Bold 粗正（原 \verb|mathbf-strict/m1|）。
+\item 裸打列在 ISO 下本来也是斜的，跟默认配置相同。
+\end{enumerate}
+\end{document}

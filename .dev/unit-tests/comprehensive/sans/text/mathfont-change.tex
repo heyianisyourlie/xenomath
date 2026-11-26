@@ -1,0 +1,44 @@
+% sans/text/mathfont-change —— 同 calibri（正文 sans 字体 Calibri），但公式字体换成 Cambria Math：
+% text 只看正文 sans 字体，结果应跟 calibri 逐格相同（标点除外：标点不归 sans 命令管，留在公式字体）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\setsansfont{Calibri}
+\unimathsetup{mathsf=text, mathsfit=text, mathbfsf=text, mathbfsfit=text}
+\input{../_sans-common}
+
+\ccabbr{CM}{CambriaMath}{公式字体 Cambria Math}
+\ccabbr{CAL}{Calibri}{正文 sans 字体 Calibri 正}
+\ccabbr{CAL-I}{Calibri-Italic}{Calibri 斜}
+\ccabbr{CAL-B}{Calibri-Bold}{Calibri 粗}
+\ccabbr{CAL-BI}{Calibri-BoldItalic}{Calibri 粗斜}
+\ccrawface{CAL}{Calibri}
+\ccrawface{CAL-I}{Calibri Italic}
+\ccrawface{CAL-B}{Calibri Bold}
+\ccrawface{CAL-BI}{Calibri Bold Italic}
+\ncsabbrs{表外后备 / 兜底}
+
+\begin{document}
+\textbf{sans/text/mathfont-change}：正文 sans 字体 Calibri，公式字体 Cambria Math，四个 sans 命令都是 text。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{A}{A}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{1}{1}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{alpha}{α}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{Omega}{Ω}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{Zhe}{Ж}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/CM}{--/CM}{--/CM}{--/CM}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 除标点外跟 calibri 逐格相同：text 只看正文 sans 字体和它的搭档，公式字体换成 Cambria Math 不影响 sans 命令。
+\item 标点不归 sans 命令管，跟着公式字体变成 Cambria Math。
+\end{enumerate}
+\end{document}

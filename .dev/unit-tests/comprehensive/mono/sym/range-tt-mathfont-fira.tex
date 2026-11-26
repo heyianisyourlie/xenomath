@@ -1,0 +1,20 @@
+% mono/sym/range-tt-mathfont-fira —— 整条 range=tt 交 Fira Math（没有数学等宽数字）（2026-11-21 task-021 引擎冷审第三轮）。
+% Fira Math 没有 U+1D7F6 起的等宽数字，上游给普通数字码位；以前第 0 级直接收下、印 Fira Math 的非等宽数字，现在走它的等宽搭档 Fira Mono。
+% 判据：\mathtt{0} \mathtt{1} = FiraMono-Regular；\mathtt{a} = Fira Math 自己的数学等宽码位；\mathtt{\alpha} = Fira Mono。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=tt]{Fira Math}
+\directlua{dofile("../../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x0030, "FiraMono-Regular", "mathtt 0 from Fira Mono (was Fira Math proportional digit)"},
+  {0x0031, "FiraMono-Regular", "mathtt 1 from Fira Mono"},
+  {0x1D68A, "FiraMath-Regular", "mathtt a is Fira Math's own math monospace code point"},
+  {0x03B1, "FiraMono-Regular", "mathtt alpha from Fira Mono"},
+}}
+\begin{document}
+\pagestyle{empty}
+\(\mathtt{0}\,\mathtt{1}\,\mathtt{a}\,\mathtt{\alpha}\)
+\end{document}

@@ -1,0 +1,59 @@
+% serif/sym/native-literal —— native-style + math-style=literal（2026-11-08；normal-style / bold-style 都是 literal：字母照输入
+% 的样子，不换样式）。公式字体 LM Math。看点：补回来的字母跟拉丁走——拉丁 a 输入是正体、literal 下保持正体，所以裸打 Ж、Ꭰ
+% 补正体；直接输入的斜体字母照上游。selfcheck.py 另做跟纯 unicode-math 的逐格核对。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[math-style=literal]{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\unimathsetup{mathrm=sym, mathit=sym, mathbf=sym}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR}{LMRoman10-Regular}{衬线搭档 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/native-literal}：\verb|native-style| + \verb|math-style=literal|，公式字体 Latin Modern Math，
+\verb|\mathit|、\verb|\mathrm|、\verb|\mathbf| 都切 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/0061}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{A}{A}{L0/LMM/0041}{L0/LMM/1D434}{L0/LMM/0041}{L0/LMM/1D400}{L0/LMM/1D468}
+\serifrow{1}{1}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/1D7CF}{L0/LMM/0031}
+\serifrow{alpha}{α}{L0/LMM/03B1}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\serifrow{Omega}{Ω}{L0/LMM/03A9}{L0/LMM/1D6FA}{L0/LMM/03A9}{L0/LMM/1D6C0}{L0/LMM/1D734}
+\serifrow{digamma}{ϝ}{L2/NC}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC}
+\serifrow{aleph}{ℵ}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}
+\serifrow{Zhe}{Ж}{L2/NC}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{seriftable}
+\medskip
+\begin{seriftable}[附：小写、直接输入的斜体 / 粗体字母]
+\serifrow{zhe}{ж}{L2/NC}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{cherokee-sm}{ꭰ}{L2/NC}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{italic a}{𝑎}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D482}{L0/LMM/1D482}
+\serifrow{italic alpha}{𝛼}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D736}{L0/LMM/1D736}
+\serifrow{bold A}{𝐀}{L0/LMM/1D400}{L0/LMM/1D400}{L0/LMM/1D400}{L0/LMM/1D400}{L0/LMM/1D400}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item unicode-math 出了字的格子全照上游（selfcheck 另跟纯 unicode-math 逐格比过）：\verb|literal| 下裸打的拉丁、希腊照输入是正体；
+  直接输入的斜体字母（$𝑎$ U+1D44E、$𝛼$ U+1D6FC）裸打仍斜，进 \verb|\mathbf| 是粗斜（\verb|bold-style=literal| 保留输入的斜）；
+  直接输入的粗体 $𝐀$ 除 \verb|\mathrm| 外都保持原码位。
+\item \textbf{补回来的字母跟拉丁走}：拉丁 a 裸打是正体，所以裸打 $Ж$ $ж$ $Ꭰ$ $ꭰ$ 都补正体（大小写一样，跟 french 不同）；
+  \verb|\mathit| 斜、\verb|\mathrm| 正、\verb|\mathbf| 粗正（拉丁 a 进 \verb|\mathbf| 是粗正码位）、\verb|\mathbfit| 粗斜。
+\item $ϝ$ 照上游补普通字重正体，\verb|\mathbf|$\{ϝ\}$ 是粗体 digamma 码位，补粗；$\aleph$ 各命令都是公式字体普通字重（同 serif/sym/native）。
+\end{enumerate}
+\end{document}

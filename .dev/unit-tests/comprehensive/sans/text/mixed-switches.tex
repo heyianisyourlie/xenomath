@@ -1,0 +1,80 @@
+% sans/text/mixed-switches —— 四个开关各管各的：一部分 sym、一部分 text，正文中途再整体反过来。
+% 正文 sans 字体 Calibri，公式字体 LM Math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setsansfont{Calibri}
+\unimathsetup{mathsf=text, mathsfit=sym, mathbfsf=sym, mathbfsfit=text}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{公式字体的 sans 搭档 LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{LMS-B}{LMSans10-Bold}{LM Sans 粗}
+\ccabbr{LMS-BI}{LMSans10-BoldOblique}{LM Sans 粗斜}
+\ccabbr{CAL}{Calibri}{正文 sans 字体 Calibri 正}
+\ccabbr{CAL-I}{Calibri-Italic}{Calibri 斜}
+\ccabbr{CAL-B}{Calibri-Bold}{Calibri 粗}
+\ccabbr{CAL-BI}{Calibri-BoldItalic}{Calibri 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{CAL}{Calibri}
+\ccrawface{CAL-I}{Calibri Italic}
+\ccrawface{CAL-B}{Calibri Bold}
+\ccrawface{CAL-BI}{Calibri Bold Italic}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ccrawface{LMS-I}{lmsans10-oblique.otf}
+\ccrawface{LMS-B}{lmsans10-bold.otf}
+\ccrawface{LMS-BI}{lmsans10-boldoblique.otf}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{sans/text/mixed-switches}：正文 sans 字体 Calibri，公式字体 Latin Modern Math。
+
+\rawpart
+\resulthead
+\begin{sanstable}[A. \texttt{mathsf=text, mathsfit=sym, mathbfsf=sym, mathbfsfit=text}]
+\sansrow{a}{a}{L0/CAL}{L0/LMM/1D622}{L0/LMM/1D5EE}{L0/CAL-BI}
+\sansrow{A}{A}{L0/CAL}{L0/LMM/1D608}{L0/LMM/1D5D4}{L0/CAL-BI}
+\sansrow{1}{1}{L0/CAL}{L1/LMS-I}{L0/LMM/1D7ED}{L0/CAL-BI}
+\sansrow{alpha}{α}{L0/CAL}{L2/NCS-I}{L0/LMM/1D770}{L0/CAL-BI}
+\sansrow{Omega}{Ω}{L0/CAL}{L1/LMS-I}{L0/LMM/1D76E}{L0/CAL-BI}
+\sansrow{Zhe}{Ж}{L0/CAL}{L2/NCS-I}{L2/NCS-B}{L0/CAL-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+
+\unimathsetup{mathsf=sym, mathsfit=text, mathbfsf=text, mathbfsfit=sym}
+\medskip
+\begin{sanstable}[B. 正文中途反过来：\texttt{mathsf=sym, mathsfit=text, mathbfsf=text, mathbfsfit=sym}]
+\sansrow{a}{a}{L0/LMM/1D5BA}{L0/CAL-I}{L0/CAL-B}{L0/LMM/1D656}
+\sansrow{A}{A}{L0/LMM/1D5A0}{L0/CAL-I}{L0/CAL-B}{L0/LMM/1D63C}
+\sansrow{1}{1}{L0/LMM/1D7E3}{L0/CAL-I}{L0/CAL-B}{L1/LMS-BI}
+\sansrow{alpha}{α}{L2/NCS}{L0/CAL-I}{L0/CAL-B}{L0/LMM/1D7AA}
+\sansrow{Omega}{Ω}{L1/LMS}{L0/CAL-I}{L0/CAL-B}{L0/LMM/1D7A8}
+\sansrow{Zhe}{Ж}{L2/NCS}{L0/CAL-I}{L0/CAL-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\medskip
+\unimathsetup{mathsf=text, mathsfit=text, mathbfsf=text, mathbfsfit=text}
+\textbf{C. 全部切 text 下的 \texttt{\textbackslash sym...}（永远走 sym 路线）}\par\smallskip
+\begin{tabular}{l c c c c}\hline
+写法 & \verb|\symsf| & \verb|\symsfit| & \verb|\symbfsf| & \verb|\symbfsfit| \\\hline
+\verb|a| & \ccellat{\ccmark{\symsf{a}}}{L0/LMM/1D5BA} & \ccellat{\ccmark{\symsfit{a}}}{L0/LMM/1D622} & \ccellat{\ccmark{\symbfsf{a}}}{L0/LMM/1D5EE} & \ccellat{\ccmark{\symbfsfit{a}}}{L0/LMM/1D656} \\
+\verb|α| & \ccellat{\ccmark{\symsf{α}}}{L2/NCS} & \ccellat{\ccmark{\symsfit{α}}}{L2/NCS-I} & \ccellat{\ccmark{\symbfsf{α}}}{L0/LMM/1D770} & \ccellat{\ccmark{\symbfsfit{α}}}{L0/LMM/1D7AA} \\
+\verb|ð| & \ccellat{\ccmark{\symsf{ð}}}{L1/LMS/00F0} & \ccellat{\ccmark{\symsfit{ð}}}{L1/LMS-I/00F0} & \ccellat{\ccmark{\symbfsf{ð}}}{L1/LMS-B/00F0} & \ccellat{\ccmark{\symbfsfit{ð}}}{L1/LMS-BI/00F0} \\
+\verb|∂| & \ccellat{\ccmark{\symsf{∂}}}{--/LMM/1D715} & \ccellat{\ccmark{\symsfit{∂}}}{--/LMM/1D715} & \ccellat{\ccmark{\symbfsf{∂}}}{L0/LMM/1D789} & \ccellat{\ccmark{\symbfsfit{∂}}}{L0/LMM/1D7C3} \\
+\verb|ℏ| & \ccellat{\ccmark{\symsf{ℏ}}}{--/LMM/210F} & \ccellat{\ccmark{\symsfit{ℏ}}}{--/LMM/210F} & \ccellat{\ccmark{\symbfsf{ℏ}}}{--/LMM/210F} & \ccellat{\ccmark{\symbfsfit{ℏ}}}{--/LMM/210F} \\
+\hline
+\end{tabular}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 四个开关各管各的：每一列只看自己那个命令的开关。text 的列跟 text/calibri 的同一列相同（Calibri 字面），sym 的列
+  跟 sym/lm 的同一列相同（LM Math 码位 + LM Sans 搭档 + 兜底）。
+\item 正文中途用 \verb|\unimathsetup| 整体反过来，之后的公式立刻按新开关走（表 B 每列都换成另一种模式的结果）。
+\item 两种模式下切罗基都落兜底 NewCM Sans：Calibri、LM Sans、LM Math 都没有。
+\item 附表 C 验证：全部切 \verb|=text| 下 \verb|\symsf| / \verb|\symsfit| / \verb|\symbfsf| / \verb|\symbfsfit| 仍走 sym 路线（用 LM Math 与搭档 LM Sans / 兜底 NewCM Sans，不用 Calibri）；$\partial$ 粗 sans 纠正为 \verb|U+1D789|，$\hbar$ 与其余 $\partial$ 留在 LM Math。
+\end{enumerate}
+\end{document}

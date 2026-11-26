@@ -1,0 +1,20 @@
+% C4 主公式字体带 Scale= 时本包补出的字跟着缩（2026-11-20 task-020 引擎冷审第二轮，opencode 报、委托方修）：
+% - \mathbf 的"公式字体自己合成粗"那档以前建族不带主公式字体的选项，Scale= 丢了（\mathbf{\hbar} 10 pt、正文 9 pt）；
+% - 层 1 的合成斜、\mathbf 那档在上下标里以前是"用户的 Scale= 后面再写 Scale=0.7"，后写的赢、用户缩放被顶掉
+%   （上标 7 pt，应 0.9 × 7 = 6.3 pt）。
+% 判据（\setmathfont[Scale=0.9]，10 pt 正文）：正文 ℵ（合成斜）、\mathbf{ℏ}（合成粗）9 pt；上标 ℶ（合成斜）、上标 \mathbf{ℷ}（合成粗）6.3 pt；
+% 都落 Latin Modern Math 自己；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont[Scale=0.9]{Latin Modern Math}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x2135] = "LatinModernMath-Regular/0.2", [0x2136] = "LatinModernMath-Regular/0.2",
+    [0x210F] = "LatinModernMath-Regular", [0x2137] = "LatinModernMath-Regular"}
+  robust_size{[0x2135] = 9, [0x210F] = 9, [0x2136] = 6.3, [0x2137] = 6.3}}
+\begin{document}
+\pagestyle{empty}
+$x\aleph\quad\mathbf{\hbar}\quad y^{ℶ}\quad z^{\mathbf{ℷ}}$
+\end{document}

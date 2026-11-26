@@ -357,7 +357,7 @@ $\symbf{α}$     % the math font's bold alphabet
 |---|---|---|---|
 | `italic` | 自动探测 | 强制该字体用真斜体字面做斜体样式 | 是 |
 | `upright` | 关 | 从不倾斜：正体字面同时充当正体与斜体样式（供符号字体用）；粗体不受影响 | 是 |
-| `fakeslant=<number>` | `0.2` | 用该倾斜度的斜切副本，不去找真斜体 | 是 |
+| `fakeslant=<number>` | `0.2` | 用该倾斜度的斜切副本，不去找真斜体（粗斜体仍用字体自带的真粗斜体） | 是 |
 | `path=<dir>/` | — | 从该目录加载字体文件（末尾必须有斜杠） | 否 |
 | `italicfont=<file>` | 自动探测 | 指定斜体字面的文件 | 否 |
 | `boldfont=<file>` | 自动探测 | 指定粗体字面的文件 | 否 |
@@ -436,7 +436,7 @@ New Computer Modern 字体未安装时，给出警告，该链没有最终兜底
 - **`None`** 去掉该槽位的搭档与表外后备。此后当前字体自己合成样式，再查注册字体与最终兜底。
 - **text 路线的槽位只在相应命令切到 `text` 后才起作用**（`\unimathsetup{mathrm=text}` 等）。text 路线从不使用文档的数学字体。
 - **`scale=`** 只能用于 `sf` 与 `tt`。借来的字形相对正文字体偏大或偏小时用它（给 Termes 借 TeX Gyre Heros 是常见情况）。不写 `scale=` 时，为 sans text 路线借的字形跟随你 sans 字体自己的 `Scale=`，再加上 §4.5 列出的内置校正。
-- **用 `range=` 指定的字体**保留内置搭档；`\setcompanion` 对它们不生效。
+- **用 `range=` 指定的字体**保留内置搭档，`\setcompanion` 改不了它。风格后备则照样适用：没有已知搭档的 range 字体会用它，`\setcompanion[fallback]` 可以换掉或去掉。
 - **只在导言区。** 在 `\begin{document}` 之后用 `\setcompanion` 会报错。同一槽位以最后一次设定为准。
 
 表外后备是单独的槽位。当前字体没有已知搭档、你也没指定时用它：衬线用 New Computer Modern（sans 用 New Computer Modern Sans）。与手动指定的搭档不同，它只改变当前字体已有字符的样式，从不补缺字。
@@ -462,8 +462,8 @@ xenomath 没有另造命令，而是扩展 unicode-math 的 `range=` 键：
 #### 4.4.1 range 字体得到什么
 
 - **它排在最前。** range 覆盖的字符即使在数学字体里有，也在 X 里排。X 缺这个字符时，查找继续走 X 的搭档、注册字体、最终兜底——不会因为 X 缺字就算缺字。
-- **样式取自 X 的家族。** X 自己的字面（X Italic、X Bold 等）占据数学字体家族通常的位置，然后是 X 的搭档，再是在 X 上合成的斜或粗。之后是注册字体与最终兜底，次序由 `fallback-priority` 决定。
-- **斜体仍是斜体。** 交给没有数学字母表的正文字体（Libertinus Serif、Segoe UI 等）时，纯 unicode-math 会把字母排成正体。xenomath 改用 X 的斜体（`\mathbfit` 用粗斜体），X 没有斜体就合成斜切。X 自己带数学斜体 / 粗体码位时（Cambria Math 就是），改用那些码位。
+- **样式取自 X 的家族。** X 自己的字面（X Italic、X Bold 等）占据数学字体家族通常的位置，然后是 X 的搭档，再是在 X 上合成的斜或粗。之后是注册字体与最终兜底，次序由 `fallback-priority` 决定。X 没有已知搭档时，由风格后备（§4.3，默认 New Computer Modern）顶替搭档的位置：X 有的字先用风格后备的真斜体或真粗体，然后才在 X 上合成。
+- **斜体仍是斜体。** 交给没有数学字母表的正文字体（Libertinus Serif、Segoe UI 等）时，纯 unicode-math 会把字母排成正体。xenomath 改用 X 的斜体（`\mathbfit` 用粗斜体）；X 没有斜体时，按上一条用风格后备的真斜体或合成斜切。X 自己带数学斜体 / 粗体码位时（Cambria Math 就是），改用那些码位。
 - **后写的赢。** 多个 range 以同一样式覆盖同一字符时，用最后写的那个。
 
 #### 4.4.2 range 覆盖什么
@@ -497,7 +497,7 @@ xenomath 没有另造命令，而是扩展 unicode-math 的 `range=` 键：
 
 #### 4.4.6 range 与链
 
-range 字体对覆盖的字符而言就是第 1 级。它缺某个字符时，查找照常继续走它的搭档、注册字体与最终兜底。range 字体保留内置搭档；`\setcompanion` 对它不生效（§4.3）。
+range 字体对覆盖的字符而言就是第 1 级。它缺某个字符时，查找照常继续走它的搭档、注册字体与最终兜底。range 字体保留内置搭档（`\setcompanion` 改不了它），没有搭档时用风格后备（§4.3）。
 
 ### 4.5 内置搭档字体
 

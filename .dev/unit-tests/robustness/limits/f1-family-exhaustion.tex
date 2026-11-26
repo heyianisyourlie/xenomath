@@ -1,0 +1,15 @@
+% limits/f1 族号用完时报错停下（2026-11-20 task-019 引擎冷审，Claude / opencode 报，用户定"报错停下"）：
+% LuaTeX 共 256 个数学族，本包从 255 往下给注册字体 / range 字体建族（常见配置 build 后还剩约 148 个，注册一次约用 3.5 个）。
+% 注册 70 次必然用完：应在撞上 LaTeX 自己用的族之前报 "Out of math families" 并结束编译，不悄悄串族、
+% 也不冒一串 "Bad character code"。
+% selfcheck-expect-error: Out of math families
+\documentclass{article}
+\usepackage{xenomath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmathfont{Latin Modern Math}
+\newcount\regi \regi=0
+\loop\ifnum\regi<70 \advance\regi 1 \registerfont[serif]{Noto Sans Cherokee}\repeat
+\begin{document}
+$Ꭰ$
+\end{document}

@@ -1,0 +1,86 @@
+% serif/sym/native-range-script-prefix —— native-style + 带衬线前缀的表外码位（2026-11-16 Phase 4c 批 2a）：
+%   - 包选项 native-style，公式字体 LM Math，正文字体 LM Roman（默认）。
+%   - range=it/{"0400-"04FF} 交 Cambria，range=up/{"0436} 交 Times New Roman，range=it/{"00A4} 交 Cambria（表外非字母）。
+%   - 主表（开关切 sym）：表内 unicode-math 出了字的格与纯 unicode-math 逐格相同；
+%     Ж 仅裸打 / \mathit 命中 it/ 走 Cambria Italic，\mathrm / \mathbf / \mathbfit 仍走兜底 NewCM；
+%     ж 的 \mathrm 命中 up/ 走 Times New Roman 正体，裸打 / \mathit 仍命中 it/ Cambria Italic，\mathbf / \mathbfit 走 NewCM。
+%   - 附表一：切回 text（\unimathsetup{mathrm=text, mathit=text, mathbf=text}）后，正文路线三列不再走 range；
+%   - 附表二：\sym... 写法在开关切 text 后仍按前缀生效。
+%   - 附表三（第二轮，决定 ③）：\symit 里的非字母按命令定前缀，it/{"00A4} 让 \symit{¤} 用 Cambria 正体（样子照 native 规矩）。
+%     委托方补（第二轮讨论第 4、5 条）：\symup / \symbf / \symbfit 的 ¤ 不受 it/ 影响；bfit/{"2202} 只让 \symbfit{∂} 用 Cambria。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\unimathsetup{mathrm=sym, mathit=sym, mathbf=sym}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=it/{"0400-"04FF}]{Cambria}
+\setmathfont[range=up/{"0436}]{Times New Roman}
+\setmathfont[range=it/{"00A4}]{Cambria}
+\setmathfont[range=bfit/{"2202}]{Cambria}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR}{LMRoman10-Regular}{正文 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{C}{Cambria}{Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{TNR}{TimesNewRomanPSMT}{Times New Roman 正}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{TNR}{Times New Roman}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/native-range-script-prefix}：\verb|native-style|，正文 LM Roman，公式字体 LM Math，
+\verb|range=it/{"0400-"04FF}| 交 Cambria、\verb|range=up/{"0436}| 交 Times New Roman；主表 \verb|\mathrm| / \verb|\mathit| / \verb|\mathbf| 切 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{A}{A}{L0/LMM/1D434}{L0/LMM/1D434}{L0/LMM/0041}{L0/LMM/1D400}{L0/LMM/1D468}
+\serifrow{1}{1}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/1D7CF}{L0/LMM/0031}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D736}{L0/LMM/1D736}
+\serifrow{Omega}{Ω}{L0/LMM/03A9}{L0/LMM/1D6FA}{L0/LMM/03A9}{L0/LMM/1D6C0}{L0/LMM/1D734}
+\serifrow{digamma}{ϝ}{L2/NC}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC}
+\serifrow{aleph}{ℵ}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{zhe}{ж}{L1/C-I}{L1/C-I}{L0/TNR/0436}{L2/NC-B}{L2/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{seriftable}
+\medskip
+\unimathsetup{mathrm=text, mathit=text, mathbf=text}
+\begin{seriftable}[附：切回 \texttt{mathrm=text, mathit=text, mathbf=text}（正文路线不走 range）]
+\serifrow{Zhe}{Ж}{L1/C-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{zhe}{ж}{L1/C-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\end{seriftable}
+\medskip
+\begin{symtable}[附：\texttt{\textbackslash sym...} 写法（开关切 text 后仍按前缀走 range）]
+\symrow{Zhe}{Ж}{L1/C-I}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\symrow{zhe}{ж}{L1/C-I}{L0/TNR/0436}{L0/TNR/0436}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\end{symtable}
+\medskip
+% 第二轮（决定 ③）：\symit 里的**非字母**按命令定前缀——it/{"00A4} 命中，\symit{¤} 用 Cambria 正体。
+% 纯 unicode-math 对带前缀项整条忽略（no configuration settings for alphabet），¤ 落 LM Math，故这一格不参与
+% vanilla 逐格比对（cellcheck.novanilla 只圈这一格）。
+\par\noindent\textbf{附：\texttt{\textbackslash symit} 里的非字母（\texttt{it/\{"00A4\}}，按命令定前缀）}\par\smallskip
+\begin{tabular}{l c c c c}\hline
+字符 & \texttt{\textbackslash symit} & \texttt{\textbackslash symup} & \texttt{\textbackslash symbf} & \texttt{\textbackslash symbfit}\\\hline
+\texttt{currency} & \directlua{cellcheck.novanilla = true}\ccell{\symit}{¤}{L0/C/00A4}\directlua{cellcheck.novanilla = false}
+  & \ccell{\symup}{¤}{L0/LMM/00A4} & \ccell{\symbf}{¤}{L0/LMM/00A4} & \ccell{\symbfit}{¤}{L0/LMM/00A4}\\[2pt]
+\texttt{partial} & \ccell{\symit}{∂}{L0/LMM/1D715} & \ccell{\symup}{∂}{L0/LMM/2202} & \ccell{\symbf}{∂}{L0/LMM/1D74F}
+  & \directlua{cellcheck.novanilla = true}\ccell{\symbfit}{∂}{L0/C/1D74F}\directlua{cellcheck.novanilla = false}\\[2pt]
+\hline\end{tabular}\par
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 表内 unicode-math 出了字的格子与纯 unicode-math 逐格一致（\verb|selfcheck.py| 自动核对）。
+\item \verb|native-style| 下表外西里尔按 \verb|native_latin| 样式匹配衬线前缀：$Ж$ 仅裸打 / \verb|\mathit| / \verb|\symit| 命中 \verb|it/| 走 Cambria Italic，其余样式走兜底 NewCM；$ж$ 另被 \verb|up/{"0436}| 覆盖，因此 \verb|\mathrm| / \verb|\symup| / \verb|\symrm| 走 Times New Roman 正体。
+\item 显式样式命令里的非字母按命令定前缀（第二轮第 3 条决定）：\verb|\symit| 里的 $¤$ 匹配 \verb|it/{"00A4}|，用 Cambria 正体（样子仍照 native 规矩），与默认模式一致；\verb|\symup| / \verb|\symbf| / \verb|\symbfit| 的 $¤$ 不受 \verb|it/| 影响；\verb|bfit/{"2202}| 只让 \verb|\symbfit| 里的 $∂$ 用 Cambria；裸打非字母仍按 \verb|up/|。
+\item 切回 \verb|mathrm=text, mathit=text, mathbf=text| 后，正文路线三列不再走 range（落兜底 NewCM），裸打、\verb|\mathbfit| 与 \verb|\sym...| 仍按前缀走 range。
+\end{enumerate}
+\end{document}

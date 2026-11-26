@@ -1,0 +1,68 @@
+% xenomath example: before / after -- this is the "with xenomath" file
+%
+% Compile both files and compare them page by page:
+%   without-xenomath.tex   plain unicode-math
+%   with-xenomath.tex      the same document, xenomath added
+% The body of the two files is identical; only the preamble and the title
+% differ (the preamble here adds \usepackage{xenomath} and nothing else).
+%
+% Fonts: all from the TeX distribution (Latin Modern, New Computer Modern);
+% the latter supplies the default final fallback.
+% Compile with: lualatex with-xenomath.tex
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{tabularx}
+\usepackage{xenomath}       % must come before the first \setmathfont
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+
+% The code labels print characters that Latin Modern Mono does not have.
+% This fallback is only for the labels; it has nothing to do with xenomath.
+\directlua{luaotfload.add_fallback("exlabels", {
+  "NewCM10-Book.otf:mode=node;"
+})}
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=exlabels}]
+
+\title{Before and after: with \texttt{xenomath}}
+\date{}
+
+\begin{document}
+\maketitle
+
+\noindent
+This pair of files contains the same formulas. The only difference is one line
+in the preamble: \texttt{with-xenomath.tex} adds \texttt{xenomath} between
+\texttt{unicode-math} and \texttt{\string\setmathfont}. Read the two pages
+side by side.
+
+\medskip
+\noindent
+Compare these rows in the two PDFs:
+
+\begin{center}
+\begin{tabular}{@{}llp{5.2cm}@{}}
+\hline
+Input & Result & What to compare \\
+\hline
+\verb|т|          & $т$          & is a letter printed at all? \\
+\verb|ϣ|          & $ϣ$          & is a letter printed at all? \\
+\verb|Ꭲ|          & $Ꭲ$          & is a letter printed at all? \\
+\verb|Γ|          & $Γ$          & upright or italic? \\
+\verb|\mathbf{α}| & $\mathbf{α}$ & printed at all, and in which style? \\
+\verb|\mathsf{α}| & $\mathsf{α}$ & printed at all, and in which style? \\
+\verb|\mathbf{т}| & $\mathbf{т}$ & printed at all, and in which style? \\
+\verb|\mathsf{Ж}| & $\mathsf{Ж}$ & printed at all, and in which style? \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent
+The first three rows are scripts that unicode-math does not route, so the math
+font is never asked for them. The styled rows are routed to the text fonts,
+which have no such glyphs either. In the file without the package line those
+cells are empty and TeX logs \texttt{Missing character}; with the package they
+are filled in the style the command asks for and the log is clean. The capital
+Greek is upright in one file and italic in the other.
+
+\end{document}

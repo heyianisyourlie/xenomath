@@ -1,0 +1,18 @@
+% E15：写在 \usepackage{unicode-math} 与 \usepackage{xenomath} 之间的 \unimathsetup{math-style=upright} 不被本包的默认值盖掉
+% （2026-11-22 task-024 引擎冷审第六轮，Claude 报、委托方修）。本包加载时设 normal-style=ISO，以前不管用户改没改过都设，x、α 变回斜体；
+% 现在只在 normal-style 仍是 unicode-math 默认（TeX）时才设。mathrm=text 这类开关默认就是 text、跟没写分不开，README 写明放在本包之后。
+% 判据（按出现顺序）：x、α、Γ 落 LM Math 普通码位（正体，同纯 unicode-math 的 math-style=upright）。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\unimathsetup{math-style=upright}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_sequence{{0x78, "LatinModernMath-Regular"}, {0x3B1, "LatinModernMath-Regular"}, {0x393, "LatinModernMath-Regular"}}
+  robust_avoids{"LMRoman10-Italic"}}
+\begin{document}
+\pagestyle{empty}
+$x\,\alpha\,\Gamma$
+\end{document}

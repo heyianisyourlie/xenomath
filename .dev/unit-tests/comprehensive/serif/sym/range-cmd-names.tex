@@ -1,0 +1,21 @@
+% serif/sym/range-cmd-names —— range= 里字母表名写成命令形式（2026-11-20 task-020 引擎冷审第二轮，Antigravity / opencode 报、委托方修）。
+% unicode-math 解析 range 时把 \math… / \sym… 去掉（range=\mathbfup 等于 range=bfup，手册自己就用这种写法），本包以前不去：
+% range=\mathbfup 时 \mathbf{\alpha} 留在公式字体（写 bfup 时进 X），range=\symit/{"0416} 整条不生效。
+% 判据（同写裸名 bfup / it/{"0416} 的结果）：\mathbf{a}、\mathbf{\alpha} = STIX Two Math；裸打 Ж = Cambria Italic。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=\mathbfup]{STIX Two Math}
+\setmathfont[range=\symit/{"0416}]{Cambria}
+\directlua{dofile("../../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x1D41A, "STIXTwoMath-Regular", "mathbf a from range=mathbfup command spelling"},
+  {0x1D6C2, "STIXTwoMath-Regular", "mathbf alpha from range=mathbfup command spelling (was the math font)"},
+  {0x0416, "Cambria-Italic", "bare Zhe from range=symit/ prefix command spelling (was ignored)"},
+}}
+\begin{document}
+\pagestyle{empty}
+\(\mathbf{a}\,\mathbf{\alpha}\,Ж\)
+\end{document}

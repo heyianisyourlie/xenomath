@@ -1,0 +1,29 @@
+% C5 主公式字体用 Path= 从目录加载（2026-11-20 task-020 引擎冷审第二轮，Antigravity / opencode 报、委托方修）：
+% \mathbf 的"公式字体自己合成粗"那档以前建族不带主公式字体的选项、还按名字查字体在不在——Path= 加载的字体按名字查不到，
+% 整档不建，\mathbf{\hbar} / \mathbf{\aleph} 换成 NewCM Math Bold（按名字加载同一字体时是公式字体自己的合成粗）。
+% 做法：编译时把 TEXMF 里的 latinmodern-math.otf 复制到本目录下 _c5-fonts/、改名 InsaLocalMath.otf（按名字找不到），再 Path= 加载
+% （LuaTeX 默认不许往当前目录以外写文件；_c5-fonts/ 在 .gitignore 里）。
+% 判据：\mathbf{\hbar}、\mathbf{\aleph} 都落 Latin Modern Math 自己（不是 NewCMMath-Bold）；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\directlua{
+  local bs = string.char(92)
+  local src = kpse.find_file("latinmodern-math.otf", "opentype fonts")
+  local dir = "./_c5-fonts"
+  lfs.mkdir(dir)
+  local dst = dir .. "/InsaLocalMath.otf"
+  if src and not lfs.isfile(dst) then
+    local i = assert(io.open(src, "rb")); local data = i:read("*a"); i:close()
+    local o = assert(io.open(dst, "wb")); o:write(data); o:close()
+  end
+  tex.sprint(bs .. "gdef" .. bs .. "cfontdir{" .. dir .. "/}")}
+\setmathfont[Path=\cfontdir]{InsaLocalMath.otf}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x210F] = "LatinModernMath-Regular", [0x2135] = "LatinModernMath-Regular"}}
+\begin{document}
+\pagestyle{empty}
+$\mathbf{\hbar}\quad\mathbf{\aleph}$
+\end{document}

@@ -1,0 +1,13 @@
+% E8：宏包共存——microtype。期望：正常编译 + 一条 U+13A2 重指日志；microtype 字距微调不受影响。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\usepackage{microtype}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x13A2] = "NewCM10-BookItalic"}}
+\begin{document}
+正文段落用于触发 microtype 字距/边界突出微调，混排公式 $Ꭲ = 1$ 验证不冲突。
+Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor.
+\end{document}

@@ -1,0 +1,57 @@
+% serif/sym/range-whole-textfont-noitalic —— 整条样式交**没有斜体字面**的正文字体（2026-11-18 Phase 4c 批 3b）：
+% range=it / range=bfit 交 Sylfaen（只有 Regular 一个字重，无 Italic / Bold Italic）。X 没有同家族真斜
+% （真粗斜），踢出第 0 级后链上继续走搭档 / 合成（表外档位后备 NewCM 的真斜体，或 X 自己的合成斜），
+% 总之**斜的就是斜的**，不会落回 Sylfaen 正体。Sylfaen 覆盖拉丁 + 希腊（WGL4），字形齐全。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=it]{Sylfaen}
+\setmathfont[range=bfit]{Sylfaen}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{SYL}{Sylfaen}{range 落点 Sylfaen 正（无斜体字面）}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{SYL}{Sylfaen}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, A/A, alpha/α, Omega/Ω}
+
+\begin{document}
+\textbf{serif/sym/range-whole-textfont-noitalic}：公式字体 LM Math，整条样式 \texttt{range=it} 与
+\texttt{range=bfit} 交 Sylfaen（无 Italic / Bold Italic 字面）；测 X 没有同家族真字面时走搭档 / 合成
+（\texttt{\textbackslash mathit} 等不会落回 Sylfaen 正体）。
+\directlua{
+  local it, bfit
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Sylfaen" then
+      if t.classes and t.classes.it then it = t end
+      if t.classes and t.classes.bfit then bfit = t end
+    end
+  end
+  cellcheck.assert(it ~= nil and bfit ~= nil, "two range records: it and bfit declared")
+  cellcheck.assert(it.it_own_real == nil, "Sylfaen has no own real italic to build")
+  cellcheck.assert(bfit.bfit_own_bi == nil, "Sylfaen has no own real bold-italic to build")
+}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L1/NC-I}{L1/NC-I}{L0/LMM/0061}{L0/LMM/1D41A}{L1/NC-BI}
+\serifrow{A}{A}{L1/NC-I}{L1/NC-I}{L0/LMM/0041}{L0/LMM/1D400}{L1/NC-BI}
+\serifrow{alpha}{α}{L1/NC-I}{L1/NC-I}{L0/LMM/03B1}{L0/LMM/1D6C2}{L1/NC-BI}
+\serifrow{Omega}{Ω}{L1/NC-I}{L1/NC-I}{L0/LMM/03A9}{L0/LMM/1D6C0}{L1/NC-BI}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item X（Sylfaen）没有斜体字面时，裸打 / \verb|\mathit| 的字母走链上的搭档真斜（表外档位后备 NewCM 的
+  斜体）或 X 自己的合成斜——\textbf{不会}落回 Sylfaen 正体（改前第 0 级直接成功 = 正体）。
+\item \verb|\mathbfit| 同理走搭档真粗斜 / 合成粗斜，不会落回正体。
+\item \verb|\mathrm| 不受 \verb|range=it| / \verb|range=bfit| 影响（这两个样式不交正体），留在公式字体。
+\end{enumerate}
+\end{document}

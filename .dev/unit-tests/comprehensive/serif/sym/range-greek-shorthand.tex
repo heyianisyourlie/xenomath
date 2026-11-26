@@ -1,0 +1,106 @@
+% serif/sym/range-greek-shorthand —— 文字名简写（2026-11-17 Phase 4c 批 3）：希腊字母三种写法。
+%   - range=Greek 交 Cambria：全部希腊字母（Lu / Ll / Lt / Lm / Lo）+ 衬线四种样式的数学字母区；
+%   - 先写的小写名 range=greek -> Times New Roman、大写名 range=GREEK -> Libertinus Serif 只作**覆盖范围断言**用
+%     （后写的 range=Greek 在渲染上赢，见下面断言：那两个 range 各自只覆盖一种大小写）；
+%   - 附：文字名只管这种文字的字母（方案 A）——sans / 等宽不受影响。
+% 覆盖范围逐项断言（.sty 交给 runtime 的"全部码位"那份）：Greek 覆盖大小写与数学字母区、不含科普特
+% （03E2–03EF）与别的字母；greek 只有 Ll；GREEK 只有 Lu + Lt。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=greek]{Times New Roman}
+\setmathfont[range=GREEK]{Libertinus Serif}
+\setmathfont[range=Greek]{Cambria}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{C}{Cambria}{Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr{TNR}{TimesNewRomanPSMT}{Times New Roman 正}
+\ccabbr{LS}{LibertinusSerif-Regular}{Libertinus Serif 正}
+\ccabbr{NCS}{NewCMSans10-Book}{sans 兜底 NewCM Sans 正}
+\ccabbr{NCT}{NewCMMono10-Book}{等宽兜底 NewCM Mono}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{TNR}{Times New Roman}
+\ccrawface{LS}{Libertinus Serif}
+\ccrawface{NCS}{NewCMSans10-Book.otf}
+\ccrawface{NCT}{NewCMMono10-Book.otf}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, alpha/α, Omega/Ω, Alpha/Α, digamma/ϝ, alpha-tonos/ᾳ, Zhe/Ж, period/.}
+
+\begin{document}
+\textbf{serif/sym/range-greek-shorthand}：公式字体 LM Math，\verb|range=Greek| 交 Cambria（全部希腊字母），
+另先写了 \verb|range=greek| 交 Times New Roman、\verb|range=GREEK| 交 Libertinus Serif 供覆盖范围断言。
+\directlua{
+  local function cov(t, cp)
+    for _, iv in ipairs(t.range_cps or {}) do
+      if cp >= iv[1] and cp <= iv[2] then return true end
+    end
+    return false
+  end
+  local function byname(name)
+    for _, t in pairs(xenomath.range_anchors) do
+      if t.raw == name then return t end
+    end
+  end
+  local gr = byname("Cambria")
+  local lo = byname("Times New Roman")
+  local up = byname("Libertinus Serif")
+  cellcheck.assert(gr ~= nil and lo ~= nil and up ~= nil, "three range records exist")
+  cellcheck.assert(cov(gr, 0x03B1) and cov(gr, 0x0391), "Greek covers lower and upper alpha")
+  cellcheck.assert(cov(gr, 0x1FB3) and cov(gr, 0x1FBC), "Greek covers polytonic lower and upper")
+  cellcheck.assert(cov(gr, 0x1D6FC) and cov(gr, 0x1D6A8) and cov(gr, 0x1D736) and cov(gr, 0x1D71C), "Greek covers serif math codepoints")
+  cellcheck.assert(not cov(gr, 0x03E2) and not cov(gr, 0x03E3), "Greek leaves Coptic letters alone")
+  cellcheck.assert(not cov(gr, 0x0416) and not cov(gr, 0x13A0), "Greek leaves Cyrillic and Cherokee alone")
+  cellcheck.assert(not cov(gr, 0x1D5BA), "Greek does not take the sans math codepoints")
+  cellcheck.assert(cov(lo, 0x03B1) and not cov(lo, 0x0391), "greek covers lower alpha only")
+  cellcheck.assert(cov(lo, 0x1FB3) and not cov(lo, 0x1FBC), "greek covers polytonic lower only")
+  cellcheck.assert(cov(lo, 0x1D6FC) and not cov(lo, 0x1D6A8), "greek covers italic math codepoints only")
+  cellcheck.assert(cov(up, 0x0391) and not cov(up, 0x03B1), "GREEK covers upper alpha only")
+  cellcheck.assert(cov(up, 0x1FBC) and not cov(up, 0x1FB3), "GREEK covers polytonic upper only")
+  cellcheck.assert(cov(up, 0x1D6A8) and not cov(up, 0x1D6FC), "GREEK covers upright math codepoints only")
+}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{alpha}{α}{L0/C/1D6FC}{L0/C/1D6FC}{L0/C/03B1}{L0/C/1D6C2}{L0/C/1D736}
+\serifrow{Omega}{Ω}{L1/C-I}{L1/C-I}{L0/C/03A9}{L0/C/1D6C0}{L1/C-BI}
+\serifrow{Alpha}{Α}{L1/C-I}{L1/C-I}{L0/C/0391}{L0/C/1D6A8}{L1/C-BI}
+\serifrow{digamma}{ϝ}{L1/C-I}{L1/C-I}{L0/C/03DD}{L0/C/1D7CB}{L1/C-BI}
+\serifrow{alpha-tonos}{ᾳ}{L1/C-I}{L1/C-I}{L0/C/1FB3}{L1/C-B}{L1/C-BI}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{seriftable}
+\medskip
+\begin{symtable}[附：\texttt{\textbackslash sym...} 写法]
+\symrow{alpha}{α}{L0/C/1D6FC}{L0/C/03B1}{L0/C/03B1}{L0/C/1D6C2}{L0/C/1D6C2}{L0/C/1D736}
+\symrow{Omega}{Ω}{L1/C-I}{L0/C/03A9}{L0/C/03A9}{L0/C/1D6C0}{L0/C/1D6C0}{L1/C-BI}
+\symrow{digamma}{ϝ}{L1/C-I}{L0/C/03DD}{L0/C/03DD}{L0/C/1D7CB}{L0/C/1D7CB}{L1/C-BI}
+\end{symtable}
+\medskip
+\textbf{附：文字名只管这种文字的字母（方案 A）——sans / 等宽不受 \texttt{range=Greek} 影响}\par\smallskip
+\begin{tabular}{l c c c}\hline
+ & $\mathsf{α}$ & $\mathtt{α}$ & $\mathsf{Ж}$ \\\hline
+结果 & \ccell{\mathsf}{α}{L2/NCS} & \ccell{\mathtt}{α}{L2/NCT} & \ccell{\mathsf}{Ж}{L2/NCS}\\
+\hline\end{tabular}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|range=Greek| 覆盖这种文字的全部字母（大小写 + 首字母大写形 + 不分大小写的字母）与衬线四种样式的数学字母区，
+  文首断言逐项核对过覆盖范围；\verb|greek| 只覆盖小写（Ll）、\verb|GREEK| 只覆盖大写（Lu + Lt）。
+\item 希腊字母在四种衬线样式里都进 Cambria：裸打 / \verb|\mathit| 用 Cambria 斜体、\verb|\mathrm| 用正体、
+  \verb|\mathbf| 用粗体、\verb|\mathbfit| 用粗斜体；Cambria 缺的字（多音调希腊、digamma 的样式）按原有回退链补。
+\item 方案 A：文字名只管这种文字自己的字母——\verb|\mathsf| 与 \verb|\mathtt| 完全不受影响（见上表）。
+\item 后写的范围赢：本份最后一条 \verb|range=Greek| 覆盖了前两条的 \verb|greek| / \verb|GREEK|，渲染上统一走 Cambria。
+\end{enumerate}
+\end{document}

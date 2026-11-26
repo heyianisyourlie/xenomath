@@ -1,0 +1,77 @@
+% serif/text/sym-commands —— \sym... 写法在 mathrm / mathbf / mathit 都切 text 时（2026-11-08）。正文 Cambria、公式 LM Math。
+% \symup / \symbf / \symbfup 在上游永远是 sym，补字照旧用公式字体那一套，跟 ../sym/sym-commands 逐格相同；以前 \symup、
+% \symbf 跟着开关改用正文那一套（正文 Times New Roman 时 \symbf{Ж} 补成 Times New Roman Bold）。附表是同一配置下
+% \mathrm / \mathbf（正文路线）作对照。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\unimathsetup{mathrm=text, mathbf=text, mathit=text}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR-I}{LMRoman10-Italic}{公式字体的搭档 LM Roman 斜}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ccabbr{C}{Cambria}{正文 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr[slant]{C+sl}{Cambria}{Cambria 自己合成斜}
+\ccabbr[bold]{C+bd}{Cambria}{Cambria 自己合成粗}
+\ccabbr[slant,bold]{C+sb}{Cambria}{Cambria 自己合成粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR-I}{lmroman10-italic.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{C-B}{Cambria Bold}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/text/sym-commands}：正文 Cambria，公式字体 Latin Modern Math，\verb|\mathrm|、\verb|\mathbf|、\verb|\mathit| 切 text，
+用 \verb|\sym...| 写法。
+
+\rawpart
+\resulthead
+\begin{symtable}
+\symrow{a}{a}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D41A}{L0/LMM/1D482}
+\symrow{A}{A}{L0/LMM/1D434}{L0/LMM/0041}{L0/LMM/0041}{L0/LMM/1D400}{L0/LMM/1D400}{L0/LMM/1D468}
+\symrow{1}{1}{L1/LMR-I}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/1D7CF}{L0/LMM/1D7CF}{L1/LMR-BI}
+\symrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\symrow{Omega}{Ω}{L1/LMR-I}{L0/LMM/03A9}{L0/LMM/03A9}{L0/LMM/1D6C0}{L0/LMM/1D6C0}{L1/LMR-BI}
+\symrow{digamma}{ϝ}{L2/NC-I}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\symrow{aleph}{ℵ}{L1/LMM+sl}{L0/LMM/2135}{L0/LMM/2135}{L1/LMM+bd}{L1/LMM+bd}{L1/LMM+sb}
+\symrow{Zhe}{Ж}{L2/NC-I}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\symrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\symrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{symtable}
+\medskip
+\begin{seriftable}[对照：同一配置下的 \texttt{\textbackslash math...}（\texttt{\textbackslash mathit}、\texttt{\textbackslash mathrm}、\texttt{\textbackslash mathbf} 走正文路线）]
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/C+sl}{L0/C/2135}{L1/C+bd}{L1/LMM+sb}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L0/C-I/0416}{L0/C/0416}{L0/C-B/0416}{L2/NC-BI}
+\end{seriftable}
+
+\medskip
+\unimathsetup{mathbfit=text}
+\textbf{C. 切 \texttt{mathbfit=text} 下 \texttt{\textbackslash symbfit}（永远走 sym）vs \texttt{\textbackslash mathbfit}（走正文路线）}\par\smallskip
+\begin{tabular}{l c c}\hline
+样本 & \texttt{\textbackslash symbfit} & \texttt{\textbackslash mathbfit} \\\hline
+a & \ccellat{\ccmark{\symbfit{a}}}{L0/LMM/1D482} & \ccellat{\ccmark{\mathbfit{a}}}{L0/C-BI/0061} \\
+1 & \ccellat{\ccmark{\symbfit{1}}}{L1/LMR-BI} & \ccellat{\ccmark{\mathbfit{1}}}{L0/C-BI/0031} \\
+$\aleph$ & \ccellat{\ccmark{\symbfit{ℵ}}}{L1/LMM+sb} & \ccellat{\ccmark{\mathbfit{ℵ}}}{L1/C+sb} \\
+$Ж$ & \ccellat{\ccmark{\symbfit{Ж}}}{L2/NC-BI} & \ccellat{\ccmark{\mathbfit{Ж}}}{L0/C-BI/0416} \\
+ð & \ccellat{\ccmark{\symbfit{ð}}}{L1/LMR-BI} & \ccellat{\ccmark{\mathbfit{ð}}}{L0/C-BI/00F0} \\
+\hline
+\end{tabular}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \textbf{\texttt{\textbackslash sym...} 写法不跟开关}：全部 \verb|\sym...| 命令（含 Batch 5b 解耦的 \verb|\symbfit|）在 \verb|=text| 开关下逐格跟 \verb|../sym/sym-commands|（或各自 \verb|sym| 路线）相同——缺的字照旧
+  在公式字体那一套里补（LM Math 的搭档 LM Roman、LM Math 自己合成、兜底 NewCM），不用正文 Cambria。
+\item 对照表：同一配置下 \verb|\mathit|、\verb|\mathrm|、\verb|\mathbf|、\verb|\mathbfit| 走正文路线，$Ж$、$ð$ 在正文 Cambria 第 0 级；Cambria 没有斜体、粗体、粗斜
+  $\aleph$，由 Cambria 自己合成。裸打不受开关影响，跟公式字体。
+\end{enumerate}
+\end{document}

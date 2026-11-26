@@ -1,0 +1,81 @@
+% serif/sym/range-codepoint-text —— 公式字体 LM Math，range 按码位交给**正文字体** Cambria（2026-11-10 Phase 4b 批 3b 审查时加）。
+% 跟 range-codepoint（交给数学字体 Cambria Math）同一规则，但 range 字体是正文字体时本包准备斜 / 粗样子走另一条路：
+% 先查同家族真字面（Cambria Italic / Bold / Bold Italic，2026-11-14 批 3d 起），再用它搭档的数学字体（Cambria Math）
+% 现成的样式码位（批 3a），都没有才拿 Cambria 自己合成。（3b 时还不查同家族字面，批 3d 补上，见 serif/sym/range-text-family。）
+% ℵ：没有自己的样式码位，Cambria 斜 / 粗 / 粗斜字面也都没有 ℵ，所以各样子仍是 Cambria 合成斜 / 粗 / 粗斜。
+% β：只交了正体 β。2026-11-19 Phase 4c 批 3b 第二轮起，β 的斜 / 粗 / 粗斜码位也算交给 Cambria（效果同 range=greek）；
+% 这份 Cambria（cambria.ttc 的正文字面）自己就带这些数学码位，于是裸打 / \mathit / \mathbf / \mathbfit 都是 Cambria
+% 第 0 级的数学码位。以前（"码位交给谁就用谁"）样式留在 LM Math、裸打是 Cambria 正体。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range={"2135,"03B2}]{Cambria}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ccabbr{C}{Cambria}{range 字体 Cambria（正文字体，有 ℵ、β）}
+\ccabbr[slant]{C+sl}{Cambria}{Cambria 自己合成斜}
+\ccabbr[bold]{C+bd}{Cambria}{Cambria 自己合成粗}
+\ccabbr[slant,bold]{C+sb}{Cambria}{Cambria 自己合成粗斜}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜（没有 ℵ）}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗（没有 ℵ）}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜（没有 ℵ）}
+\ccabbr{CM}{CambriaMath}{range 字体的搭档 Cambria Math（ℵ 没有样式码位）}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{C-I}{Cambria Italic}
+\ccrawface{C-B}{Cambria Bold}
+\ccrawface{C-BI}{Cambria Bold Italic}
+\ccrawface{CM}{Cambria Math}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/range-codepoint-text}：公式字体 LM Math，\verb|\setmathfont[range={"2135,"03B2}]{Cambria}|
+（两个码位交给正文字体 Cambria）。四个命令都是 sym。
+% 按码位的 range 覆盖了字母（ℵ、β 都是 \mathalpha），四类角色都建；range 字体是正文字体，
+% 搭档是数学字体 Cambria Math（批 3a 的"搭档样式码位"两步用它），自己合成斜 / 粗的角色从 Cambria 建。
+\directlua{
+  local r
+  for fam, t in pairs(xenomath.range_anchors) do
+    if t.range_letters then r = t end
+  end
+  cellcheck.assert(r ~= nil, "the codepoint range on the text font is marked as containing letters")
+  cellcheck.assert(r ~= nil and not xenomath.fam_face_info(r.fam).math, "the range font is a text font")
+  cellcheck.role("own fake slant", r and r.it_own_fakeslant, "Cambria")
+  cellcheck.role("own fake bold", r and r.bf_own_fakebold, "Cambria")
+  cellcheck.role("companion italic code-point role", r and r.it_sibling_plain, "Cambria Math")
+  cellcheck.role("companion bold code-point role", r and r.bf_companion_plain, "Cambria Math")
+  cellcheck.face("own fake slant face", r and r.it_own_fakeslant, "Cambria", true, false)
+  cellcheck.face("own fake bold face", r and r.bf_own_fakebold, "Cambria", false, true)}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{aleph}{ℵ}{L1/C+sl}{L1/C+sl}{L0/C/2135}{L1/C+bd}{L1/C+sb}
+\serifrow{beta}{β}{L0/C/1D6FD}{L0/C/1D6FD}{L0/C/03B2}{L0/C/1D6C3}{L0/C/1D737}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 按码位交给正文字体的 range 也跟字母表一样建层 1 角色（2026-11-10 Phase 4b 批 3b）；正文字体走自己的一套：
+  同家族真字面（Cambria Italic / Bold / Bold Italic，批 3d）→ 搭档数学字体 Cambria Math 的样式码位 → Cambria 自己合成。
+\item $ℵ$：Cambria Math 没有 ℵ 的样式码位，于是裸打、\verb|\mathit| 是
+  \textbf{Cambria 合成斜}，\verb|\mathbf| 是 \textbf{Cambria 合成粗}，\verb|\mathbfit| 是 \textbf{Cambria 合成粗斜}；
+  \verb|\mathrm| 是 Cambria 正体。全在用户指定的 Cambria 一家，不借公式字体 LM Math。
+\item $β$：只交了正体 β，本包把它的斜 / 粗 / 粗斜码位也算交给 Cambria（2026-11-19 Phase 4c 批 3b 第二轮起，
+  效果同 \verb|range=greek|）。这份 Cambria 自己带这些数学码位，所以裸打、\verb|\mathit| 是 Cambria 的数学斜体 β，
+  \verb|\mathrm| 正体，\verb|\mathbf| 粗，\verb|\mathbfit| 粗斜，全在第 0 级。同 \verb|range-codepoint| 的 β 行。
+\item $α$、$a$ 不在 range 里，同 \verb|serif/sym/lm|；$Ж$ 走兜底；标点不归四个命令管。
+\end{enumerate}
+\end{document}

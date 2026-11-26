@@ -1,0 +1,19 @@
+% mono/sym/range-tt-mathfont —— range=tt / tt/ 交给数学字体时 \mathtt 仍是等宽（2026-11-21 task-021 引擎冷审第三轮，Antigravity 报、委托方修）。
+% 以前第 0 级把 range=tt 字体里的任何码位都当等宽：数学字体收的普通 / 斜体码位是它的衬线字。
+% 公式字体 Cambria Math，tt/Greek 交 LM Math：\mathtt{\alpha} 以前是 LM Math 的数学斜体 α，现在走 LM Math 的等宽搭档（LM Mono 没有 α）→ NewCM Mono。
+% 判据：\mathtt{\alpha} = NewCMMono10-Book 普通码位 α；\mathtt{a} = Cambria Math 等宽码位（tt/Greek 不管拉丁）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\setmathfont[range=tt/Greek]{Latin Modern Math}
+\directlua{dofile("../../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x03B1, "NewCMMono10-Book", "mathtt alpha via tt/Greek given to a math font is monospaced (was LM Math italic alpha)"},
+  {0x1D68A, "CambriaMath", "mathtt a stays in the main math font"},
+}}
+\begin{document}
+\pagestyle{empty}
+\(\mathtt{\alpha}\,\mathtt{a}\)
+\end{document}

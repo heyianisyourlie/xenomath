@@ -1,0 +1,19 @@
+% scr-cal/s2 —— 用 unicode-math 的字母表短名覆盖花体（2026-11-20 task-019 引擎冷审，Claude 报、委托方修）：
+% range=scr 交 XITS Math、range=cal 交 Cambria Math。以前本包只认选项里写了 "mathscr" / "mathcal" 字样才算用户
+% 自己给了花体，这两种写法会在 \begin{document} 时被本包默认值（\mathscr = STIX、\mathcal = 经典 cmsy）盖掉。
+% 对照写法 range=\mathscr 见 s1 之外的各表；\symscr / \symcal 写法见 s3。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=scr]{XITS Math}
+\setmathfont[range=cal]{Cambria Math}
+\directlua{dofile("../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x1D49C, "XITSMath-Regular", "mathscr A from range=scr (not the STIX default)"},
+  {0x1D49C, "CambriaMath", "mathcal A from range=cal (not the classical cmsy default)"},
+}}
+\begin{document}
+\(\mathscr{A}\,\mathcal{A}\)
+\end{document}

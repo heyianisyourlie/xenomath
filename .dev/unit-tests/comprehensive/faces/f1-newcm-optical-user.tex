@@ -1,0 +1,28 @@
+% faces/f1（原 anchor/a9 的"用户加载"部分；字形部分在 serif/sym/newcm）：New Computer Modern Math 的搭档要 10 pt 字面。
+% 本包建搭档时把 New Computer Modern 的斜体钉成 10 pt 的 NewCM10-BookItalic（按名字加载会取到 8 pt 的 NewCM08-Italic），
+% 建完恢复 fontspec 的逐字体默认设置，用户自己加载不受影响：
+%   用户在本包之后 \newfontfamily{New Computer Modern} -> 斜体仍是 fontspec 自己挑的 NewCM08-Italic；
+%   用户登记的 \defaultfontfeatures[New Computer Modern]{Scale=0.9} 照样生效。
+%   对照：本包的搭档斜体（\mathit{1}）是 NewCM10-BookItalic。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{New Computer Modern Math}
+\defaultfontfeatures[New Computer Modern]{Scale=0.9}
+\directlua{dofile("../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x0031, "NewCM10-BookItalic", "mathit 1 (companion real italic, 10 pt)"},
+}}
+\begin{document}
+\newfontfamily\userfam{New Computer Modern}
+\begingroup\userfam\itshape
+\directlua{
+  local f = font.getfont(font.current())
+  anchor_expect(f.psname == "NewCM08-Italic", "user load untouched: italic " .. tostring(f.psname)
+    .. " (expected NewCM08-Italic)")
+  local sz = f.size / 65536
+  anchor_expect(math.abs(sz - 9) < 0.01, string.format("user per-font default kept: size \csstring\%.2fpt (expected 9.00pt from Scale=0.9)", sz))}
+\endgroup
+\(\mathit{1}\)
+\end{document}

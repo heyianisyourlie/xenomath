@@ -1,0 +1,66 @@
+% serif 对照表的公共部分（2026-11-03 起）：serif/sym/、serif/text/ 下各份在设好字体之后 \input{../_serif-common}。
+% 本文件不能单独编译。结构跟 ../sans/_sans-common.tex 对称：
+%   (1) 配置说明  (2) 原始字形表（\ccrawtable）  (3) 结果表（\serifrow，五列 = 裸打 + 四个 serif 命令）
+%   (4) 图例（\levellegend + \cclegend）  (5) 结论
+% 结果表每格的"级别 / 落点"标注同时就是检查项（见 ../_lib/cellcheck.tex），期望值一律编译后实测回填。
+% 裸打和 \mathit 分两列：sym 下数字不同（裸打 1 正、\mathit{1} 斜），mathit=text 时整条链不同。
+\usepackage[margin=2cm]{geometry}
+\usepackage[scheme=plain]{ctex}
+\providecommand\cclibdir{../../_lib}   % 别的目录（如 register/）借用本文件时先自己 \def\cclibdir
+\input{\cclibdir/cellcheck}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6ex}
+
+% serif 兜底 New Computer Modern 四个字面（表外后备默认也是它）：各份在自己的简称之后调用，原始字形表里排在最后
+\newcommand\ncabbrs[1]{%
+  \ccabbr{NC}{NewCM10-Book}{#1 NewCM 正}
+  \ccabbr{NC-I}{NewCM10-BookItalic}{NewCM 斜}
+  \ccabbr{NC-B}{NewCM10-Bold}{NewCM 粗}
+  \ccabbr{NC-BI}{NewCM10-BoldItalic}{NewCM 粗斜}
+  \ccrawface{NC}{NewCM10-Book.otf}
+  \ccrawface{NC-I}{NewCM10-BookItalic.otf}
+  \ccrawface{NC-B}{NewCM10-Bold.otf}
+  \ccrawface{NC-BI}{NewCM10-BoldItalic.otf}}
+
+% 统一的字符组：拉丁小写 / 大写、数字、小写 / 大写希腊、希腊古体、希伯来、西里尔、切罗基、标点
+\newcommand\serifrawrows{a/a, A/A, 1/1, alpha/α, Omega/Ω, digamma/ϝ, aleph/ℵ, Zhe/Ж, Cherokee/Ꭰ, period/.}
+
+% \begin{seriftable}[<小标题>] ... \end{seriftable}：小标题跟表装在一个盒子里，不会被分页拆开
+\NewDocumentEnvironment{seriftable}{o}
+  {\par\noindent\begin{minipage}{\linewidth}\IfValueT{#1}{\textbf{#1}\par\smallskip}%
+   \begin{tabular}{l c c c c c}\hline
+   字符 & 裸打 & \texttt{\textbackslash mathit} & \texttt{\textbackslash mathrm}
+        & \texttt{\textbackslash mathbf} & \texttt{\textbackslash mathbfit}\\\hline}
+  {\hline\end{tabular}\end{minipage}\par}
+% \serifrow{<标签>}{<字符>}{<裸打>}{<\mathit>}{<\mathrm>}{<\mathbf>}{<\mathbfit>}，格 = <级>/<简称>[/<码位>]
+\newcommand\serifrow[7]{\texttt{#1} & \ccell{}{#2}{#3} & \ccell{\mathit}{#2}{#4} & \ccell{\mathrm}{#2}{#5}
+  & \ccell{\mathbf}{#2}{#6} & \ccell{\mathbfit}{#2}{#7}\\[2pt]}
+
+% \sym... 写法的表（2026-11-08 从 sym/sym-commands 挪来，加 \symbfup 列）：
+% \symrow{<标签>}{<字符>}{<\symit>}{<\symup>}{<\symrm>}{<\symbf>}{<\symbfup>}{<\symbfit>}
+\NewDocumentEnvironment{symtable}{o}
+  {\par\noindent\begin{minipage}{\linewidth}\IfValueT{#1}{\textbf{#1}\par\smallskip}%
+   \begin{tabular}{l c c c c c c}\hline
+   字符 & \texttt{\textbackslash symit} & \texttt{\textbackslash symup} & \texttt{\textbackslash symrm}
+        & \texttt{\textbackslash symbf} & \texttt{\textbackslash symbfup} & \texttt{\textbackslash symbfit}\\\hline}
+  {\hline\end{tabular}\end{minipage}\par}
+\newcommand\symrow[8]{\texttt{#1} & \ccell{\symit}{#2}{#3} & \ccell{\symup}{#2}{#4} & \ccell{\symrm}{#2}{#5}
+  & \ccell{\symbf}{#2}{#6} & \ccell{\symbfup}{#2}{#7} & \ccell{\symbfit}{#2}{#8}\\[2pt]}
+
+% 各部分标题（各份照这个顺序排：\rawpart → \resulthead + seriftable → \legendpart → \conclusionhead）
+\newcommand\rawpart{\par\medskip\textbf{(1) 候选字体原始字形}（直接用字体排，不经过本包；空白格 = 该字体没有
+  这个字。第一列是层 0 字体的普通码位；它有没有某个数学字母码位（斜体、粗体……），见结果表 \texttt{L0} 格下方的码位）
+  \par\smallskip
+  \ccrawtable{\serifrawrows}\par}
+\newcommand\resulthead{\par\medskip\textbf{(2) 实际结果}（每格：渲染结果、级别 + 落点简称、第 0 级的码位；这些标注
+  同时是自动检查项，编译时逐格核对）\par\smallskip}
+\newcommand\legendpart{\par\medskip\textbf{(3) 图例}\par\smallskip\levellegend\par\smallskip\cclegend\par}
+\newcommand\conclusionhead{\par\medskip\textbf{(4) 结论}\par}
+
+\newcommand\levellegend{%
+  \textbf{级别}：\texttt{L0} = 第 0 级，层 0 字体（sym = 公式字体，text = 正文字体）自己就有对应的字，原样用；
+  \texttt{L1} = 第 1 级，层 0 字体的衬线搭档（配对表内）或表外后备补字 / 补样式，也包括层 0 字体自己合成斜 / 粗；
+  \texttt{L2} = 第 2 级，注册进衬线链的字体，最后是兜底 New Computer Modern（正文字面都没有的数学类符号再用
+  NewCM Math）；
+  \texttt{--} = 该命令不管的字符（标点等），照旧留在公式字体。
+  衬线命令缺字时只找衬线字体，不借 sans 字体顶替。}

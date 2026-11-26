@@ -1,0 +1,76 @@
+% scr-cal/alphabets —— 默认模式下的字母表命令（2026-11-08）：\mathscr / \mathcal / \mathfrak / \mathbb / \mathtt / \symtt。
+% 本包只给 \mathscr（STIX）、\mathcal（经典 cmsy）设默认字体，不给这些命令打样式标记：字母表收的字照上游，不收的字
+% 当裸打补（字母斜体；经典字母表先换成裸打的码位和字体，见 runtime fix()；经典 cmsy 只认 A–Z，2026-11-09）。\mathtt / \symtt 是等宽链（2026-11-08
+% 条目 2b 起：本包默认 mathtt=sym，打等宽标记），中途切回 mathtt=text。跟 native-alphabets 对照。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\input{_alphabets-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR-I}{LMRoman10-Italic}{公式字体的搭档 LM Roman 斜}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr{LMT}{LMMono10-Regular}{等宽搭档 / 正文等宽 LM Mono}
+\ccabbr{NCT}{NewCMMono10-Book}{等宽兜底 NewCM Mono}
+\ccabbr{STIX}{STIX-Regular}{\texttt{\textbackslash mathscr} 默认字体 STIX}
+\ccabbr{CMSY}{cmsy10}{\texttt{\textbackslash mathcal} 默认：经典 cmsy}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMT}{lmmono10-regular.otf}
+\ncabbrs{兜底}
+\ccrawface{NCT}{NewCMMono10-Book.otf}
+
+\begin{document}
+\textbf{scr-cal/alphabets}：默认模式，公式字体 Latin Modern Math，\newline
+\verb|\mathscr|、\verb|\mathcal| 用本包的默认字体，\verb|mathtt=sym|（本包默认，2026-11-08 起）。
+
+\rawpart
+\resulthead
+\begin{alphatable}
+\alpharow{a}{a}{L0/STIX/1D4B6}{L0/LMM/1D44E}{L0/LMM/1D51E}{L0/LMM/1D552}{L0/LMM/1D68A}{L0/LMM/1D68A}
+\alpharow{A}{A}{L0/STIX/1D49C}{L0/CMSY/0041}{L0/LMM/1D504}{L0/LMM/1D538}{L0/LMM/1D670}{L0/LMM/1D670}
+\alpharow{1}{1}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/1D7D9}{L0/LMM/1D7F7}{L0/LMM/1D7F7}
+\alpharow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L2/NCT}{L2/NCT}
+\alpharow{Omega}{Ω}{L1/LMR-I}{L1/LMR-I}{L1/LMR-I}{L1/LMR-I}{L1/LMT}{L1/LMT}
+\alpharow{digamma}{ϝ}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NCT}{L2/NCT}
+\alpharow{aleph}{ℵ}{L1/LMM+sl}{L1/LMM+sl}{L1/LMM+sl}{L1/LMM+sl}{L2/MISSING}{L2/MISSING}
+\alpharow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NCT}{L2/NCT}
+\alpharow{zhe}{ж}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NCT}{L2/NCT}
+\alpharow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/MISSING}{L2/MISSING}
+\end{alphatable}
+\medskip
+\unimathsetup{mathtt=text}
+\begin{tttable}[中途切回 \texttt{mathtt=text}]
+\ttrow{a}{a}{L0/LMT/0061}
+\ttrow{alpha}{α}{L2/NCT}
+\ttrow{Omega}{Ω}{L0/LMT/03A9}
+\ttrow{aleph}{ℵ}{L2/MISSING}
+\ttrow{Zhe}{Ж}{L2/NCT}
+\end{tttable}
+\medskip
+\begin{caltable}[附：\texttt{\textbackslash mathcal} 经典 cmsy 只认 A–Z（边界）]
+\calrow{Z}{Z}{L0/CMSY/005A}
+\calrow{z}{z}{L0/LMM/1D467}
+\calrow{0}{0}{L0/LMM/0030}
+\calrow{9}{9}{L0/LMM/0039}
+\calrow{dotlessi}{ı}{L0/LMM/1D6A4}
+\end{caltable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 字母表收的字照上游 / 本包设的默认字体：\verb|\mathscr| 拉丁在 STIX，\verb|\mathcal| 拉丁在经典 cmsy，\verb|\mathfrak|、\verb|\mathbb|、
+  \verb|\mathtt|、\verb|\symtt| 是 LM Math 的对应码位。
+\item \textbf{\texttt{\textbackslash mathcal} 的经典 cmsy 只认大写 A–Z}（2026-11-09 Phase 4b 批 1）：cmsy 里小写字母和数字的位置放的是别的
+  符号（以前 \verb|\mathcal{a}| 印出 $\dashv$、\verb|\mathcal{1}| 印出 $\infty$，LaTeX 经典行为）。现在 A–Z 以外一律当 cmsy 没有、按裸打补——
+  跟纯 unicode-math 一致（它的 \verb|\mathcal| 只管大写，其余字符等于裸打）：a、z 是 LM Math 数学斜体，数字正体，ı 是斜体码位。
+\item \textbf{\texttt{\textbackslash mathscr}、\texttt{\textbackslash mathcal}、\texttt{\textbackslash mathfrak}、\texttt{\textbackslash mathbb}
+  不收的字按裸打补}（本包不给这些命令打样式标记）：$\Omega$ 补搭档 LM Roman 真斜、$ϝ$ 西里尔 切罗基补兜底 NewCM 斜、$\aleph$ 补 LM Math
+  合成斜，都跟裸打一样。
+\item $\alpha$ 在这四列全是 LM Math 的斜体码位：\verb|\mathscr|、\verb|\mathfrak|、\verb|\mathbb| 里上游本来就照裸打给它；\verb|\mathcal|
+  是经典字母表，上游把 $\alpha$ 以普通码位分到 cmsy 的族里，cmsy 没有，本包换成裸打时上游会给的码位和字体（2026-11-08 起；以前落
+  LM Math 对普通 $\alpha$ 的\textbf{合成斜}，原 deferred §14）。
+\item \textbf{\texttt{\textbackslash mathtt}、\texttt{\textbackslash symtt} 是等宽链}（2026-11-08 条目 2b，见 mono/）：本包默认 \verb|mathtt=sym|，两列
+  相同；公式字体没有等宽版本的字找 LM Mono（第 1 级，有 $\Omega$）→ 兜底 NewCM Mono，$\aleph$、切罗基缺字，不借衬线斜体。
+\item 中途切回 \verb|mathtt=text|：第 0 级是正文等宽 LM Mono，缺字同样走等宽链（以前当裸打补斜体）。
+\end{enumerate}
+\end{document}

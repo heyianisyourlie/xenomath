@@ -1,0 +1,52 @@
+% mono/text/lm —— \mathtt 正文路线（\unimathsetup{mathtt=text}），正文等宽字体 LM Mono（默认），公式字体 LM Math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\unimathsetup{mathtt=text}
+\input{../_mono-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMT}{LMMono10-Regular}{正文等宽 LM Mono（text 层 0）/ sym 等宽搭档}
+\ccrawface{LMT}{lmmono10-regular.otf}
+\ccrawface{LMM}{latinmodern-math.otf}
+\nctabbrs{兜底}
+\ccabbr[italic]{NC-I}{NewCM10-BookItalic}{衬线兜底 NewCM 斜体（非等宽符号裸打回退）}
+
+\begin{document}
+\textbf{mono/text/lm}：\verb|mathtt=text|，正文等宽字体 LM Mono（不写 \verb|\setmonofont|）；\verb|\symtt| 一列是 sym，对照用。
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/LMT/0061}{L0/LMM/1D68A}
+\monorow{A}{A}{L0/LMT/0041}{L0/LMM/1D670}
+\monorow{1}{1}{L0/LMT/0031}{L0/LMM/1D7F7}
+\monorow{alpha}{α}{L2/NCT}{L2/NCT}
+\monorow{Omega}{Ω}{L0/LMT/03A9}{L1/LMT}
+\monorow{digamma}{ϝ}{L2/NCT}{L2/NCT}
+\monorow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}
+\monorow{Zhe}{Ж}{L2/NCT}{L2/NCT}
+\monorow{Cherokee}{Ꭰ}{L2/MISSING}{L2/MISSING}
+\monorow{period}{.}{--/LMM}{--/LMM}
+\end{monotable}
+\medskip
+\begin{monotable}[附：特殊字符（Phase 4b 批 5b）]
+\monorow{dotlessi}{ı}{L0/LMT/0131}{L1/LMT}
+\monorow{dotlessj}{ȷ}{L0/LMT/0237}{L1/LMT}
+\monorow{imath}{\imath}{L0/LMT/0131}{L1/LMT}
+\monorow{partial}{∂}{--/LMM}{--/LMM}
+\monorow{nabla}{∇}{--/LMM}{--/LMM}
+\monorow{hslash}{ℏ}{--/LMM}{--/LMM}
+\monorow{backepsilon}{϶}{--/NC-I}{--/NC-I}
+\monorow{eth}{ð}{L0/LMT/00F0}{L1/LMT}
+\end{monotable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 正文路线的第 0 级是正文等宽字体 LM Mono 自己（普通码位）；\textbf{没有第 1 级}（它的数学搭档 LM Math 只有拉丁和数字的等宽码位，
+  LM Mono 自己都有），缺的字直接去第 2 级兜底 NewCM Mono。2026-11-08 以前缺字当裸打补斜体。
+\item 两列字形一样（LM Math 的等宽码位就是 LM Mono 的字形），只是字体文件不同。
+\item 特殊字符附表：$\imath$ / ı / ȷ 还原成 U+0131 / U+0237 后在 text 路线第 0 级、\verb|\symtt| 第 1 级均落 LM Mono；$\partial$、$\nabla$、$\hbar$、$\backepsilon$ 非字母数字，不归等宽管。
+\end{enumerate}
+\end{document}

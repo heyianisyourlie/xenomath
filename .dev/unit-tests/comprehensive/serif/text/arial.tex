@@ -1,0 +1,85 @@
+% serif/text/arial —— 正文字体 X = Arial（没有官方数学搭档：搭档位置是表外档位后备 New Computer Modern，只给 Arial 自己有的字补样式），
+% 公式 Cambria Math，注册 Noto Sans Cherokee。原 anchor/a12、mathit-modes/mathit-sym-text 的 text 部分。
+% 四个命令都切 text（\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text}）；裸打列不受开关影响。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Arial}
+\setmathfont{Cambria Math}
+\registerfont[serif]{Noto Sans Cherokee}
+\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text}
+\input{../_serif-common}
+
+\ccabbr{AR}{ArialMT}{Arial 正}
+\ccabbr{AR-I}{Arial-ItalicMT}{Arial 斜}
+\ccabbr{AR-B}{Arial-BoldMT}{Arial 粗}
+\ccabbr{NCM}{NewCMMath-Book}{兜底第二档 NewCM Math 正}
+\ccabbr[slant]{NCM+sl}{NewCMMath-Book}{NewCM Math 合成斜}
+\ccabbr{NCM-B}{NewCMMath-Bold}{NewCM Math 粗}
+\ccabbr[slant]{NCM-B+sl}{NewCMMath-Bold}{NewCM Math 粗 + 合成斜}
+\ccabbr{ARN-I}{ArialNarrow-Italic}{Arial Narrow 斜（fontspec 给 Arial 挑的斜体字面）}
+\ccabbr{ARN-BI}{ArialNarrow-BoldItalic}{Arial Narrow 粗斜（同上）}
+\ccabbr{CM}{CambriaMath}{Cambria Math}
+\ccabbr[slant]{CM+sl}{CambriaMath}{Cambria Math 合成斜}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{NSC}{NotoSansCherokee-Regular}{注册 Noto Sans Cherokee}
+\ccabbr[slant]{NSC+sl}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成斜}
+\ccabbr[bold]{NSC+bd}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗}
+\ccabbr[slant,bold]{NSC+sb}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗斜}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{AR}{Arial}
+\ccrawface{AR-I}{Arial Italic}
+\ccrawface{NSC}{Noto Sans Cherokee}
+\ccrawface{NCM}{NewCMMath-Book.otf}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/text/arial}：正文字体 Arial，公式字体 Cambria Math，注册 Noto Sans Cherokee，四个命令都是 text。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/CM/1D44E}{L0/ARN-I/0061}{L0/AR/0061}{L0/AR-B/0061}{L0/ARN-BI/0061}
+\serifrow{A}{A}{L0/CM/1D434}{L0/ARN-I/0041}{L0/AR/0041}{L0/AR-B/0041}{L0/ARN-BI/0041}
+\serifrow{1}{1}{L0/CM/0031}{L0/ARN-I/0031}{L0/AR/0031}{L0/AR-B/0031}{L0/ARN-BI/0031}
+\serifrow{alpha}{α}{L0/CM/1D6FC}{L0/ARN-I/03B1}{L0/AR/03B1}{L0/AR-B/03B1}{L0/ARN-BI/03B1}
+\serifrow{Omega}{Ω}{L1/C-I}{L0/ARN-I/03A9}{L0/AR/03A9}{L0/AR-B/03A9}{L0/ARN-BI/03A9}
+\serifrow{digamma}{ϝ}{L1/C-I}{L1/NC-I}{L0/AR/03DD}{L0/AR-B/03DD}{L1/NC-BI}
+\serifrow{aleph}{ℵ}{L1/CM+sl}{L2/NCM+sl}{L2/NCM}{L2/NCM-B}{L2/NCM-B+sl}
+\serifrow{Zhe}{Ж}{L1/C-I}{L0/ARN-I/0416}{L0/AR/0416}{L0/AR-B/0416}{L0/ARN-BI/0416}
+\serifrow{Cherokee}{Ꭰ}{L2/NSC+sl}{L2/NSC+sl}{L2/NSC}{L2/NSC+bd}{L2/NSC+sb}
+\serifrow{period}{.}{--/CM}{--/CM}{--/CM}{--/CM}{--/CM}
+\end{seriftable}
+\medskip
+\begin{seriftable}[附：亚美尼亚、希伯来（Arial 正体有、斜体没有）]
+\serifrow{armenian}{Ա}{L1/C-I}{L1/NC-I}{L0/AR/0531}{L0/AR-B/0531}{L1/NC-BI}
+\serifrow{hebrew}{א}{L2/NC-I}{L1/NC-I}{L0/AR/05D0}{L0/AR-B/05D0}{L1/NC-BI}
+\end{seriftable}
+\medskip
+\begin{seriftable}[附：特殊字符（Phase 4b 批 5b）]
+\serifrow{dotlessi}{ı}{L0/CM/1D6A4}{L0/ARN-I/0131}{L0/AR/0131}{L0/AR-B/0131}{L0/ARN-BI/0131}
+\serifrow{dotlessj}{ȷ}{L0/CM/1D6A5}{L1/NC-I}{L0/AR/0237}{L0/AR-B/0237}{L1/NC-BI}
+\serifrow{imath}{\imath}{L0/CM/1D6A4}{L0/ARN-I/0131}{L0/AR/0131}{L0/AR-B/0131}{L0/ARN-BI/0131}
+\serifrow{eth}{ð}{L1/C-I}{L0/ARN-I/00F0}{L0/AR/00F0}{L0/AR-B/00F0}{L0/ARN-BI/00F0}
+\serifrow{hslash}{ℏ}{L0/CM/210F}{L2/NCM}{L2/NCM}{L2/NCM-B}{L2/NCM-B}
+\serifrow{partial}{∂}{L0/CM/1D715}{L0/ARN-I/2202}{L0/AR/2202}{L0/AR-B/2202}{L0/ARN-BI/2202}
+\serifrow{nabla}{∇}{L0/CM/2207}{L2/NCM+sl}{L2/NCM}{L2/NCM-B}{L2/NCM-B+sl}
+\serifrow{epsilon}{ϵ}{L0/CM/1D716}{L1/NC-I}{L0/AR/03F5}{L0/AR-B/03F5}{L1/NC-BI}
+\serifrow{phi}{ϕ}{L0/CM/1D719}{L1/NC-I}{L0/AR/03D5}{L0/AR-B/03D5}{L1/NC-BI}
+\serifrow{backepsilon}{϶}{L0/CM/03F6}{L0/CM/03F6}{L0/CM/03F6}{L0/CM/03F6}{L0/CM/03F6}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item Arial 的斜体、粗斜由 fontspec 按家族名挑成了 Arial Narrow Italic / Bold Italic；本包沿用 fontspec 为正文建好的字面。
+\item Arial 不在配对表里，搭档位置是表外档位后备 New Computer Modern，只给 Arial 自己有的字补样式：$ϝ$、亚美尼亚、希伯来
+  Arial 正体有、Narrow 斜体没有，斜 / 粗斜由 NewCM 真字面补（第 1 级），不是 Arial 合成斜（原 \verb|anchor/a12|）。
+\item 切罗基 Arial 没有：后备不出现，直接第 2 级，注册的 Noto Sans Cherokee（裸打列也一样）。
+\item $\aleph$：Arial、后备、注册字体、兜底 NewCM 的正文字面都没有（它是只有数学字体才收的符号），四列都落到兜底的第二档
+  NewCM Math：\verb|\mathrm| 正体、\verb|\mathit| 合成斜、\verb|\mathbf| 用它的 Bold 真粗、\verb|\mathbfit| Bold + 合成斜（第 2 级；
+  2026-11-03 起，之前三列缺字、\verb|\mathbfit| 漏回公式字体的普通 $\aleph$）。text 路线始终不用文档的公式字体。
+\item 裸打列跟公式字体 Cambria Math 走；标点不管。
+\item 特殊字符附表：$\imath$ / ı 四个 text 命令都取 Arial（Narrow）；ȷ、$\epsilon$、$\phi$ Arial 正体与 Bold 有而 Narrow 斜/粗斜缺，由表外后备 NewCM 补（第 1 级）；$\hbar$ 当固有斜体固定符号，落兜底 NewCM Math（不加斜）；$\partial$ Arial 全套都有，$\nabla$ Arial 全缺落兜底 NewCM Math；$\backepsilon$ 符号在 Cambria Math 第 0 级原生放行。
+\end{enumerate}
+\end{document}

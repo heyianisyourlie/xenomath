@@ -1,0 +1,19 @@
+% E16：math-style=upright 时，本包自己决定斜体的那几处也跟着保持正体（2026-11-23 task-027 引擎冷审第九轮，Antigravity 报、委托方修）。
+% 以前引擎认定"裸打字母 = 斜体"、不看 unicode-math 的 math-style：range=Greek 交出去的 α 被换成 Cambria Math 的数学斜体、Γ 落 Cambria Italic；
+% 公式字体没有的 ж、Ж、ϝ 补成 NewCM 真斜体。现在读 unicode-math 的四个正体开关（大写 / 小写拉丁、大写 / 小写希腊）；\mathit 照斜。
+% 判据（按出现顺序）：α、Γ 落 Cambria Math 普通码位（正体）；ж、Ж 落 NewCM10-Book 正体；ϝ（希腊文字，range=Greek 也交出去）落 Cambria Math
+% 不加合成斜；\mathit{ж} 落 NewCM10-BookItalic；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[math-style=upright]{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=Greek]{Cambria Math}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_sequence{{0x3B1, "CambriaMath"}, {0x393, "CambriaMath"}, {0x436, "NewCM10-Book/0"}, {0x416, "NewCM10-Book/0"},
+    {0x3DD, "CambriaMath/0"}, {0x436, "NewCM10-BookItalic"}}}
+\begin{document}
+\pagestyle{empty}
+$α\quad Γ\quad ж\quad Ж\quad ϝ\quad \mathit{ж}$
+\end{document}

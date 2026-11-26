@@ -1,0 +1,59 @@
+% sans/sym/range-sf-all —— 裸 range=sf（2026-11-17 第二轮第 1 条）：等于四个整条样式
+% （sfup,sfit,bfsfup,bfsfit 一起写，不带子集）。unicode-math 自己不认 sf（报 range-not-bf-sf），本包在
+% \__um_setmathfont:nn 里先拆成四个字母表名再交给它，runtime 记成一条"四个样式都有"的记录。
+% 期望：Cambria 有数学字母区的四个样式码位，拉丁字母第 0 级直接用它；西里尔 / 希腊按第 1 级由 Cambria 的
+% 各个字面补（sans 正 / 斜 / 粗 / 粗斜）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=sf]{Cambria}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{C}{Cambria}{range 字体 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{sans/sym/range-sf-all}：公式字体 LM Math，\verb|range=sf| 交 Cambria——裸 \verb|sf| 等于四个整条样式
+（\verb|sfup| \verb|sfit| \verb|bfsfup| \verb|bfsfit| 一起写）。
+% 记录断言：一条记录、四个样式类齐全、没有任何带前缀项（整条样式）
+\directlua{
+  local n, t = 0, nil
+  for _, r in pairs(xenomath.range_anchors) do
+    if r.raw == "Cambria" then n = n + 1; t = r end
+  end
+  cellcheck.assert(n == 1, "bare range=sf produces exactly one range record")
+  cellcheck.assert(t and t.classes.sf_up and t.classes.sf_it and t.classes.sf_bfup and t.classes.sf_bfit,
+    "bare range=sf declares all four sans styles")
+  local npfx = 0
+  for _ in pairs(t and t.prefixed_ranges or {}) do npfx = npfx + 1 end
+  cellcheck.assert(npfx == 0, "bare range=sf has no prefixed (code-point) entries: it is a whole-style declaration")
+  cellcheck.assert(xenomath.sf_group_native == false, "not under native-style, so nothing is degraded")}
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/C/1D5BA}{L0/C/1D622}{L0/C/1D5EE}{L0/C/1D656}
+\sansrow{A}{A}{L0/C/1D5A0}{L0/C/1D608}{L0/C/1D5D4}{L0/C/1D63C}
+\sansrow{alpha}{α}{L0/C/03B1}{L1/C-I}{L0/C/1D770}{L0/C/1D7AA}
+\sansrow{Omega}{Ω}{L0/C/03A9}{L1/C-I}{L0/C/1D76E}{L0/C/1D7A8}
+\sansrow{Zhe}{Ж}{L0/C/0416}{L1/C-I}{L1/C-B}{L1/C-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 裸 \verb|range=sf| 等于 \verb|range={sfup,sfit,bfsfup,bfsfit}|：四个 sans 样式全部以 Cambria 为锚，
+  Latin 字母直接用它自己的数学字母区码位（第 0 级），西里尔 / 希腊由 Cambria 的对应字面补（第 1 级）。
+\item 文首断言确认这条 range 只产生一条记录、四个样式类齐全、并且没有任何带前缀的子集——它是"整条样式"声明，
+  所以后面若再写 \verb|sfup/{"0416}| 这种只写码位的前缀，两者要按族号比先后（见 \verb|range-script-order|）。
+\end{enumerate}
+\end{document}

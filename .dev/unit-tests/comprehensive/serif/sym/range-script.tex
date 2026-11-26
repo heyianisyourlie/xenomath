@@ -1,0 +1,100 @@
+% serif/sym/range-script —— 公式字体 LM Math，表外码位的 range 生效（2026-11-16 Phase 4c 批 1）：
+%   - Cambria 接管 "0400-"04FF（西里尔，Cambria 有）和 "13A0-"13FF（切罗基，Cambria 缺）：
+%     Ж 使用 Cambria 同家族真字面（Italic / 正体 / Bold / Bold Italic）；
+%     Ꭰ Cambria 缺字，回退到注册的 Noto Sans Cherokee（不直接缺字）。
+%   - Times New Roman 接管 "0436（小写 ж）：同一个字被多个 range 覆盖时后写的赢（Times New Roman）。
+%   - Cambria 另有带样式前缀的 range=it/{"0530-"058F}（亚美尼亚文 Ա）：批 2a 起 it/ 生效，
+%     裸打 / \mathit 命中 Cambria Italic（L1/C-I）；\mathrm / \mathbf / \mathbfit 仍走兜底 NewCM。
+%   - 附 \symtable：\symup / \symbf / \symbfup / \symit / \symbfit 同样走 range；
+%     \mathsf / \mathtt（sans / 等宽）不受衬线 range 影响。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\registerfont[serif]{Noto Sans Cherokee}
+\setmathfont[range={"0400-"04FF,"13A0-"13FF}]{Cambria}
+\setmathfont[range="0436]{Times New Roman}
+\setmathfont[range=it/{"0530-"058F}]{Cambria}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{C}{Cambria}{range 1：Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr{TNR}{TimesNewRomanPSMT}{range 2（覆盖 "0436）：Times New Roman 正}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{Times New Roman 斜}
+\ccabbr{TNR-B}{TimesNewRomanPS-BoldMT}{Times New Roman 粗}
+\ccabbr{TNR-BI}{TimesNewRomanPS-BoldItalicMT}{Times New Roman 粗斜}
+\ccabbr{NSC}{NotoSansCherokee-Regular}{注册字体：Noto Sans Cherokee 正}
+\ccabbr[slant]{NSC+sl}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成斜}
+\ccabbr[bold]{NSC+bd}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗}
+\ccabbr[slant,bold]{NSC+sb}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{TNR}{Times New Roman}
+\ccrawface{NSC}{Noto Sans Cherokee}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, alpha/α, Zhe/Ж, zhe/ж, Cherokee/Ꭰ, Armenian/Ա, period/.}
+
+\begin{document}
+\textbf{serif/sym/range-script}：公式字体 LM Math，注册 \verb|Noto Sans Cherokee|，
+\verb|range={"0400-"04FF,"13A0-"13FF}| 交 Cambria、\verb|range="0436| 交 Times New Roman、
+\verb|range=it/{"0530-"058F}| 交 Cambria。四个命令都是 sym。
+\directlua{
+  local rc, rt, rpre
+  for fam, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Cambria" and t.classes.it then rpre = t
+    elseif t.raw == "Cambria" then rc = t
+    elseif t.raw == "Times New Roman" then rt = t end
+  end
+  cellcheck.assert(rc ~= nil and rc.range_letters == true, "out-of-table range with Cyrillic/Cherokee is marked as containing letters")
+  cellcheck.role("Cambria own real italic", rc and rc.it_own_real, "Cambria")
+  cellcheck.role("Cambria own real bold", rc and rc.bf_own_realbold, "Cambria")
+  cellcheck.role("Cambria own real bold italic", rc and rc.bfit_own_bi, "Cambria")
+  cellcheck.assert(rt ~= nil and rt.range_letters == true, "Times New Roman range on 0436 is marked as containing letters")
+  cellcheck.assert(rpre ~= nil and rpre.range_letters == false and next(rpre.range_cps or {}) == nil,
+    "prefixed it/{0530-058F} is kept separate from unprefixed ranges")
+  cellcheck.assert(rpre and rpre.prefixed_ranges and rpre.prefixed_ranges.it ~= nil,
+    "prefixed range item is recorded under prefixed_ranges.it")}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L0/C/0416}{L1/C-B}{L1/C-BI}
+\serifrow{zhe}{ж}{L1/TNR-I}{L1/TNR-I}{L0/TNR/0436}{L1/TNR-B}{L1/TNR-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NSC+sl}{L2/NSC+sl}{L2/NSC}{L2/NSC+bd}{L2/NSC+sb}
+\serifrow{Armenian}{Ա}{L1/C-I}{L1/C-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+\medskip
+\begin{symtable}[附：\texttt{\textbackslash sym...} 写法（同样走 range）]
+\symrow{Zhe}{Ж}{L1/C-I}{L0/C/0416}{L0/C/0416}{L1/C-B}{L1/C-B}{L1/C-BI}
+\symrow{zhe}{ж}{L1/TNR-I}{L0/TNR/0436}{L0/TNR/0436}{L1/TNR-B}{L1/TNR-B}{L1/TNR-BI}
+\end{symtable}
+\medskip
+\textbf{附：sans 与等宽命令不受衬线 range 影响}\par\smallskip
+\ccabbr{NCS}{NewCMSans10-Book}{sans 兜底 NewCM Sans 正}
+\ccabbr{NCT}{NewCMMono10-Book}{等宽兜底 NewCM Mono 正}
+\begin{tabular}{l c c}\hline
+ & $\mathsf{Ж}$ & $\mathtt{Ж}$ \\\hline
+结果 & \ccell{\mathsf}{Ж}{L2/NCS} & \ccell{\mathtt}{Ж}{L2/NCT}\\
+\hline
+\end{tabular}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|range={"0400-"04FF,"13A0-"13FF}| 交给 Cambria：含表外 Unicode 字母（\verb|L*|），自动判定含字母并建齐四类衬线角色；
+  $Ж$ 落 Cambria 同家族真斜 / 正体 / 真粗 / 真粗斜。
+\item 小写 $ж$（U+0436）被后写的 \verb|range="0436|（Times New Roman）覆盖：同码位多 range 后写赢。
+\item 切罗基 $Ꭰ$（U+13A0）交给了 Cambria，但 Cambria 没有这个字：照常回退到注册链 \verb|Noto Sans Cherokee|（不直接缺字）。
+\item 亚美尼亚文 $Ա$（U+0531）写在带样式前缀的 \verb|it/{"0530-"058F}| 里：批 2a 起 \verb|it/| 按样式生效，裸打与 \verb|\mathit| 落 Cambria Italic，\verb|\mathrm| / \verb|\mathbf| / \verb|\mathbfit| 仍落兜底 NewCM（批 1 时此两格为 NewCM 斜）。
+\item 附表验证 \verb|\symup| / \verb|\symbf| / \verb|\symbfup| / \verb|\symit| / \verb|\symbfit| 同样走 range；\verb|\mathsf| 与 \verb|\mathtt| 不受衬线 range 影响。
+\end{enumerate}
+\end{document}

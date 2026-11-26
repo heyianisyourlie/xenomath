@@ -1,0 +1,124 @@
+% xenomath example: the style commands
+%
+% One math font (Latin Modern Math), nothing registered. Each cell shows a
+% glyph followed by the level and font it comes from. The point of the
+% example is what each command asks for, and that the serif, sans and mono
+% chains never borrow from each other.
+%
+% Fonts: all from the TeX distribution (Latin Modern, New Computer Modern).
+% Compile with: lualatex main.tex
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}       % must come before the first \setmathfont
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+
+\newcommand{\gc}[2]{$#1$\,{\tiny #2}}
+
+\begin{document}
+
+\section*{One character, every command}
+
+The math font is Latin Modern Math and no font is registered, so the only
+levels that can appear are level 1 (the math font itself, its companion, or a
+slanted or boldened copy of the math font) and level 3 (the default final
+fallback). Every cell below gives the glyph and its
+level and font.
+
+\medskip
+\noindent
+\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{lccccc}
+\hline
+ & bare & \texttt{\textbackslash mathit} & \texttt{\textbackslash mathrm} &
+   \texttt{\textbackslash mathbf} & \texttt{\textbackslash mathbfit} \\
+\hline
+Latin $a$    & \gc{a}{L1}       & \gc{\mathit{a}}{L1}       & \gc{\mathrm{a}}{L1}       & \gc{\mathbf{a}}{L1}       & \gc{\mathbfit{a}}{L1} \\
+Greek $α$    & \gc{α}{L1}       & \gc{\mathit{α}}{L1}       & \gc{\mathrm{α}}{L1}       & \gc{\mathbf{α}}{L1}       & \gc{\mathbfit{α}}{L1} \\
+Greek $Γ$    & \gc{Γ}{L1 LMR-I} & \gc{\mathit{Γ}}{L1 LMR-I} & \gc{\mathrm{Γ}}{L1}       & \gc{\mathbf{Γ}}{L1}       & \gc{\mathbfit{Γ}}{L1 LMR-BI} \\
+Cyrillic $ж$ & \gc{ж}{L3 NCM-I} & \gc{\mathit{ж}}{L3 NCM-I} & \gc{\mathrm{ж}}{L3 NCM}   & \gc{\mathbf{ж}}{L3 NCM-B} & \gc{\mathbfit{ж}}{L3 NCM-BI} \\
+digit $1$    & \gc{1}{L1}       & \gc{\mathit{1}}{L1 LMR-I} & \gc{\mathrm{1}}{L1}       & \gc{\mathbf{1}}{L1}       & \gc{\mathbfit{1}}{L1 LMR-BI} \\
+$\aleph$     & \gc{ℵ}{L1 LMM+sl} & \gc{\mathit{ℵ}}{L1 LMM+sl} & \gc{\mathrm{ℵ}}{L1}       & \gc{\mathbf{ℵ}}{L1 LMM+bd} & \gc{\mathbfit{ℵ}}{L1 LMM+sb} \\
+Coptic $ϣ$   & \gc{ϣ}{L3 NCM-I} & \gc{\mathit{ϣ}}{L3 NCM-I} & \gc{\mathrm{ϣ}}{L3 NCM}   & \gc{\mathbf{ϣ}}{L3 NCM-B} & \gc{\mathbfit{ϣ}}{L3 NCM-BI} \\
+Cherokee $Ꭲ$ & \gc{Ꭲ}{L3 NCM-I} & \gc{\mathit{Ꭲ}}{L3 NCM-I} & \gc{\mathrm{Ꭲ}}{L3 NCM}   & \gc{\mathbf{Ꭲ}}{L3 NCM-B} & \gc{\mathbfit{Ꭲ}}{L3 NCM-BI} \\
+$\partial$   & \gc{∂}{L1}       & \gc{\mathit{∂}}{L1}       & \gc{\mathrm{∂}}{L1}       & \gc{\mathbf{∂}}{L1}       & \gc{\mathbfit{∂}}{L1} \\
+\hline
+\end{tabular}
+
+\medskip
+\noindent
+\textbf{Where to look.} The math font has italic, upright, bold and bold-italic
+alphabets for Latin and Greek, so those cells come straight from it (level 1). Capital Greek has no
+italic code point in Latin Modern Math: bare $Γ$ uses its companion's real
+italic, and $\mathbfit{Γ}$ its real bold italic. \verb|\mathit{1}| is an
+italic digit and \verb|\mathbfit{1}| a bold italic digit, both from the
+companion: Unicode has no such code points. For $\aleph$ the math font has one
+glyph but no styled variants, so \verb|\mathit| is a slanted copy and
+\verb|\mathbf| a boldened one. Cyrillic, Coptic and Cherokee are outside
+unicode-math's table and outside Latin Modern; they come from the final
+fallback, in the real face that the command asks for.
+
+\noindent
+\verb|\mathbf| is bold \emph{upright} in every row, never bold italic; bold
+italic has its own command. $α$ is the clearest case: the same character in
+\verb|\mathbf| and \verb|\mathit| is upright bold and italic respectively.
+
+\section*{The sans and mono chains}
+
+\noindent
+\setlength{\tabcolsep}{4pt}%
+\begin{tabular}{lccccc}
+\hline
+ & \texttt{\textbackslash mathsf} & \texttt{\textbackslash mathsfit} & \texttt{\textbackslash mathbfsf} &
+   \texttt{\textbackslash mathbfsfit} & \texttt{\textbackslash mathtt} \\
+\hline
+Latin $a$    & \gc{\mathsf{a}}{L1}          & \gc{\mathsfit{a}}{L1}          & \gc{\mathbfsf{a}}{L1}          & \gc{\mathbfsfit{a}}{L1}          & \gc{\mathtt{a}}{L1} \\
+Greek $α$    & \gc{\mathsf{α}}{L3 NCMS}     & \gc{\mathsfit{α}}{L3 NCMS-O}   & \gc{\mathbfsf{α}}{L1}          & \gc{\mathbfsfit{α}}{L1}          & \gc{\mathtt{α}}{L3 NCMM} \\
+Greek $Γ$    & \gc{\mathsf{Γ}}{L1 LMS}      & \gc{\mathsfit{Γ}}{L1 LMS-O}    & \gc{\mathbfsf{Γ}}{L1}          & \gc{\mathbfsfit{Γ}}{L1}          & \gc{\mathtt{Γ}}{L1 LMMono} \\
+Cyrillic $ж$ & \gc{\mathsf{ж}}{L3 NCMS}     & \gc{\mathsfit{ж}}{L3 NCMS-O}   & \gc{\mathbfsf{ж}}{L3 NCMS-B}   & \gc{\mathbfsfit{ж}}{L3 NCMS-BO}  & \gc{\mathtt{ж}}{L3 NCMM} \\
+digit $1$    & \gc{\mathsf{1}}{L1}          & \gc{\mathsfit{1}}{L1 LMS-O}    & \gc{\mathbfsf{1}}{L1}          & \gc{\mathbfsfit{1}}{L1 LMS-BO}   & \gc{\mathtt{1}}{L1} \\
+$\aleph$     & \gc{\mathsf{ℵ}}{missing}      & \gc{\mathsfit{ℵ}}{missing}      & \gc{\mathbfsf{ℵ}}{missing}      & \gc{\mathbfsfit{ℵ}}{missing}      & \gc{\mathtt{ℵ}}{missing} \\
+Coptic $ϣ$   & \gc{\mathsf{ϣ}}{L3 NCMS}     & \gc{\mathsfit{ϣ}}{L3 NCMS-O}   & \gc{\mathbfsf{ϣ}}{L3 NCMS-B}   & \gc{\mathbfsfit{ϣ}}{L3 NCMS-BO}  & \gc{\mathtt{ϣ}}{L3 NCMM} \\
+Cherokee $Ꭲ$ & \gc{\mathsf{Ꭲ}}{L3 NCMS}     & \gc{\mathsfit{Ꭲ}}{L3 NCMS-O}   & \gc{\mathbfsf{Ꭲ}}{L3 NCMS-B}   & \gc{\mathbfsfit{Ꭲ}}{L3 NCMS-BO}  & \gc{\mathtt{Ꭲ}}{missing} \\
+$\partial$   & \gc{\mathsf{∂}}{L1}          & \gc{\mathsfit{∂}}{L1}          & \gc{\mathbfsf{∂}}{L1}          & \gc{\mathbfsfit{∂}}{L1}          & \gc{\mathtt{∂}}{L1} \\
+\hline
+\end{tabular}
+
+\medskip
+\noindent
+\textbf{Only letters and digits belong here.} $\partial$ is a symbol, not a
+letter: all five sans and mono commands leave it in the math font, exactly as a
+bare $\partial$ would be (its bold sans code point in \verb|\mathbfsf| is still
+the math font's own). $\aleph$ is a letterlike symbol. The serif chain supplies
+it at level 1, but a chain never borrows from another: the sans final fallback
+(New Computer Modern Sans) has no $\aleph$, so all four sans cells are missing,
+and so is the monospaced $\aleph$. Cherokee exists in New Computer Modern Sans but not
+in New Computer Modern Mono, so only the mono cell is missing.
+
+\noindent
+The companion rule explains the small differences. Latin Modern Sans has Greek
+capitals but not lowercase $\alpha$: $\mathsf{Γ}$ is level 1 while
+$\mathsf{α}$ goes to the sans final fallback. Unicode has sans digits only in
+the upright and bold styles, so \verb|\mathsfit{1}| and \verb|\mathbfsfit{1}| borrow a real italic
+digit from Latin Modern Sans. Coptic and Cyrillic are in New Computer Modern
+Sans and Mono, which is why those cells are level 3 but filled.
+
+\medskip
+{\small
+\noindent
+Legend: \textbf{L1} level 1, the font in use and its companion; \textbf{L1}
+alone means the math font itself (Latin Modern Math); \textbf{L3} the default final fallback (New Computer
+Modern). \textbf{NCM}, \textbf{NCM-I}, \textbf{NCM-B}, \textbf{NCM-BI}: New
+Computer Modern Book, Italic, Bold, Bold Italic. \textbf{NCMS}, \textbf{NCMS-O},
+\textbf{NCMS-B}, \textbf{NCMS-BO}: New Computer Modern Sans Book, Oblique, Bold,
+Bold Oblique. \textbf{NCMM}: New Computer Modern Mono. \textbf{LMR-I},
+\textbf{LMR-BI}: Latin Modern Roman Italic, Bold Italic. \textbf{LMS},
+\textbf{LMS-O}, \textbf{LMS-BO}: Latin Modern Sans, Oblique, Bold Oblique.
+\textbf{LMM}, \textbf{LMMono}: Latin Modern Math, Latin Modern Mono.
+\textbf{+sl}, \textbf{+bd}, \textbf{+sb}: a synthesised slant, bold, or both.
+A cell marked \emph{missing} has no glyph in any font of its chain; TeX logs a
+\texttt{Missing character} warning, as \S1.3 of \texttt{doc/manual.md} explains.
+\par}
+
+\end{document}

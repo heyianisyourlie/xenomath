@@ -1,0 +1,47 @@
+% sans/sym/cambria-regsans —— 同 cambria，再 \registerfont{Noto Sans Cherokee}（不写键，按家族名分类只进 sans 链）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\registerfont{Noto Sans Cherokee}
+\input{../_sans-common}
+
+\ccabbr{CM}{CambriaMath}{公式字体 Cambria Math}
+\ccabbr{NSC}{NotoSansCherokee-Regular}{注册的 Noto Sans Cherokee}
+\ccabbr[slant]{NSC+sl}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成斜}
+\ccabbr[bold]{NSC+bd}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗}
+\ccabbr[slant,bold]{NSC+sb}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗斜}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{NSC}{Noto Sans Cherokee}
+\ncsabbrs{表外后备 / 兜底}
+\ccabbr{NC-I}{NewCM10-BookItalic}{衬线兜底 NewCM 斜}
+
+\begin{document}
+\textbf{sans/sym/cambria-regsans}：公式字体 Cambria Math，\verb|\registerfont{Noto Sans Cherokee}|，
+四个 sans 命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/CM/1D5BA}{L0/CM/1D622}{L0/CM/1D5EE}{L0/CM/1D656}
+\sansrow{A}{A}{L0/CM/1D5A0}{L0/CM/1D608}{L0/CM/1D5D4}{L0/CM/1D63C}
+\sansrow{1}{1}{L0/CM/1D7E3}{L1/NCS-I}{L0/CM/1D7ED}{L1/NCS-BI}
+\sansrow{alpha}{α}{L2/NCS}{L2/NCS-I}{L0/CM/1D770}{L0/CM/1D7AA}
+\sansrow{Omega}{Ω}{L2/NCS}{L2/NCS-I}{L0/CM/1D76E}{L0/CM/1D7A8}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NSC}{L2/NSC+sl}{L2/NSC+bd}{L2/NSC+sb}
+\sansrow{period}{.}{--/CM}{--/CM}{--/CM}{--/CM}
+\end{sanstable}
+
+\smallskip
+对照：裸打切罗基（不是 sans 命令，走衬线那条链）\quad \ccell{}{Ꭰ}{L2/NC-I}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 跟 cambria 只差切罗基一行：Noto Sans Cherokee 是 sans 字体，不写键注册时只进 sans 那条链；sans 命令的切罗基
+  在第 2 级先用它（排在兜底 NewCM Sans 前面）。它只有正体字面，斜 / 粗 / 粗斜由它自己合成。
+\item 对照格：裸打的切罗基走衬线链，衬线链里没有这个注册字体，落衬线兜底 NewCM 斜体——两条链互不借用。
+\item 其余格子跟 cambria 完全相同。
+\end{enumerate}
+\end{document}

@@ -1,0 +1,130 @@
+% serif/sym/range-script-prefix —— 公式字体 LM Math，衬线单样式前缀（it/ up/ bfup/ bfit/）生效（2026-11-16 Phase 4c 批 2a）：
+%   - ① it/ 单独生效：range=it/{"0416,"13A0-"13FF,"00A4} 交 Cambria（含缺失字符 Ꭰ 回退注册 Noto Sans Cherokee，
+%     以及表外非字母符号 ¤：裸打非字母按 up/ 算留 LM Math，仅 \mathit/\symit 走 Cambria）；
+%     仅建斜体角色，不建 rm / bf / bfit 角色。
+%   - ② 跟不带前缀项比先后：
+%     · ж（"0436）：先不带前缀 Cambria、后 it/ TNR → 裸打 / \mathit / \symit 走 TNR，\mathrm / \mathbf / \mathbfit 留 Cambria；
+%     · Ё（"0401）：先 it/ TNR、后不带前缀 Cambria → 后写不带前缀覆盖 it/，四样式全走 Cambria。
+%   - ③ up/（"0410,"20A1 交 Cambria）、bfup/（"0411 交 TNR）、bfit/（"0412 交 Libertinus Serif）各自只管对应样式且只建对应类角色；
+%     裸打表外非字母符号 ₡ 按 up/ 算，命中 up/ Cambria。
+%   - 附 \symtable 与 \mathsf / \mathtt（sans 与等宽不受衬线前缀 range 影响）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\registerfont[serif]{Noto Sans Cherokee}
+\setmathfont[range=it/{"0416,"13A0-"13FF,"00A4}]{Cambria}
+\setmathfont[range="0436]{Cambria}
+\setmathfont[range=it/{"0436}]{Times New Roman}
+\setmathfont[range=it/{"0401}]{Times New Roman}
+\setmathfont[range="0401]{Cambria}
+\setmathfont[range=up/{"0410,"20A1}]{Cambria}
+\setmathfont[range=bfup/{"0411}]{Times New Roman}
+\setmathfont[range=bfit/{"0412}]{Libertinus Serif}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{C}{Cambria}{Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr{TNR}{TimesNewRomanPSMT}{Times New Roman 正}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{Times New Roman 斜}
+\ccabbr{TNR-B}{TimesNewRomanPS-BoldMT}{Times New Roman 粗}
+\ccabbr{TNR-BI}{TimesNewRomanPS-BoldItalicMT}{Times New Roman 粗斜}
+\ccabbr{LS}{LibertinusSerif-Regular}{Libertinus Serif 正}
+\ccabbr{LS-I}{LibertinusSerif-Italic}{Libertinus Serif 斜}
+\ccabbr{LS-B}{LibertinusSerif-Bold}{Libertinus Serif 粗}
+\ccabbr{LS-BI}{LibertinusSerif-BoldItalic}{Libertinus Serif 粗斜}
+\ccabbr{NSC}{NotoSansCherokee-Regular}{注册字体 Noto Sans Cherokee 正}
+\ccabbr[slant]{NSC+sl}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成斜}
+\ccabbr[bold]{NSC+bd}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗}
+\ccabbr[slant,bold]{NSC+sb}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{TNR}{Times New Roman}
+\ccrawface{LS}{Libertinus Serif}
+\ccrawface{NSC}{Noto Sans Cherokee}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, Zhe/Ж, zhe/ж, Io/Ё, A-cyr/А, B-cyr/Б, V-cyr/В, Cherokee/Ꭰ, currency/¤, colon-cur/₡, period/.}
+
+\begin{document}
+\textbf{serif/sym/range-script-prefix}：公式字体 LM Math，注册 \verb|Noto Sans Cherokee|，测试衬线单样式前缀
+\verb|it/| \verb|up/| \verb|bfup/| \verb|bfit/| 各自生效、与不带前缀项的后写覆盖顺序、缺失回退以及非字母符号按 \verb|up/| 处理。
+\directlua{
+  local rit, rup, rbf, rbfit
+  local function has_cp(t, pfx, target)
+    local p = t.prefixed_ranges and t.prefixed_ranges[pfx]
+    if not p then return false end
+    for _, iv in ipairs(p.cps or {}) do
+      if target >= iv[1] and target <= iv[2] then return true end
+    end
+    return false
+  end
+  for _, t in pairs(xenomath.range_anchors) do
+    if has_cp(t, "it", 0x0416) then rit = t end
+    if has_cp(t, "up", 0x0410) then rup = t end
+    if has_cp(t, "bfup", 0x0411) then rbf = t end
+    if has_cp(t, "bfit", 0x0412) then rbfit = t end
+  end
+  cellcheck.assert(rit ~= nil and rit.range_letters == false, "it/ range does not set global range_letters")
+  cellcheck.role("it/ builds own real italic", rit and rit.it_own_real, "Cambria")
+  cellcheck.assert(rit and rit.companion == nil and rit.bf_own_realbold == nil and rit.bfit_own_bi == nil,
+    "it/ does not build rm/bf/bfit roles")
+  cellcheck.role("up/ builds rm companion", rup and rup.companion, "Cambria Math")
+  cellcheck.assert(rup and rup.it_own_real == nil and rup.bf_own_realbold == nil and rup.bfit_own_bi == nil,
+    "up/ does not build it/bf/bfit roles")
+  cellcheck.role("bfup/ builds own real bold", rbf and rbf.bf_own_realbold, "Times New Roman")
+  cellcheck.assert(rbf and rbf.companion == nil and rbf.it_own_real == nil and rbf.bfit_own_bi == nil,
+    "bfup/ does not build rm/it/bfit roles")
+  cellcheck.role("bfit/ builds own bold italic", rbfit and rbfit.bfit_own_bi, "Libertinus Serif")
+  cellcheck.assert(rbfit and rbfit.companion == nil and rbfit.it_own_real == nil and rbfit.bf_own_realbold == nil,
+    "bfit/ does not build rm/it/bf roles")}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{zhe}{ж}{L1/TNR-I}{L1/TNR-I}{L0/C/0436}{L1/C-B}{L1/C-BI}
+\serifrow{Io}{Ё}{L1/C-I}{L1/C-I}{L0/C/0401}{L1/C-B}{L1/C-BI}
+\serifrow{A-cyr}{А}{L2/NC-I}{L2/NC-I}{L0/C/0410}{L2/NC-B}{L2/NC-BI}
+\serifrow{B-cyr}{Б}{L2/NC-I}{L2/NC-I}{L2/NC}{L1/TNR-B}{L2/NC-BI}
+\serifrow{V-cyr}{В}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L1/LS-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NSC+sl}{L2/NSC+sl}{L2/NSC}{L2/NSC+bd}{L2/NSC+sb}
+\serifrow{currency}{¤}{L0/LMM/00A4}{L0/C/00A4}{L0/LMM/00A4}{L0/LMM/00A4}{L0/LMM/00A4}
+\serifrow{colon-cur}{₡}{L0/C/20A1}{L0/LMM/20A1}{L0/C/20A1}{L0/LMM/20A1}{L0/LMM/20A1}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+\medskip
+\begin{symtable}[附：\texttt{\textbackslash sym...} 写法（同样按前缀样式生效）]
+\symrow{Zhe}{Ж}{L1/C-I}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\symrow{zhe}{ж}{L1/TNR-I}{L0/C/0436}{L0/C/0436}{L1/C-B}{L1/C-B}{L1/C-BI}
+\symrow{A-cyr}{А}{L2/NC-I}{L0/C/0410}{L0/C/0410}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\symrow{B-cyr}{Б}{L2/NC-I}{L2/NC}{L2/NC}{L1/TNR-B}{L1/TNR-B}{L2/NC-BI}
+\symrow{V-cyr}{В}{L2/NC-I}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L1/LS-BI}
+\symrow{colon-cur}{₡}{L0/LMM/20A1}{L0/C/20A1}{L0/C/20A1}{L0/LMM/20A1}{L0/LMM/20A1}{L0/LMM/20A1}
+\end{symtable}
+\medskip
+\textbf{附：sans 与等宽命令不受衬线前缀 range 影响}\par\smallskip
+\ccabbr{NCS}{NewCMSans10-Book}{sans 兜底 NewCM Sans 正}
+\ccabbr{NCT}{NewCMMono10-Book}{等宽兜底 NewCM Mono 正}
+\begin{tabular}{l c c c c}\hline
+ & $\mathsf{Ж}$ & $\mathtt{Ж}$ & $\mathsf{А}$ & $\mathtt{Б}$ \\\hline
+结果 & \ccell{\mathsf}{Ж}{L2/NCS} & \ccell{\mathtt}{Ж}{L2/NCT} & \ccell{\mathsf}{А}{L2/NCS} & \ccell{\mathtt}{Б}{L2/NCT}\\
+\hline
+\end{tabular}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|it/|（$Ж$、$Ꭰ$）：仅裸打、\verb|\mathit| 与 \verb|\symit| 以 Cambria 为锚（$Ж$ 用 Cambria Italic，$Ꭰ$ Cambria 缺字回退注册 \verb|Noto Sans Cherokee|）；\verb|\mathrm| / \verb|\mathbf| / \verb|\mathbfit| 不受影响（落兜底 NewCM）。
+\item 与不带前缀项合在一起比先后：$ж$ 先不带前缀 Cambria、后 \verb|it/| TNR，因此斜体用 TNR Italic、其余三样式仍用 Cambria；$Ё$ 先 \verb|it/| TNR、后不带前缀 Cambria，后写的不带前缀覆盖了 \verb|it/|，四样式全用 Cambria。
+\item \verb|up/|（$А$）、\verb|bfup/|（$Б$）、\verb|bfit/|（$В$）各只管对应样式，且文首断言确认每个前缀 range 只建自己对应的那一类角色。
+\item 表外非字母符号裸打按 \verb|up/| 算：$¤$（只写了 \verb|it/|）裸打留 LM Math、仅 \verb|\mathit| 走 Cambria；$₡$（写了 \verb|up/|）裸打与 \verb|\mathrm| / \verb|\symup| 都用 Cambria 正体，\verb|\mathit| / \verb|\symit| 留 LM Math。
+\item \verb|\mathsf| 与 \verb|\mathtt| 不受衬线前缀 range 影响。
+\end{enumerate}
+\end{document}

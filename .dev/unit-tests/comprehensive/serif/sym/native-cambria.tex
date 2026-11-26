@@ -1,0 +1,58 @@
+% serif/sym/native-cambria —— native-style（2026-11-05）：裸打 + 四个 serif 命令 sym，公式字体 Cambria Math、正文 Cambria。
+% 看点：Cambria Math 自己有西里尔，纯 unicode-math 却不认识西里尔、把它分给 LaTeX 的 cmmi10 而缺字；native-style 把它
+% 补回来，正体的命令（\mathrm）直接用公式字体自己的字。selfcheck.py 另做跟纯 unicode-math 的逐格核对（见 native.tex）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\setmainfont{Cambria}
+\setmathfont{Cambria Math}
+\unimathsetup{mathrm=sym, mathit=sym, mathbf=sym}
+\input{../_serif-common}
+
+\ccabbr{CM}{CambriaMath}{公式字体 Cambria Math}
+\ccabbr{C}{Cambria}{衬线搭档 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr[slant]{CM+sl}{CambriaMath}{Cambria Math 自己合成斜}
+\ccabbr[bold]{CM+bd}{CambriaMath}{Cambria Math 自己合成粗}
+\ccabbr[slant,bold]{CM+sb}{CambriaMath}{Cambria Math 自己合成粗斜}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{C}{Cambria}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/native-cambria}：\verb|native-style|，公式字体 Cambria Math、正文 Cambria，\verb|\mathit|、\verb|\mathrm|、
+\verb|\mathbf| 都切 sym，\verb|math-style=TeX|（默认）。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/CM/1D44E}{L0/CM/1D44E}{L0/CM/0061}{L0/CM/1D41A}{L0/CM/1D482}
+\serifrow{A}{A}{L0/CM/1D434}{L0/CM/1D434}{L0/CM/0041}{L0/CM/1D400}{L0/CM/1D468}
+\serifrow{1}{1}{L0/CM/0031}{L0/CM/0031}{L0/CM/0031}{L0/CM/1D7CF}{L0/CM/0031}
+\serifrow{alpha}{α}{L0/CM/1D6FC}{L0/CM/1D6FC}{L0/CM/03B1}{L0/CM/1D736}{L0/CM/1D736}
+\serifrow{Omega}{Ω}{L0/CM/03A9}{L0/CM/1D6FA}{L0/CM/03A9}{L0/CM/1D6C0}{L0/CM/1D734}
+\serifrow{digamma}{ϝ}{L0/CM/03DD}{L0/CM/03DD}{L0/CM/03DD}{L0/CM/1D7CB}{L0/CM/03DD}
+\serifrow{aleph}{ℵ}{L0/CM/2135}{L0/CM/2135}{L0/CM/2135}{L0/CM/2135}{L0/CM/2135}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L0/CM/0416}{L1/C-B}{L1/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{L0/CM/002E}{L0/CM/002E}{L0/CM/002E}{L0/CM/002E}{L0/CM/002E}
+\end{seriftable}
+\medskip
+\begin{seriftable}[附：小写西里尔]
+\serifrow{zhe}{ж}{L1/C-I}{L1/C-I}{L0/CM/0436}{L1/C-B}{L1/C-BI}
+\serifrow{cyr-te}{т}{L1/C-I}{L1/C-I}{L0/CM/0442}{L1/C-B}{L1/C-BI}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item unicode-math 出了字的格子全照上游（Ω 裸打正体、$ϝ$ $\aleph$ 普通字重、\verb|\mathbf|$\{ϝ\}$ 是 Cambria Math 的粗体
+  digamma 码位……），跟纯 unicode-math 逐格相同。
+\item \textbf{西里尔}：Cambria Math 自己有，但纯 unicode-math 不认识西里尔，把它分给 LaTeX 的 cmmi10，整个缺字。开关打开后补回来：
+  \verb|\mathrm| 要正体，首选字体（公式字体）自己有就用它（表里记 L0，因为是层 0 字体自己的字；纯 unicode-math 这格是缺字）；
+  裸打、\verb|\mathit| 斜，用衬线搭档 Cambria 的真斜体；\verb|\mathbf|、\verb|\mathbfit| 用 Cambria 真粗 / 真粗斜。
+\item 切罗基 Cambria 两家都没有，落兜底 NewCM 对应字面。
+\end{enumerate}
+\end{document}

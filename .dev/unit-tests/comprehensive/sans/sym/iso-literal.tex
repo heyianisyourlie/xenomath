@@ -1,0 +1,48 @@
+% sans/sym/iso-literal —— sym 下 \mathsf / \mathbfsf 不看 sans-style=（2026-11-03 用户定"严格贴合语义"）。
+% 公式字体 Cambria Math。前半 math-style=ISO（sans-style=italic），后半切 sans-style=literal 并直接输入斜体字母。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[math-style=ISO]{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\input{../_sans-common}
+
+\ccabbr{CM}{CambriaMath}{公式字体 Cambria Math}
+\ccrawface{CM}{Cambria Math}
+\ncsabbrs{表外后备 / 兜底}
+
+\begin{document}
+\textbf{sans/sym/iso-literal}：公式字体 Cambria Math，\verb|math-style=ISO|，四个 sans 命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{sanstable}[A. \texttt{sans-style=italic}（\texttt{math-style=ISO} 带来的）]
+\sansrow{a}{a}{L0/CM/1D5BA}{L0/CM/1D622}{L0/CM/1D5EE}{L0/CM/1D656}
+\sansrow{A}{A}{L0/CM/1D5A0}{L0/CM/1D608}{L0/CM/1D5D4}{L0/CM/1D63C}
+\sansrow{1}{1}{L0/CM/1D7E3}{L1/NCS-I}{L0/CM/1D7ED}{L1/NCS-BI}
+\sansrow{alpha}{α}{L2/NCS}{L2/NCS-I}{L0/CM/1D770}{L0/CM/1D7AA}
+\sansrow{Omega}{Ω}{L2/NCS}{L2/NCS-I}{L0/CM/1D76E}{L0/CM/1D7A8}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/CM}{--/CM}{--/CM}{--/CM}
+\end{sanstable}
+
+\unimathsetup{sans-style=literal}
+\medskip
+\begin{sanstable}[B. \texttt{sans-style=literal}，直接输入正体 / 斜体字母]
+\sansrow{a}{a}{L0/CM/1D5BA}{L0/CM/1D622}{L0/CM/1D5EE}{L0/CM/1D656}
+\sansrow{italic a}{𝑎}{L0/CM/1D5BA}{L0/CM/1D622}{L0/CM/1D5EE}{L0/CM/1D656}
+\sansrow{A}{A}{L0/CM/1D5A0}{L0/CM/1D608}{L0/CM/1D5D4}{L0/CM/1D63C}
+\sansrow{italic A}{𝐴}{L0/CM/1D5A0}{L0/CM/1D608}{L0/CM/1D5D4}{L0/CM/1D63C}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|sans-style=italic| 时 unicode-math 自己会把 \verb|\mathsf| / \verb|\mathbfsf| 映射到 sans 斜 / 粗 sans 斜码位；
+  本包按"\verb|\mathsf| = sans 正、\verb|\mathbfsf| = 粗 sans 正"把它们换回同一公式字体的正体码位（格子下方码位跟
+  cambria 那份一致）。表 A 跟 cambria 逐格相同。
+\item \verb|sans-style=literal| 时，直接输入的斜体字母（$𝑎$ U+1D44E、$𝐴$ U+1D434）进 \verb|\mathsf| / \verb|\mathbfsf| 也出正体
+  码位，进 \verb|\mathsfit| / \verb|\mathbfsfit| 出斜体码位——正斜只看命令，不看输入。
+\item 要 unicode-math 原样的行为（\verb|\mathsf| 跟 \verb|sans-style=| 变斜），留给以后的"一键回原生"。
+\end{enumerate}
+\end{document}

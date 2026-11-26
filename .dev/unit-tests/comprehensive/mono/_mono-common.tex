@@ -1,0 +1,44 @@
+% 等宽对照表的公共部分（2026-11-08，Phase 4a 条目 2b）：mono/sym/、mono/text/ 下各份在设好字体之后 \input{../_mono-common}。
+% 本文件不能单独编译。每份文档的结构照 ../sans/：
+%   (1) 配置说明  (2) 原始字形表（\ccrawtable）  (3) 结果表（\monorow，两列：\mathtt 与 \symtt）
+%   (4) 图例（\levellegend + \cclegend）  (5) 结论
+% 结果表每格的"级别 / 落点"标注同时就是检查项（见 ../_lib/cellcheck.tex），期望值一律编译后实测回填。
+\usepackage[margin=2cm]{geometry}
+\usepackage[scheme=plain]{ctex}
+\providecommand\cclibdir{../../_lib}   % 别的目录（如 register/）借用本文件时先自己 \def\cclibdir
+\input{\cclibdir/cellcheck}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6ex}
+
+% 等宽兜底 New Computer Modern Mono（10 pt Book）：各份在自己的简称之后调用，原始字形表里排在最后
+\newcommand\nctabbrs[1]{%
+  \ccabbr{NCT}{NewCMMono10-Book}{#1 NewCM Mono}
+  \ccrawface{NCT}{NewCMMono10-Book.otf}}
+
+% 统一的字符组：拉丁小写 / 大写、数字、小写 / 大写希腊、digamma、aleph、西里尔、切罗基、标点
+\newcommand\monorawrows{a/a, A/A, 1/1, alpha/α, Omega/Ω, digamma/ϝ, aleph/ℵ, Zhe/Ж, Cherokee/Ꭰ, period/.}
+
+% \begin{monotable}[<小标题>] ... \end{monotable}：两列 = \mathtt、\symtt
+\NewDocumentEnvironment{monotable}{o}
+  {\par\noindent\begin{minipage}{\linewidth}\IfValueT{#1}{\textbf{#1}\par\smallskip}%
+   \begin{tabular}{l c c}\hline
+   字符 & \texttt{\textbackslash mathtt} & \texttt{\textbackslash symtt}\\\hline}
+  {\hline\end{tabular}\end{minipage}\par}
+% \monorow{<标签>}{<字符>}{<\mathtt 格>}{<\symtt 格>}，格 = <级>/<简称>[/<码位>]
+\newcommand\monorow[4]{\texttt{#1} & \ccell{\mathtt}{#2}{#3} & \ccell{\symtt}{#2}{#4}\\[2pt]}
+
+\newcommand\rawpart{\par\medskip\textbf{(1) 候选字体原始字形}（直接用字体排，不经过本包；空白格 = 该字体没有
+  这个字。第一列是层 0 字体的普通码位（sym = 公式字体，text = 正文等宽字体）；公式字体的数学等宽码位只有拉丁字母和
+  数字，见结果表 \texttt{L0} 格下方的码位）\par\smallskip
+  \ccrawtable{\monorawrows}\par}
+\newcommand\resulthead{\par\medskip\textbf{(2) 实际结果}（每格：渲染结果、级别 + 落点简称、第 0 级的码位；这些标注
+  同时是自动检查项，编译时逐格核对）\par\smallskip}
+\newcommand\legendpart{\par\medskip\textbf{(3) 图例}\par\smallskip\levellegend\par\smallskip\cclegend\par}
+\newcommand\conclusionhead{\par\medskip\textbf{(4) 结论}\par}
+
+\newcommand\levellegend{%
+  \textbf{级别}：\texttt{L0} = 第 0 级，sym = 公式字体的数学等宽码位（只有拉丁字母和数字），text = 正文等宽字体自己有这个字；
+  \texttt{L1} = 第 1 级，公式字体家族的等宽成员（配对表内才有；只 sym）；
+  \texttt{L2} = 第 2 级，注册进等宽链的字体，最后是等宽兜底 New Computer Modern Mono；
+  \texttt{MISSING} = 查完缺字（不借衬线 / sans 字体顶替）；
+  \texttt{--} = 等宽命令不管的字符（标点等），照裸打。}

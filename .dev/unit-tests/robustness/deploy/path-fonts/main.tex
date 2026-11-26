@@ -1,0 +1,30 @@
+% E13：自包含 path= 注册（Overleaf 式部署）验证。本包不再自带默认字体链（`bundled`
+% 选项已删除），本文件改为直接演示消费文档自己该怎么做：`\registerfont` 显式
+% `[path=./notation/fonts/]` 从项目本地目录加载，不依赖 TEXMF 中央库/系统字体注册。
+% 四种罕见文字数学模式（命中 runtime noad 回调核心路径）均应正常渲染。
+% 注意：不测正文模式——正文/prose 环境本包永远不管（见 .sty 文件头范围声明），不属于
+% 本测试范围。不 \input 共享 test-preamble.tex（那份现在按名从 TEXMF 注册，会绕开本
+% 测试要验证的 path= 自包含机制），mainfont/mathfont/ctex 设置直接内联。
+% 编译约定：必须在本目录内编译（相对路径 Path=./notation/fonts/ 依赖 cwd）：
+%   cd .dev/unit-tests/robustness/deploy/path-fonts && lualatex main.tex（原 v1-stress/e-compat/e13-bundled-runtime）
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+\RequirePackage[UTF8]{ctex}
+\registerfont[serif, path=./notation/fonts/]{NotoSansCoptic-Regular.ttf}
+\registerfont[serif, path=./notation/fonts/]{NotoSansCherokee.ttf}
+\registerfont[serif, path=./notation/fonts/]{NotoSansVai-Regular.ttf}
+\registerfont[serif, path=./notation/fonts/]{NotoSansLinearA-Regular.ttf}
+\directlua{dofile("../../_lib/robustcheck.lua")
+  robust_lands{[0x3E2] = "NotoSansCoptic-Regular/0.2", [0x13A2] = "NotoSansCherokee-Regular/0.2", [0xA5D3] = "NotoSansVai-Regular/0.2", [0x10600] = "NotoSansLinearA-Regular/0.2"}}
+\begin{document}
+
+数学模式（四种罕见文字各一字符，命中 runtime noad 回调，字体来自本目录 ./notation/fonts/）：
+Coptic $Ϣ$、Cherokee $Ꭲ$、Vai $ꗓ$、线形文字A $𐘀$
+
+\end{document}

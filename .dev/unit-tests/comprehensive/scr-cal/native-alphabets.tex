@@ -1,0 +1,61 @@
+% scr-cal/native-alphabets —— native-style 下的字母表命令（2026-11-08）：\mathscr / \mathcal / \mathfrak / \mathbb / \mathtt / \symtt。
+% 开关打开后本包不给 \mathscr / \mathcal 设默认字体（上游原样：都用公式字体的花体码位）。字母表收的字照上游；不收的字
+% 上游等同裸打，按裸打补（plan Q1 细节二）；\mathtt 上游默认 text、\symtt sym，缺字走等宽链（2026-11-08 条目 2b，以前
+% text 按正文路线补衬线正体、\symtt 当裸打补斜）；中途切 mathtt=sym。
+% 跟 alphabets（默认模式）对照。selfcheck.py 另做跟纯 unicode-math 的逐格核对。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\input{_alphabets-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR-I}{LMRoman10-Italic}{公式字体的搭档 LM Roman 斜}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr{LMT}{LMMono10-Regular}{正文等宽 LM Mono}
+\ccabbr{NCT}{NewCMMono10-Book}{等宽兜底 NewCM Mono}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMT}{lmmono10-regular.otf}
+\ncabbrs{兜底}
+\ccrawface{NCT}{NewCMMono10-Book.otf}
+
+\begin{document}
+\textbf{scr-cal/native-alphabets}：\verb|native-style|，公式字体 Latin Modern Math，\verb|\mathscr|、\verb|\mathcal| 是上游原样，
+\verb|mathtt=text|（上游默认）。
+
+\rawpart
+\resulthead
+\begin{alphatable}
+\alpharow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/1D51E}{L0/LMM/1D552}{L0/LMT/0061}{L0/LMM/1D68A}
+\alpharow{A}{A}{L0/LMM/1D49C}{L0/LMM/1D49C}{L0/LMM/1D504}{L0/LMM/1D538}{L0/LMT/0041}{L0/LMM/1D670}
+\alpharow{1}{1}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/1D7D9}{L0/LMT/0031}{L0/LMM/1D7F7}
+\alpharow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L2/NCT}{L0/LMM/1D6FC}
+\alpharow{Omega}{Ω}{L0/LMM/03A9}{L0/LMM/03A9}{L0/LMM/03A9}{L0/LMM/03A9}{L0/LMT/03A9}{L0/LMM/03A9}
+\alpharow{digamma}{ϝ}{L2/NC}{L2/NC}{L2/NC}{L2/NC}{L2/NCT}{L2/NC}
+\alpharow{aleph}{ℵ}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L2/MISSING}{L0/LMM/2135}
+\alpharow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NCT}{L2/NCT}
+\alpharow{zhe}{ж}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NCT}{L2/NCT}
+\alpharow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/NC-I}{L2/MISSING}{L2/MISSING}
+\end{alphatable}
+\medskip
+\unimathsetup{mathtt=sym}
+\begin{tttable}[中途切 \texttt{mathtt=sym}]
+\ttrow{a}{a}{L0/LMM/1D68A}
+\ttrow{alpha}{α}{L0/LMM/1D6FC}
+\ttrow{Zhe}{Ж}{L2/NCT}
+\end{tttable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item unicode-math 出了字的格子全照上游（selfcheck 另跟纯 unicode-math 逐格比过）：\verb|\mathscr|、\verb|\mathcal| 都是公式字体的花体码位
+  （LM Math 没有小写花体，上游给的是斜体 $a$），字母表不收的 $\alpha$、$\Omega$、$\aleph$、数字照裸打（\verb|math-style=TeX|：$\Omega$ 正）。
+  默认模式下 \verb|\mathscr| 是 STIX、\verb|\mathcal| 是经典 cmsy，见 alphabets。
+\item \textbf{\texttt{\textbackslash mathscr}、\texttt{\textbackslash mathcal}、\texttt{\textbackslash mathfrak}、\texttt{\textbackslash mathbb}
+  不收、上游缺字的字按裸打补}：西里尔、切罗基补斜体（拉丁裸打是斜体），$ϝ$ 补普通字重正体（同 serif/sym/native 裸打）。
+\item \verb|\mathtt|（text，正文等宽 LM Mono）：缺字走等宽链（2026-11-08 条目 2b 起；以前按正文路线补衬线正体）——$\alpha$ 西里尔 $ϝ$ 由兜底
+  NewCM Mono 补，$\aleph$、切罗基缺字。
+\item \verb|\symtt|：上游不认识的西里尔、切罗基按"拉丁字母在 \verb|\symtt| 里的样子"= 等宽正体，走等宽链（以前当裸打补斜体），切罗基等宽链里
+  没有、缺字；$ϝ$ 是上游认识、没有样式码位的字，照旧补正体普通字重。见 mono/sym/native。
+\item 中途切 \verb|mathtt=sym|：\verb|\mathtt| 跟 \verb|\symtt| 一列相同。
+\end{enumerate}
+\end{document}

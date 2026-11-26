@@ -1,0 +1,80 @@
+% serif/text/lmroman —— 默认配置（不设字体）：正文字体 X = LM Roman（经典 NFSS 家族 lmr），公式字体 LM Math。原 bfit/b12：\mathbf /
+% \mathbfit 的 text 路线要用 LM Roman 的真粗（bx），不是半粗 Demi（b）。
+% 四个命令都切 text（\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text}）；裸打列不受开关影响。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+
+\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text}
+\input{../_serif-common}
+
+\ccabbr{LMR}{LMRoman10-Regular}{LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccabbr{LMM}{LatinModernMath-Regular}{Latin Modern Math}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{Latin Modern Math 合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{Latin Modern Math 合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{Latin Modern Math 合成粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ccrawface{LMR-I}{lmroman10-italic.otf}
+\ccrawface{LMR-B}{lmroman10-bold.otf}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/text/lmroman}：正文字体 LM Roman（默认），公式字体 LM Math，四个命令都是 text。
+\directlua{
+  local R = xenomath.bfit_roles.text
+  cellcheck.face("X real bold italic", R.x_bi, "LMRoman10-BoldItalic", false, false)
+  cellcheck.face("X real bold + fake slant", R.x_bfs, "LMRoman10-Bold", true, false)
+  cellcheck.face("mathbf text primary real bold",
+    xenomath.mathrm_profiles.text and xenomath.mathrm_profiles.text.bf_primary_realbold,
+    "LMRoman10-Bold", false, false)}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMR-I/0061}{L0/LMR/0061}{L0/LMR-B/0061}{L0/LMR-BI/0061}
+\serifrow{A}{A}{L0/LMM/1D434}{L0/LMR-I/0041}{L0/LMR/0041}{L0/LMR-B/0041}{L0/LMR-BI/0041}
+\serifrow{1}{1}{L0/LMM/0031}{L0/LMR-I/0031}{L0/LMR/0031}{L0/LMR-B/0031}{L0/LMR-BI/0031}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L1/LMM/1D6FC}{L1/LMM/03B1}{L1/LMM/1D6C2}{L1/LMM/1D736}
+\serifrow{Omega}{Ω}{L1/LMR-I}{L0/LMR-I/03A9}{L0/LMR/03A9}{L0/LMR-B/03A9}{L0/LMR-BI/03A9}
+\serifrow{digamma}{ϝ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/LMM+sl}{L1/LMM}{L1/LMM+bd}{L1/LMM+sb}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+\medskip
+\begin{seriftable}[附：特殊字符（Phase 4b 批 5b）]
+\serifrow{dotlessi}{ı}{L0/LMM/1D6A4}{L0/LMR-I/0131}{L0/LMR/0131}{L0/LMR-B/0131}{L0/LMR-BI/0131}
+\serifrow{dotlessj}{ȷ}{L0/LMM/1D6A5}{L0/LMR-I/0237}{L0/LMR/0237}{L0/LMR-B/0237}{L0/LMR-BI/0237}
+\serifrow{imath}{\imath}{L0/LMM/1D6A4}{L0/LMR-I/0131}{L0/LMR/0131}{L0/LMR-B/0131}{L0/LMR-BI/0131}
+\serifrow{eth}{ð}{L1/LMR-I}{L0/LMR-I/00F0}{L0/LMR/00F0}{L0/LMR-B/00F0}{L0/LMR-BI/00F0}
+\serifrow{hslash}{ℏ}{L0/LMM/210F}{L1/LMM}{L1/LMM}{L1/LMM+bd}{L1/LMM+bd}
+\serifrow{partial}{∂}{L0/LMM/1D715}{L1/LMM}{L1/LMM}{L1/LMM}{L1/LMM}
+\serifrow{nabla}{∇}{L0/LMM/2207}{L1/LMM}{L1/LMM}{L1/LMM}{L1/LMM}
+\serifrow{epsilon}{ϵ}{L0/LMM/1D716}{L1/LMM}{L1/LMM}{L1/LMM}{L1/LMM}
+\serifrow{phi}{ϕ}{L0/LMM/1D719}{L1/LMM}{L1/LMM}{L1/LMM}{L1/LMM}
+\serifrow{backepsilon}{϶}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item text 下四个命令的层 0 是正文字体 LM Roman 自己的字面：拉丁、数字、$\Omega$ 直接用（\verb|\mathit| 的数字也有，
+  不像 sym 那样缺码位）。\verb|\mathbf|、\verb|\mathbfit| 用的是 LM Roman 的真粗 Bold（\verb|bx|），不是半粗 Demi
+  （原 \verb|bfit/b12|；字面检查见文首）。
+\item LM Roman 没有小写希腊，第 1 级是它的数学搭档 LM Math：\verb|\mathit| 用斜体码位、\verb|\mathbfit| 用粗斜码位、
+  \verb|\mathrm| 用普通码位（格子下方是实际码位）。
+\item \texttt{\textbackslash mathbf\{}$\alpha$\texttt{\}} 用 LM Math 自带的粗正码位 U+1D6C2（第 1 级，算真粗，排在合成粗前面；
+  2026-11-03 起，之前是普通 $\alpha$ 加合成粗）。
+\item $\aleph$：LM Roman 没有，LM Math 有正体，斜 / 粗 / 粗斜在它上面合成（第 1 级）。$ϝ$、西里尔、切罗基两家都没有，落兜底
+  New Computer Modern（第 2 级）。
+\item 裸打列不受开关影响，跟 \verb|serif/sym/lm| 的裸打列相同；标点不管。
+\item 特殊字符附表：$\imath$ / ı / ȷ 在 text 路线下还原成 U+0131 / U+0237，直接取 LM Roman 四个真字面；$\hbar$ 当固有斜体固定符号，\verb|\mathit| 不加斜、\verb|\mathbf| / \verb|\mathbfit| 仅加粗；$\partial$ / $\nabla$ / $\epsilon$ / $\phi$ 由搭档 LM Math 补对应样式；$\backepsilon$ 为 \verb|\mathord| 符号、不跟正文路线换族，留在公式字体（LM Math 没有）；
+  正文路线 \verb|\mathbf| 现在有自己的样式标记（2026-11-15），走粗体链落 \texttt{NC-B}（以前当裸打落斜体 \texttt{NC-I}）。
+\end{enumerate}
+\end{document}

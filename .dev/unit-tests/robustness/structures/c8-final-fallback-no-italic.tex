@@ -1,0 +1,21 @@
+% C8 最终兜底换成没有真斜体的字体时，旧兜底的真斜体档一并换掉（2026-11-22 task-026 引擎冷审第八轮，Claude 报、委托方修）：
+% \registerfont[final-fallback, serif, fakeslant=0.2]{Libertinus Serif}（用户要合成斜）。以前只有正体 / 粗体 / 合成斜几档被替换，
+% 真斜体档还是默认兜底 NewCM 的，裸打 ж 与 \mathit{ж} 仍落 NewCM10-BookItalic。
+% 判据（按出现顺序）：ж、\mathit{ж} 落 Libertinus Serif 合成斜 0.2，\mathrm{ж} 落 Libertinus Serif 正体、\mathbf{ж} 落 Libertinus Serif Bold；
+% 全文没有 NewCM10-BookItalic；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+\registerfont[final-fallback, serif, fakeslant=0.2]{Libertinus Serif}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_sequence{{0x436, "LibertinusSerif-Regular/0.2"}, {0x436, "LibertinusSerif-Regular/0.2"},
+    {0x436, "LibertinusSerif-Regular/0"}, {0x436, "LibertinusSerif-Bold"}}
+  robust_avoids{"NewCM10-BookItalic"}}
+\begin{document}
+\pagestyle{empty}
+$ж\quad\mathit{ж}\quad\mathrm{ж}\quad\mathbf{ж}$
+\end{document}

@@ -1,0 +1,72 @@
+% sans/text/range-script —— 正文路线不吃 range（2026-11-16 Phase 4c 批 2b）：
+%   - 四个 sans 命令全部切 text（mathsf=text, mathsfit=text, mathbfsf=text, mathbfsfit=text），
+%     正文 sans 字体 = 默认 Latin Modern Sans，公式字体 LM Math；
+%   - range=sf/{"0400-"04FF} 交 Cambria（= 四个单样式前缀一起写）：range 只作用于 sym 路线，四个 text 命令
+%     跟没写 range 的 sans/text/lmsans 完全一致，Ж 落 sans 兜底 NewCM Sans；
+%   - 附表：\sym... 写法永远 sym，因此仍然按前缀走 range（\symsfup{Ж} 用 Cambria）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=sf/{"0400-"04FF}]{Cambria}
+\unimathsetup{mathsf=text, mathsfit=text, mathbfsf=text, mathbfsfit=text}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{正文 sans 字体 LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{LMS-B}{LMSans10-Bold}{LM Sans 粗}
+\ccabbr{LMS-BI}{LMSans10-BoldOblique}{LM Sans 粗斜}
+\ccabbr{C}{Cambria}{range 字体 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ccrawface{C}{Cambria}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{sans/text/range-script}：四个 sans 命令全部切 text，\verb|range=sf/{"0400-"04FF}| 交 Cambria。
+正文路线（\verb|mathsf=text| 等）走的是正文字体，跟 range 无关，结果应与 \verb|sans/text/lmsans| 完全一致。
+% range 记了四个样式，但四个 text 命令都不用它 —— 附表里的 \sym... 才用
+\directlua{
+  local r
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.prefixed_ranges and t.prefixed_ranges.sfup then r = t end
+  end
+  cellcheck.assert(r ~= nil and r.classes.sf_up and r.classes.sf_it and r.classes.sf_bfup
+    and r.classes.sf_bfit, "range=sf/... records all four sans styles")}
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/LMS/0061}{L0/LMS-I/0061}{L0/LMS-B/0061}{L0/LMS-BI/0061}
+\sansrow{A}{A}{L0/LMS/0041}{L0/LMS-I/0041}{L0/LMS-B/0041}{L0/LMS-BI/0041}
+\sansrow{1}{1}{L0/LMS/0031}{L0/LMS-I/0031}{L0/LMS-B/0031}{L0/LMS-BI/0031}
+\sansrow{alpha}{α}{L2/NCS}{L2/NCS-I}{L1/LMM/1D770}{L1/LMM/1D7AA}
+\sansrow{Omega}{Ω}{L0/LMS/03A9}{L0/LMS-I/03A9}{L0/LMS-B/03A9}{L0/LMS-BI/03A9}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\medskip
+\begin{tabular}{l c c c c}\hline
+字符 & \texttt{\textbackslash symsfup} & \texttt{\textbackslash symsfit}
+    & \texttt{\textbackslash symbfsfup} & \texttt{\textbackslash symbfsfit}\\\hline
+\texttt{Zhe} & \ccell{\symsfup}{Ж}{L0/C/0416} & \ccell{\symsfit}{Ж}{L1/C-I}
+  & \ccell{\symbfsfup}{Ж}{L1/C-B} & \ccell{\symbfsfit}{Ж}{L1/C-BI}\\[2pt]
+\hline\end{tabular}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 四个 text 命令（\verb|\mathsf| / \verb|\mathsfit| / \verb|\mathbfsf| / \verb|\mathbfsfit|）完全不受
+  \verb|range=sf/{"0400-"04FF}| 影响：$Ж$ 落 sans 兜底 NewCM Sans，其余格与 \verb|sans/text/lmsans| 一模一样
+  （正文路线走正文字体的四个字面，range 只管公式字体那一套）。
+\item 附表里的 \verb|\sym...| 写法永远走 sym，因此四个样式都按前缀生效：\verb|\symsfup| 的 $Ж$ 用 Cambria 正体，
+  \verb|\symsfit| / \verb|\symbfsfup| / \verb|\symbfsfit| 分别用 Cambria 的斜 / 粗 / 粗斜字面（\verb|sf/| 是四个
+  单样式前缀一起写）。
+\end{enumerate}
+\end{document}

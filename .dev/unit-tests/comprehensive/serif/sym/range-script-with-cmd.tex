@@ -1,0 +1,18 @@
+% serif/sym/range-script-with-cmd —— range= 里文字名与 \sqrt 混写（2026-11-21 task-021 引擎冷审第三轮，Antigravity 报、委托方修）。
+% 文字名展开时以前把子项原样交 \luaescapestring，\sqrt（\@ifnextchar）被展开、条件判断错位，导言区 "Incomplete \iffalse" 停机。
+% 判据：编译通过；α（Greek）、√（\sqrt）都落 Cambria Math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range={Greek,\sqrt}]{Cambria Math}
+\directlua{dofile("../../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x1D6FC, "CambriaMath", "bare alpha from range=Greek next to a command"},
+  {0x221A, "CambriaMath", "sqrt sign from range=sqrt next to a script name (preamble used to stop)"},
+}}
+\begin{document}
+\pagestyle{empty}
+\(\alpha + \sqrt{y}\)
+\end{document}

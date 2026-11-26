@@ -1,0 +1,20 @@
+% B3 定界符：\left\right 含后备字符、双括号 ⟦⟧ 归属排查、\big 尺寸变体。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x3DD] = "NotoSerif-Italic", [0x3E8] = "NewCM10-BookItalic", [0x442] = "NotoSerif-Italic", [0x13A2] = "NewCM10-BookItalic", [0x2C80] = "NewCM10-BookItalic", [0xA5D3] = "NotoSansVai-Regular/0.2", [0x10600] = "NotoSansLinearA-Regular/0.2"}}
+\begin{document}
+定界符含后备字符: $\left(Ꭲ + ꗓ\right) \qquad \left[т, Ϩ\right] \qquad
+\left\{𐘀\right\} \qquad \left\langle Ⲁ \right\rangle \qquad \left\Vert ϝ \right\Vert$
+
+\verb|\big|系列尺寸变体: $\big(Ꭲ\big) \; \Big(ꗓ\Big) \; \bigg(Ϩ\bigg) \; \Bigg(𐘀\Bigg)$
+
+双括号 ⟦⟧（U+27E6/27E7，查明谁渲染）: $⟦x⟧=\mathrm{m}$
+
+双括号含后备字符: $⟦Ꭲ⟧ = 1$
+
+跑动指标 + 双括号（笔记原式）: $\texttt{\#}⟦\mathrm{photons}⟧ = 1000$
+\end{document}

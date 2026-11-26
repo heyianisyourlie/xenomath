@@ -1,38 +1,88 @@
-% Overriding the default \mathscr/\mathcal. Compile with LuaLaTeX.
-% xenomath defaults \mathscr to STIX and \mathcal to classic Computer
-% Modern as a convenience — both are ordinary unicode-math/NFSS
-% declarations with no dedicated on/off switch. Redeclaring them after
-% loading the package simply wins (last declaration wins), which is the
-% only override mechanism you need.
+% xenomath example: replacing the default \mathscr and \mathcal
+%
+% xenomath gives \mathscr a default font (STIX) and \mathcal another (the
+% classic Computer Modern cmsy, A-Z only). Both are ordinary declarations:
+% declare your own and it wins. This file replaces them with XITS Math
+% (a different script design) and Euler Script (AMS fonts).
+%
+% Fonts: all from the TeX distribution (Latin Modern, XITS, AMS Euler,
+% New Computer Modern for the labels and the default fallback).
+% Compile with: lualatex main.tex
 \documentclass{article}
 \usepackage{fontspec}
 \usepackage{unicode-math}
-% xenomath must be loaded before \setmathfont: it hooks unicode-math's
-% internal font-setting function to auto-register the math font for layer1
-% fallback (real italic first, FakeSlant clone second).
-\usepackage{xenomath}
+\usepackage{xenomath}       % must come before the first \setmathfont
 \setmainfont{Latin Modern Roman}
 \setmathfont{Latin Modern Math}
 
-% Bring your own \mathscr (here: whatever Latin Modern Math itself has,
-% i.e. none of xenomath's STIX patch) and \mathcal (AMS Euler Script,
-% ships with amsfonts — always available, unlike STIX). Declared after
-% loading xenomath, so these win over its STIX/Computer Modern defaults:
-\setmathfont[range=\mathscr]{Latin Modern Math}
+% The code labels print characters that Latin Modern Mono does not have.
+% This fallback is only for the labels; it has nothing to do with xenomath.
+\directlua{luaotfload.add_fallback("exlabels", {
+  "NewCM10-Book.otf:mode=node;"
+})}
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=exlabels}]
+
+% Two ways to take over a default, one per command.
+% 1. A range font for the script alphabet (see §6 of doc/manual.md):
+\setmathfont[range=\mathscr]{XITS Math}
+% 2. A classic math alphabet declaration. Euler Script ships with amsfonts,
+%    so it is always present, unlike STIX or XITS:
 \DeclareMathAlphabet{\mathcal}{U}{eus}{m}{n}
 
 \begin{document}
+\sloppy
 
-Redeclared after loading xenomath, \verb|\mathscr|/\verb|\mathcal| are
-exactly as declared above instead of its own STIX/Computer Modern defaults:
+\section*{Overriding the defaults}
 
-\[
-  \mathscr{A}\mathscr{B} \qquad \mathcal{A}\mathcal{B}
-\]
+xenomath sets \verb|\mathscr| to STIX and \verb|\mathcal| to the classic
+Computer Modern \texttt{cmsy}, whose calligraphic shapes exist for A--Z only.
+Neither default is a switch: you replace it by declaring your own, as here.
+The declarations above are made after \texttt{xenomath} is loaded, so the last
+declaration wins.
 
-The rare-script fallback chain (registered separately with
-\verb|\registerfont|, see examples/cambria and examples/bundled-overleaf)
-is completely unaffected by this — it still works the same way it does
-everywhere else.
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\hline
+Input & Result \\
+\hline
+\verb|\mathscr{ABCDEFG}| & $\mathscr{ABCDEFG}$ \\
+\verb|\mathcal{ABCDEFG}| & $\mathcal{ABCDEFG}$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent
+The script letters come from XITS Math, which replaces STIX for
+\verb|\mathscr|. The calligraphic letters come from Euler Script
+(\texttt{eusm}), which replaces \texttt{cmsy} for \verb|\mathcal|. Both are
+level-independent conveniences: they have nothing to do with the fallback
+search.
+
+\section*{What still works}
+
+The fallback chain is untouched by these declarations. Cyrillic, Coptic and
+Cherokee letters still come from the default final fallback, in the style the
+command asks for:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\hline
+Input & Result \\
+\hline
+\verb|т|          & $т$ \\
+\verb|\mathbf{т}| & $\mathbf{т}$ \\
+\verb|ϣ|          & $ϣ$ \\
+\verb|Ꭲ|          & $Ꭲ$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent
+Replace the command itself and that also counts as an override: loading
+\texttt{euscript} with its \texttt{[mathcal]} option, or redefining
+\verb|\mathcal| with \verb|\renewcommand|, makes xenomath leave
+\verb|\mathcal| alone. The rule is that the package only fills in a default
+while the command is still unicode-math's own. See §6 of
+\texttt{doc/manual.md}.
 
 \end{document}

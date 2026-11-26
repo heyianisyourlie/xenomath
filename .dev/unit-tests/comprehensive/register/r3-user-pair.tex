@@ -1,0 +1,49 @@
+% register/r3-user-pair —— 用户指定公式字体的衬线搭档：\setcompanion{Cambria}（2026-11-08 Phase 4a 条目 4 起；以前是
+% \addmathrmcompanion{latinmodern-math.otf}{Cambria}，已删）。公式字体按文件名给 latinmodern-math.otf，内建表按家族名本会给
+% LM Roman；用户指定的优先，衬线搭档就是 Cambria。原 anchor/a8。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{latinmodern-math.otf}
+\setcompanion{Cambria}
+\def\cclibdir{../_lib}
+\input{../serif/_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccabbr{C}{Cambria}{Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ccrawface{C}{Cambria}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{register/r3-user-pair}：\verb|\setmathfont{latinmodern-math.otf}|，\verb|\setcompanion{Cambria}|；四个命令都是 sym。
+\directlua{
+  local I = xenomath
+  cellcheck.role("sym sibling from \\setcompanion", I.sibling_realitalic_fam, "Cambria")
+  cellcheck.role("sym mathrm companion from \\setcompanion", I.mathrm_profiles.math.companion, "Cambria")
+  cellcheck.role("text mathrm companion untouched (built-in table)", I.mathrm_profiles.text.companion, "Latin Modern Math")}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{1}{1}{L0/LMM/0031}{L1/C-I}{L0/LMM/0031}{L0/LMM/1D7CF}{L1/C-BI}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\serifrow{Omega}{Ω}{L1/C-I}{L1/C-I}{L0/LMM/03A9}{L0/LMM/1D6C0}{L1/C-BI}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/LMM+sl}{L0/LMM/2135}{L1/LMM+bd}{L1/LMM+sb}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L1/C}{L1/C-B}{L1/C-BI}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 公式字体按文件名给，内建配对表按家族名本会给 LM Roman；用户用 \verb|\setcompanion{Cambria}| 指定了 Cambria，衬线搭档就是
+  Cambria（角色检查见文首；text 路线的搭档不受影响，仍是内建表的 LM Math）。导言区写在 \verb|\setmathfont| 前后都一样。
+\item 所以数字的 \verb|\mathit| / \verb|\mathbfit|、大写希腊的斜体格、西里尔（LM Math 没有）都由 Cambria 补（第 1 级）。
+\end{enumerate}
+\end{document}

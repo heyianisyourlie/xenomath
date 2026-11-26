@@ -1,0 +1,42 @@
+% G1 \registerfont 注册规则（2026-11-02，Phase 4a 条目 2-1，design-principles §6"注册规则"）：每种写法
+% 进衬线链 / sans 链的哪一边，按字体自己的家族名查（双向表 / Noto 规律 / 单表 / 字体自报 OS/2）。
+% 两条链在这一步还只有衬线链有读者：sans 链只登记，2-5 起才用。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\directlua{dofile("../_lib/anchorcheck.lua")}
+\directlua{dofile("chaincheck.lua")}
+\directlua{expect_final("default serif final = NewCM", "serif", "NewComputerModern", "NewCM10-BookItalic")}
+\directlua{expect_final("default sans final = NewCM Sans", "sans", "NewComputerModern Sans", "NewCMSans10-BookOblique")}
+\registerfont{Noto Serif}
+\directlua{expect_sides("Noto Serif (Noto rule)", "Noto Serif", true, false)}
+\directlua{expect_sides("Noto Sans (counterpart of Noto Serif)", "Noto Sans", false, true)}
+\registerfont{Noto Sans Vai}
+\directlua{expect_sides("Noto Sans Vai (no Noto Serif Vai)", "Noto Sans Vai", false, true)}
+\registerfont{Gadugi}
+\directlua{expect_sides("Gadugi (OS/2 says sans)", "Gadugi", false, true)}
+\registerfont{Cambria}
+\directlua{expect_sides("Cambria (OS/2 says serif)", "Cambria", true, false)}
+\registerfont{STIX Two Text}
+\directlua{expect_sides("STIX Two Text (single serif table)", "STIX Two Text", true, false)}
+\registerfont[fakeslant=0.3]{DejaVu}
+\directlua{expect_sides("DejaVu Serif (umbrella)", "DejaVu Serif", true, false)}
+\directlua{expect_sides("DejaVu Sans (umbrella)", "DejaVu Sans", false, true)}
+\directlua{expect_slant("fakeslant=0.3 reaches DejaVu Sans too", "DejaVu Sans", 300)}
+\registerfont[serif]{Ebrima}
+\directlua{expect_sides("[serif]{Ebrima}", "Ebrima", true, false)}
+\registerfont[sans,serif]{Segoe UI Symbol}
+\directlua{expect_sides("[sans,serif]{Segoe UI Symbol}", "Segoe UI Symbol", true, true)}
+\registerfont[path=../../robustness/deploy/path-fonts/notation/fonts/]{NotoSansCherokee.ttf}
+\directlua{expect_sides("path= file classified by its own family name", "Noto Sans Cherokee", false, true)}
+\registerfont[final-fallback, sans]{None}
+\directlua{expect_final("[final-fallback, sans]{None} clears sans only", "sans", nil)}
+\directlua{expect_final("... serif final kept", "serif", "NewComputerModern", "NewCM10-BookItalic")}
+% 裸打切罗基：Gadugi / Noto Sans Cherokee 都只在 sans 链，衬线链里只有最终兜底 NewCM 有切罗基
+\directlua{anchor_expect_glyphs{
+  {0x13A0, "NewCM10-BookItalic", "bare cherokee: sans-only registrations not borrowed"},
+}}
+\begin{document}
+\(Ꭰ\)
+\end{document}

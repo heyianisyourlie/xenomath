@@ -1,0 +1,20 @@
+% E10：钩子共存——luatexbase 对 pre_mlist_to_hlist_filter 允许多注册。本包挂 "xenomath"
+% 命名回调；此处再挂一个独立的诊断回调（只计数、不改动节点），验证两者互不干扰、都能触发。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查）：诊断回调触发过；Ꭲ 照常落后备字体（本包回调也在工作）；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{
+  dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x13A2] = "NewCM10-BookItalic"}
+  e10_hook_count = 0
+  luatexbase.add_to_callback("pre_mlist_to_hlist_filter", function(mlist, style, penalties)
+    e10_hook_count = e10_hook_count + 1
+    return mlist
+  end, "e10.diagnostic")
+}
+\begin{document}
+$Ꭲ = 1$
+\directlua{robust_expect(e10_hook_count > 0, "diagnostic pre_mlist_to_hlist_filter callback fired " .. e10_hook_count .. " time(s)")}
+\end{document}

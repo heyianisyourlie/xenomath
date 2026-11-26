@@ -1,0 +1,62 @@
+% sans/sym/cambria —— sans 四件套 sym，公式字体 Cambria Math（不在配对表里：sans 搭档位置放表外后备 NewCM Sans）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\input{../_sans-common}
+
+\ccabbr{CM}{CambriaMath}{公式字体 Cambria Math}
+\ccrawface{CM}{Cambria Math}
+\ncsabbrs{表外后备 / 兜底}
+
+\begin{document}
+\textbf{sans/sym/cambria}：公式字体 Cambria Math，四个 sans 命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/CM/1D5BA}{L0/CM/1D622}{L0/CM/1D5EE}{L0/CM/1D656}
+\sansrow{A}{A}{L0/CM/1D5A0}{L0/CM/1D608}{L0/CM/1D5D4}{L0/CM/1D63C}
+\sansrow{1}{1}{L0/CM/1D7E3}{L1/NCS-I}{L0/CM/1D7ED}{L1/NCS-BI}
+\sansrow{alpha}{α}{L2/NCS}{L2/NCS-I}{L0/CM/1D770}{L0/CM/1D7AA}
+\sansrow{Omega}{Ω}{L2/NCS}{L2/NCS-I}{L0/CM/1D76E}{L0/CM/1D7A8}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/CM}{--/CM}{--/CM}{--/CM}
+\end{sanstable}
+\medskip
+\begin{sanstable}[附：小写、unicode-math 认识但没有样式码位的字]
+\sansrow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\end{sanstable}
+\medskip
+\begin{sanstable}[附：特殊字符（Phase 4b 批 5b，含批 2 未加的 $\beth$ $\gimel$ $\daleth$）]
+\sansrow{dotlessi}{ı}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{dotlessj}{ȷ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{imath}{\imath}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{beth}{ℶ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\sansrow{gimel}{ℷ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\sansrow{daleth}{ℸ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\sansrow{partial}{∂}{L0/CM/1D715}{L0/CM/1D715}{L0/CM/1D789}{L0/CM/1D7C3}
+\sansrow{nabla}{∇}{L0/CM/2207}{L0/CM/2207}{L0/CM/1D76F}{L0/CM/1D7A9}
+\sansrow{hslash}{ℏ}{L0/CM/210F}{L0/CM/210F}{L0/CM/210F}{L0/CM/210F}
+\sansrow{backepsilon}{϶}{L0/CM/03F6}{L0/CM/03F6}{L0/CM/03F6}{L0/CM/03F6}
+\sansrow{epsilon}{ϵ}{L2/NCS}{L2/NCS-I}{L0/CM/1D78A}{L0/CM/1D7C4}
+\sansrow{phi}{ϕ}{L2/NCS}{L2/NCS-I}{L0/CM/1D78D}{L0/CM/1D7C7}
+\sansrow{eth}{ð}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item Cambria Math 不在配对表里，没有真 sans 搭档；搭档位置放表外后备 NewCM Sans。后备\textbf{只给 Cambria Math 自己
+  有的字补样式}：Cambria Math 有 sans 正 1、粗 sans 1，所以 \verb|\mathsfit{1}|、\verb|\mathbfsfit{1}| 由后备的真斜、
+  真粗斜补（第 1 级）。
+\item $\alpha$、$\Omega$ 在 \verb|\mathsf| / \verb|\mathsfit| 下没有码位，Cambria Math 等于没有这个字，后备不放行，
+  去第 2 级兜底——兜底恰好也是 NewCM Sans，所以字体跟第 1 级的格子一样，级别不同。级别不同的证据见
+  cambria-nobackup：去掉后备后，1 改由 Cambria Math 自己合成斜，$\alpha$ 照旧是 NewCM Sans。
+\item 西里尔、切罗基 Cambria Math 都没有 sans 码位，第 2 级。
+\item 附表里的 $\aleph$：Cambria Math 只有衬线字形、没有 sans 码位，后备 NewCM Sans 也没有，sans 链查完就是\textbf{缺字}
+  （以前把 Cambria Math 的衬线 $\aleph$ 原样留在 sans 命令里）。$\beth$、$\gimel$、$\daleth$ 同理。
+\item 特殊字符附表：$\imath$ / ı / ȷ 还原成 U+0131 / U+0237 后同 ð、$\epsilon$、$\phi$ 进 sans 链，第 2 级落 NewCM Sans（$\epsilon$ / $\phi$ 粗与粗斜用 Cambria Math 自带 sans 码位）；$\partial$、$\nabla$、$\hbar$、$\backepsilon$ 非字母数字，留在 Cambria Math 原样（其中 \texttt{\textbackslash mathbfsf\{$\partial$\}} 用粗 sans 正 U+1D789）。
+\end{enumerate}
+\end{document}

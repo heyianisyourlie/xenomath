@@ -1,0 +1,86 @@
+% mono/sym/range-script —— 公式字体 LM Math，等宽前缀 tt/（2026-11-16 Phase 4c 批 2b）：
+%   - range=tt/{"0430-"044F} 交 Consolas：\mathtt / \symtt 的小写西里尔 а б 用 Consolas，其余不受影响；
+%   - range="0410-"0415 交 Times New Roman（不带前缀）：只管衬线，裸打 А 走 TNR Italic，\mathtt{А} 仍按
+%     公式字体那一套（等宽兜底 NewCM Mono）；
+%   - 前缀子集里只写码位时，这个字体不是等宽链的整条锚（决定 5）：\mathtt{Ω} 仍走公式字体家族的等宽成员
+%     LM Mono，不是 Consolas（Consolas 也有 Ω）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=tt/{"0430-"044F}]{Consolas}
+\setmathfont[range="0410-"0415]{Times New Roman}
+\input{../_mono-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMT}{LMMono10-Regular}{公式字体的等宽搭档 LM Mono 正}
+\ccabbr{CON}{Consolas}{range 字体 Consolas}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{不带前缀 range 的 Times New Roman 斜}
+\ccabbr{NC-I}{NewCM10-BookItalic}{衬线兜底 NewCM 斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMT}{lmmono10-regular.otf}
+\ccrawface{CON}{Consolas}
+\ccrawface{TNR-I}{Times New Roman Italic}
+\nctabbrs{兜底}
+
+\renewcommand\monorawrows{a/a, A/A, 1/1, alpha/α, Omega/Ω, A-cyr/А, a-cyr/а, be-cyr/б,
+  Cherokee/Ꭰ, period/.}
+
+\begin{document}
+\textbf{mono/sym/range-script}：公式字体 LM Math，\verb|range=tt/{"0430-"044F}| 交 Consolas，
+\verb|range="0410-"0415| 交 Times New Roman（不带前缀，只算衬线）。
+% range 记录 + 角色的断言：tt 前缀记下了、只含码位、不建衬线角色、X 是正文字体所以也不建等宽角色。
+\directlua{
+  local t
+  local function has_cp(r, pfx, target)
+    local p = r.prefixed_ranges and r.prefixed_ranges[pfx]
+    if not p then return false end
+    for _, iv in ipairs(p.cps or {}) do
+      if target >= iv[1] and target <= iv[2] then return true end
+    end
+    return false
+  end
+  for _, r in pairs(xenomath.range_anchors) do
+    if has_cp(r, "tt", 0x0430) then t = r end
+  end
+  cellcheck.assert(t ~= nil, "range=tt/{...} is recorded under the tt prefix")
+  cellcheck.assert(t and t.prefixed_ranges.tt.names == false, "the tt subset contains code points only")
+  cellcheck.assert(t and t.range_letters == false and t.companion == nil,
+    "a prefixed-only range sets no serif role (no rm companion)")
+  cellcheck.assert(t and t.mono_c_up == nil,
+    "no mono companion role is built for a text-font anchor (the range font itself is used)")}
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/LMM/1D68A}{L0/LMM/1D68A}
+\monorow{A}{A}{L0/LMM/1D670}{L0/LMM/1D670}
+\monorow{1}{1}{L0/LMM/1D7F7}{L0/LMM/1D7F7}
+\monorow{alpha}{α}{L2/NCT}{L2/NCT}
+\monorow{Omega}{Ω}{L1/LMT}{L1/LMT}
+\monorow{A-cyr}{А}{L2/NCT}{L2/NCT}
+\monorow{a-cyr}{а}{L0/CON/0430}{L0/CON/0430}
+\monorow{be-cyr}{б}{L0/CON/0431}{L0/CON/0431}
+\monorow{Cherokee}{Ꭰ}{L2/MISSING}{L2/MISSING}
+\monorow{period}{.}{--/LMM}{--/LMM}
+\end{monotable}
+\medskip
+\begin{tabular}{l c c c}\hline
+字符 & 裸打 & \texttt{\textbackslash mathtt} & \texttt{\textbackslash symtt}\\\hline
+\texttt{A-cyr} & \ccell{}{А}{L1/TNR-I} & \ccell{\mathtt}{А}{L2/NCT} & \ccell{\symtt}{А}{L2/NCT}\\[2pt]
+\texttt{a-cyr} & \ccell{}{а}{L1/NC-I} & \ccell{\mathtt}{а}{L0/CON/0430} & \ccell{\symtt}{а}{L0/CON/0430}\\[2pt]
+\hline\end{tabular}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|tt/|（$а$、$б$）让 \verb|\mathtt| / \verb|\symtt| 以 Consolas 为锚，第 0 级直接用 Consolas 的字形；
+  其余字（拉丁、数字、希腊）不受影响。文首断言确认这个前缀只含码位、没建任何衬线角色。
+\item 等宽只有正体一种样式，所以 \verb|tt/| 没有斜 / 粗那几档；后缀回退照旧（X 缺字 → 等宽注册链 → 等宽兜底）。
+\item 前缀里只写码位时这个字体不是整条等宽样式的锚（2026-11-16 批 2b 决定 5）：\verb|\mathtt{Ω}| 仍走公式字体家族的
+  等宽成员 LM Mono（第 1 级），不是 Consolas——虽然 Consolas 也有 $Ω$。
+\item 不带前缀的 range 只管衬线四种样式：\verb|range="0410-"0415| 交 Times New Roman 让裸打的 $А$ 用 TNR Italic，
+  \verb|\mathtt| 的 $А$ 仍按公式字体那一套（等宽兜底 NewCM Mono）。
+\end{enumerate}
+\end{document}

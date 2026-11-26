@@ -1,0 +1,64 @@
+% sans/text/dejavu —— sans 四件套 text，\setsansfont{DejaVu Sans}（家族总称 DejaVu 在配对表里），公式字体 LM Math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setsansfont{DejaVu Sans}
+\unimathsetup{mathsf=text, mathsfit=text, mathbfsf=text, mathbfsfit=text}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{DVS}{DejaVuSans}{正文 sans 字体 DejaVu Sans 正}
+\ccabbr{DVS-I}{DejaVuSans-Oblique}{DejaVu Sans 斜}
+\ccabbr{DVS-B}{DejaVuSans-Bold}{DejaVu Sans 粗}
+\ccabbr{DVS-BI}{DejaVuSans-BoldOblique}{DejaVu Sans 粗斜}
+\ccrawface{DVS}{DejaVuSans.ttf}
+\ccrawface{DVS-I}{DejaVuSans-Oblique.ttf}
+\ccrawface{DVS-B}{DejaVuSans-Bold.ttf}
+\ccrawface{DVS-BI}{DejaVuSans-BoldOblique.ttf}
+\ncsabbrs{兜底}
+% 反查到的数学搭档必须是同家的 TeX Gyre DejaVu Math（2026-11-03 修：以前取表里第一条 Pagella Math，它的 sans
+% 字母是 DejaVu Sans 缩 0.92，借来会小一圈）。
+\directlua{local done
+luatexbase.add_to_callback("pre_shipout_filter", function()
+  if done then return true end
+  done = true
+  local fam = xenomath.sans_roles.text.c_up
+  local f = fam and font.getfont(node.family_font(fam, 0))
+  local ps = f and f.psname
+  cellcheck.assert(ps == "TeXGyreDejaVuMath-Regular",
+    "text companion of DejaVu Sans: " .. tostring(ps) .. " (expected TeXGyreDejaVuMath-Regular)")
+  return true
+end, "dejavu-companion")}
+
+\begin{document}
+\textbf{sans/text/dejavu}：正文 sans 字体 DejaVu Sans，公式字体 Latin Modern Math，四个 sans 命令都是 text。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/DVS}{L0/DVS-I}{L0/DVS-B}{L0/DVS-BI}
+\sansrow{A}{A}{L0/DVS}{L0/DVS-I}{L0/DVS-B}{L0/DVS-BI}
+\sansrow{1}{1}{L0/DVS}{L0/DVS-I}{L0/DVS-B}{L0/DVS-BI}
+\sansrow{alpha}{α}{L0/DVS}{L0/DVS-I}{L0/DVS-B}{L0/DVS-BI}
+\sansrow{Omega}{Ω}{L0/DVS}{L0/DVS-I}{L0/DVS-B}{L0/DVS-BI}
+\sansrow{Zhe}{Ж}{L0/DVS}{L0/DVS-I}{L0/DVS-B}{L0/DVS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\medskip
+\begin{sanstable}[附：小写、unicode-math 认识但没有样式码位的字]
+\sansrow{aleph}{ℵ}{L0/DVS}{L0/DVS-I}{L0/DVS-B}{L0/DVS-BI}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item DejaVu Sans 覆盖面广，四个字面都有希腊和西里尔，除切罗基外全在第 0 级。
+\item DejaVu Sans 在 sans 配对表里，有真数学搭档，所以搭档位置不放表外后备；但搭档同样没有切罗基，切罗基去第 2 级兜底
+  NewCM Sans。跟 calibri 的结果相同，经过的路不同（表内搭档 vs 表外后备）。
+\item 搭档是同家的 TeX Gyre DejaVu Math（另查，不在表里）。表里 sans 是 DejaVu Sans 的有两条，另一条是 Pagella Math——它的
+  sans 字母是 DejaVu Sans 缩 0.92，借来会比正文 sans 小一圈。2026-11-03 以前反查取到的是它，已改。本表的字 DejaVu Sans
+  自己全有，结果表看不出区别，所以单独查搭档。
+\item 附表里的 $\aleph$：DejaVu Sans 四个字面都有，text 下第 0 级（= 正文 sans 字体自己）直接用它。
+\end{enumerate}
+\end{document}

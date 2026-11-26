@@ -1,0 +1,63 @@
+% sans/sym/range-script-bare —— 不带前缀的文字名交给**数学字体**时，sans 命令不受影响（2026-11-20 task-019 引擎冷审，
+% Antigravity 报、委托方修）：range=Latin 交 New Computer Modern Math、range=Greek 交 STIX Two Math。
+% 决定 4：不带前缀的名字只管衬线四种样子。以前交给 unicode-math 的码位里混进了 sans 数学字母区（1D5A0–1D66F、
+% 粗 sans 希腊 1D756–1D7C9），数学字体 X 自带这些码位，\mathsf{a} 一族就直接落到 X。现在 sans 四种都留在 LM Math。
+% （range 交正文字体时 X 没有数学字母区，看不出这个问题，所以这里专门交数学字体。）
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=Latin]{New Computer Modern Math}
+\setmathfont[range=Greek]{STIX Two Math}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{LMS-B}{LMSans10-Bold}{LM Sans 粗}
+\ccabbr{LMS-BI}{LMSans10-BoldOblique}{LM Sans 粗斜}
+\ccabbr{NCM}{NewCMMath-Book}{range=Latin 的 X = NewCM Math（不该出现在 sans 列）}
+\ccabbr{STX}{STIXTwoMath-Regular}{range=Greek 的 X = STIX Two Math（不该出现在 sans 列）}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ccrawface{NCM}{NewCMMath-Book.otf}
+\ccrawface{STX}{STIX Two Math}
+\ncsabbrs{兜底}
+
+\renewcommand\sansrawrows{a/a, A/A, alpha/α, Omega/Ω}
+
+\begin{document}
+\textbf{sans/sym/range-script-bare}：公式字体 LM Math，\verb|range=Latin| 交 New Computer Modern Math、
+\verb|range=Greek| 交 STIX Two Math（都是数学字体）；测不带前缀的文字名不管 sans 命令。
+\directlua{
+  local function covers(t, lo, hi)
+    for _, iv in ipairs(t.range_cps or {}) do
+      if iv[1] <= hi and iv[2] >= lo then return true end
+    end
+    return false
+  end
+  local n = 0
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.raw == "New Computer Modern Math" or t.raw == "STIX Two Math" then n = n + 1 end
+  end
+  cellcheck.assert(n == 2, "two range records (New Computer Modern Math, STIX Two Math)")
+}
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/LMM/1D5BA}{L0/LMM/1D622}{L0/LMM/1D5EE}{L0/LMM/1D656}
+\sansrow{A}{A}{L0/LMM/1D5A0}{L0/LMM/1D608}{L0/LMM/1D5D4}{L0/LMM/1D63C}
+\sansrow{alpha}{α}{L1/NCS}{L1/NCS-I}{L0/LMM/1D770}{L0/LMM/1D7AA}
+\sansrow{Omega}{Ω}{L1/LMS}{L1/LMS-I}{L0/LMM/1D76E}{L0/LMM/1D7A8}
+\end{sanstable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item sans 四种命令的拉丁、希腊都还在 LM Math（及它的 sans 搭档）：\verb|range=Latin| / \verb|range=Greek| 交给数学字体
+  也不抢 sans（决定 4）。
+\end{enumerate}
+\end{document}

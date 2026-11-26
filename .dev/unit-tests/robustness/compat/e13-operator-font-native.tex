@@ -1,0 +1,20 @@
+% E13：native-style 下的算子名（2026-11-20 task-020，同 e12 的问题；native-style 用 unicode-math 默认的 mathrm=text）。
+% 装 / 不装本包各编一遍逐字形全同：\sin、\operatorname、\DeclareMathOperator、\bmod、\lim 都只用拉丁字母（native-style 承诺照
+% unicode-math 原样）。以前装本包时算子名全落公式字体 Latin Modern Math，不装是正文字体 TeX Gyre Heros。
+% （\DeclareMathOperator 里缺字的情形不装本包会缺字、没法逐字形比，放在 e12。）
+% selfcheck-vanilla-same
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{amsmath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\setmainfont{TeX Gyre Heros}
+\setmathfont{Latin Modern Math}
+\DeclareMathOperator{\tr}{tr}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x73] = "TeXGyreHeros-Regular", [0x6E] = "TeXGyreHeros-Regular", [0x74] = "TeXGyreHeros-Regular"}}
+\begin{document}
+\pagestyle{empty}
+$\sin y + \cos y\quad \lim_{n\to\infty} a_n\quad \operatorname{argmax}_y f\quad \tr A\quad a \bmod b\quad \log\det M$
+\end{document}

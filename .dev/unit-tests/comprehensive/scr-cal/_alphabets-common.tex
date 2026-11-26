@@ -1,0 +1,28 @@
+% scr-cal/ 字母表命令对照表的公共部分（2026-11-08）：alphabets.tex / native-alphabets.tex 在设好字体之后 \input。
+% 借 ../serif/_serif-common 的格式（原始字形表、图例、结论），结果表换成字母表命令六列。本文件不能单独编译。
+\def\cclibdir{../_lib}
+\input{../serif/_serif-common}
+
+\renewcommand\serifrawrows{a/a, A/A, 1/1, alpha/α, Omega/Ω, digamma/ϝ, aleph/ℵ, Zhe/Ж, Cherokee/Ꭰ}
+
+% \alpharow{<标签>}{<字符>}{<\mathscr>}{<\mathcal>}{<\mathfrak>}{<\mathbb>}{<\mathtt>}{<\symtt>}
+\NewDocumentEnvironment{alphatable}{o}
+  {\par\noindent\begin{minipage}{\linewidth}\IfValueT{#1}{\textbf{#1}\par\smallskip}%
+   \begin{tabular}{l c c c c c c}\hline
+   字符 & \texttt{\textbackslash mathscr} & \texttt{\textbackslash mathcal} & \texttt{\textbackslash mathfrak}
+        & \texttt{\textbackslash mathbb} & \texttt{\textbackslash mathtt} & \texttt{\textbackslash symtt}\\\hline}
+  {\hline\end{tabular}\end{minipage}\par}
+\newcommand\alpharow[8]{\texttt{#1} & \ccell{\mathscr}{#2}{#3} & \ccell{\mathcal}{#2}{#4} & \ccell{\mathfrak}{#2}{#5}
+  & \ccell{\mathbb}{#2}{#6} & \ccell{\mathtt}{#2}{#7} & \ccell{\symtt}{#2}{#8}\\[2pt]}
+% 中途切 mathtt=sym 后只看 \mathtt 一列：\ttrow{<标签>}{<字符>}{<\mathtt>}
+\NewDocumentEnvironment{tttable}{o}
+  {\par\noindent\begin{minipage}{\linewidth}\IfValueT{#1}{\textbf{#1}\par\smallskip}%
+   \begin{tabular}{l c}\hline 字符 & \texttt{\textbackslash mathtt}\\\hline}
+  {\hline\end{tabular}\end{minipage}\par}
+\newcommand\ttrow[3]{\texttt{#1} & \ccell{\mathtt}{#2}{#3}\\[2pt]}
+% 只看 \mathcal 一列（2026-11-09 Phase 4b 批 1：经典 cmsy 的 A–Z 边界）：\calrow{<标签>}{<字符>}{<\mathcal>}
+\NewDocumentEnvironment{caltable}{o}
+  {\par\noindent\begin{minipage}{\linewidth}\IfValueT{#1}{\textbf{#1}\par\smallskip}%
+   \begin{tabular}{l c}\hline 字符 & \texttt{\textbackslash mathcal}\\\hline}
+  {\hline\end{tabular}\end{minipage}\par}
+\newcommand\calrow[3]{\texttt{#1} & \ccell{\mathcal}{#2}{#3}\\[2pt]}

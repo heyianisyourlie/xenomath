@@ -1,0 +1,57 @@
+% serif/sym/iso-literal —— sym 下 \mathbf 不看 bold-style=（2026-11-03 用户定"严格贴合语义"：\mathbf = 粗正）。
+% 公式字体 Cambria Math。前半 math-style=ISO（bold-style=ISO：上游给 \mathbf 粗斜码位），后半切 bold-style=literal 并
+% 直接输入数学斜体字母。原 mathbf-strict/m2、m3（期望值最初实测自 .dev/tests/mathsf-impl/z1、z2）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[math-style=ISO]{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\input{../_serif-common}
+
+\ccabbr{CM}{CambriaMath}{公式字体 Cambria Math}
+\ccabbr{C}{Cambria}{衬线搭档 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr[slant]{CM+sl}{CambriaMath}{Cambria Math 自己合成斜}
+\ccabbr[bold]{CM+bd}{CambriaMath}{Cambria Math 自己合成粗}
+\ccabbr[slant,bold]{CM+sb}{CambriaMath}{Cambria Math 自己合成粗斜}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{C}{Cambria}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/iso-literal}：公式字体 Cambria Math，\verb|math-style=ISO|，四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}[A. \texttt{math-style=ISO}（含 \texttt{bold-style=ISO}）]
+\serifrow{a}{a}{L0/CM/1D44E}{L0/CM/1D44E}{L0/CM/0061}{L0/CM/1D41A}{L0/CM/1D482}
+\serifrow{A}{A}{L0/CM/1D434}{L0/CM/1D434}{L0/CM/0041}{L0/CM/1D400}{L0/CM/1D468}
+\serifrow{1}{1}{L0/CM/0031}{L1/C-I}{L0/CM/0031}{L0/CM/1D7CF}{L1/C-BI}
+\serifrow{alpha}{α}{L0/CM/1D6FC}{L0/CM/1D6FC}{L0/CM/03B1}{L0/CM/1D6C2}{L0/CM/1D736}
+\serifrow{Omega}{Ω}{L1/C-I}{L1/C-I}{L0/CM/03A9}{L0/CM/1D6C0}{L1/C-BI}
+\serifrow{digamma}{ϝ}{L1/C-I}{L1/C-I}{L0/CM/03DD}{L0/CM/1D7CB}{L1/C-BI}
+\serifrow{aleph}{ℵ}{L1/CM+sl}{L1/CM+sl}{L0/CM/2135}{L1/CM+bd}{L1/CM+sb}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L0/CM/0416}{L1/C-B}{L1/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/CM}{--/CM}{--/CM}{--/CM}{--/CM}
+\end{seriftable}
+
+\unimathsetup{bold-style=literal}
+\medskip
+\begin{seriftable}[B. 再切 \texttt{bold-style=literal}，直接输入数学斜体字母]
+\serifrow{it-a}{𝑎}{L0/CM/1D44E}{L0/CM/1D44E}{L0/CM/0061}{L0/CM/1D41A}{L0/CM/1D482}
+\serifrow{it-A}{𝐴}{L0/CM/1D434}{L0/CM/1D434}{L0/CM/0041}{L0/CM/1D400}{L0/CM/1D468}
+\serifrow{it-alpha}{𝛼}{L0/CM/1D6FC}{L0/CM/1D6FC}{L0/CM/03B1}{L0/CM/1D6C2}{L0/CM/1D736}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 表 A 跟默认配置的 \verb|serif/sym/cambria| 逐格相同：\verb|bold-style=ISO| 时上游给 \verb|\mathbf| 的是粗斜码位，本包
+  换回同一字体的粗正码位（拉丁 U+1D41A / U+1D400、希腊 U+1D6C2），\verb|\mathbf| 永远是粗正。\verb|\mathbfit| 照旧粗斜。
+\item 裸打大写希腊在 \verb|math-style=ISO| 下本来就斜，本包照旧先找搭档真斜，所以跟默认配置也一样。
+\item 表 B 切 \verb|bold-style=literal|、直接输入数学斜体字母：\verb|\mathbf| 仍出粗正码位，\verb|\mathbfit| 出粗斜，裸打、
+  \verb|\mathit| 保持输入的斜体，\verb|\mathrm| 出正体。
+\end{enumerate}
+\end{document}

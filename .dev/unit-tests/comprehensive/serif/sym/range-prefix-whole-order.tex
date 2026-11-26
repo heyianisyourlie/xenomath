@@ -1,0 +1,64 @@
+% serif/sym/range-prefix-whole-order —— 带前缀的 range 先写、整条样式 range 后写，谁赢（2026-11-20 task-019 引擎冷审，
+% Antigravity 报、委托方修）：
+%   - "后写的赢"：先 range=up/{"0061,"0416,"2211} 交 New Computer Modern（Y），后整条 range=up 交 Libertinus Serif（X）
+%     → \mathrm{a} 归 X（以前被先写的 Y 抢回）；先 range=it/{"03B2} 交 Y、后整条 range=it 交 X → 裸打 β 归 X 斜。
+%   - 整条样式管不到的字仍归先写的 Y：Ж（表外）、∑（表内符号）不在 up 字母表里，unicode-math 不会把它们分给 X，
+%     \mathrm{Ж} 仍是 Y 正体、\mathrm{∑} 是 Y 的数学搭档 NewCM Math。
+%   判据（以 unicode-math 实际的分族为准）：这个字已被分进声明了这一样式整条字母表的 range 族、且那个族后写 → 交给它。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=up/{"0061,"0416,"2211}]{New Computer Modern}
+\setmathfont[range=up]{Libertinus Serif}
+\setmathfont[range=it/{"03B2}]{New Computer Modern}
+\setmathfont[range=it]{Libertinus Serif}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr{LS}{LibertinusSerif-Regular}{后写的整条样式 X = Libertinus Serif 正}
+\ccabbr{LS-I}{LibertinusSerif-Italic}{Libertinus Serif 斜}
+\ccabbr{LS-B}{LibertinusSerif-Bold}{Libertinus Serif 粗}
+\ccabbr{LS-BI}{LibertinusSerif-BoldItalic}{Libertinus Serif 粗斜}
+\ccabbr{NCM}{NewCMMath-Book}{Y 的数学搭档 NewCM Math}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LS}{Libertinus Serif}
+\ccrawface{LS-I}{Libertinus Serif Italic}
+\ccrawface{LS-B}{Libertinus Serif Bold}
+\ccrawface{LS-BI}{Libertinus Serif Bold Italic}
+\ccrawface{NCM}{NewCMMath-Book.otf}
+\ncabbrs{先写的前缀 Y = 兜底同款}
+
+\renewcommand\serifrawrows{a/a, b/b, alpha/α, beta/β, Zhe/Ж, sum/∑}
+
+\begin{document}
+\textbf{serif/sym/range-prefix-whole-order}：公式字体 LM Math；先 \verb|range=up/{"0061,"0416,"2211}|、
+\verb|range=it/{"03B2}| 交 New Computer Modern，后整条 \verb|range=up|、\verb|range=it| 交 Libertinus Serif。
+测带前缀的先写者与后写的整条样式比先后、整条样式管不到的字仍归先写者。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L1/LS-I}{L1/LS-I}{L0/LS/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{b}{b}{L1/LS-I}{L1/LS-I}{L0/LS/0062}{L0/LMM/1D41B}{L0/LMM/1D483}
+\serifrow{alpha}{α}{L1/LS-I}{L1/LS-I}{L0/LS/03B1}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\serifrow{beta}{β}{L1/LS-I}{L1/LS-I}{L0/LS/03B2}{L0/LMM/1D6C3}{L0/LMM/1D737}
+\serifrow{Zhe}{Ж}{L1/NC-I}{L1/NC-I}{L0/NC/0416}{L1/NC-B}{L1/NC-BI}
+\serifrow{sum}{∑}{L1/LMM+sl}{L0/LMM/2211}{L0/NCM/2211}{L0/LMM/2211}{L0/LMM/2211}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|\mathrm{a}| 落后写的 Libertinus Serif 正体，跟 \verb|\mathrm{b}| 一样——先写的前缀 \verb|up/{"0061}| 不再把它抢回
+  New Computer Modern（"后写的赢"）。
+\item 裸打 β 落 Libertinus Serif 斜体，跟 α 一样——先写的 \verb|it/{"03B2}| 不再抢回。
+\item \verb|\mathrm{Ж}|、\verb|\mathrm{∑}| 仍归先写的 New Computer Modern（∑ 是它的数学搭档 NewCM Math）：
+  整条 \verb|range=up| 只管 up 字母表里的字，管不到它们。
+\item 裸打 ∑ 是 LM Math 合成斜：\verb|up/{"2211}| 把它交给没有 ∑ 的正文字体后走了斜体链，修 task-019 之前就如此
+  （跟这里测的先后无关；把运算符交给缺它的正文字体属边角，未处理，记录现状）。
+\end{enumerate}
+\end{document}

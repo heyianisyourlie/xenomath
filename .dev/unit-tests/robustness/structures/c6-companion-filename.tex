@@ -1,0 +1,22 @@
+% C6：按文件名加载 New Computer Modern 时，内建搭档表照样认得它（2026-11-22 task-024 引擎冷审第六轮，Antigravity 报、委托方修）。
+% 字体自报家族名是 "NewComputerModern" / "NewComputerModernMath"（无空格），以前搭档表精确比较查不到、当表外字体；
+% 现在跟 sans / 等宽配对表一样忽略大小写和空格。关掉表外后备与最终兜底，只剩第 0 级 + 官方搭档。
+% 判据（按出现顺序）：裸打 ж、\mathit{ж}（sym，公式字体 NewCMMath-Book.otf 没有）落搭档 New Computer Modern 的真斜体；
+% \mathrm{\aleph}、\mathbf{\aleph}（text，正文 NewCM10-Book.otf 没有）落搭档 NewCM Math 的 Book / Bold。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{NewCM10-Book.otf}
+\setmathfont{NewCMMath-Book.otf}
+\unimathsetup{mathrm=text, mathbf=text}
+\setcompanion[fallback]{None}
+\registerfont[final-fallback]{None}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_sequence{{0x436, "NewCM10-BookItalic"}, {0x436, "NewCM10-BookItalic"},
+    {0x2135, "NewCMMath-Book"}, {0x2135, "NewCMMath-Bold"}}}
+\begin{document}
+\pagestyle{empty}
+$ж\quad\mathit{ж}\quad\mathrm{\aleph}\quad\mathbf{\aleph}$
+\end{document}

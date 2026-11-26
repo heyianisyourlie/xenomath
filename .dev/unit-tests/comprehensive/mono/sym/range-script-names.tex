@@ -1,0 +1,70 @@
+% mono/sym/range-script-names —— 文字名简写（2026-11-17 Phase 4c 批 3）：等宽前缀 tt/ 与文字名一起用。
+%   - range=tt/Cyrillic 交 Consolas：\mathtt / \symtt 的西里尔大小写都进 Consolas；
+%   - 别的命令 / 别的文字不受影响（等宽只按 tt/ 前缀吃 range，三条链不互相借用）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=tt/Cyrillic]{Consolas}
+\input{../_mono-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMT}{LatinModernMono-Regular}{公式字体的数学等宽码位字面 LM Mono}
+\ccabbr{CON}{Consolas}{range 落点 Consolas}
+\ccabbr{C}{Cambria}{裸打落点 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMT}{lmmono10-regular.otf}
+\ccrawface{CON}{Consolas}
+\ccrawface{C}{Cambria}
+\nctabbrs{兜底}
+
+\renewcommand\monorawrows{a/a, A/A, 1/1, Zhe/Ж, zhe/ж, alpha/α, period/.}
+
+\begin{document}
+\textbf{mono/sym/range-script-names}：公式字体 LM Math，\verb|range=tt/Cyrillic| 交 Consolas；
+测等宽前缀 tt/ 与文字名一起用。
+\directlua{
+  local function pcov(t, pfx, cp)
+    local p = t.prefixed_ranges and t.prefixed_ranges[pfx]
+    if not p then return false end
+    for _, iv in ipairs(p.cps or {}) do
+      if cp >= iv[1] and cp <= iv[2] then return true end
+    end
+    return false
+  end
+  local con
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Consolas" then con = t end
+  end
+  cellcheck.assert(con ~= nil, "range record found")
+  cellcheck.assert(pcov(con, "tt", 0x0416) and pcov(con, "tt", 0x0436), "tt/Cyrillic covers both cases")
+  cellcheck.assert(not pcov(con, "tt", 0x03B1) and not pcov(con, "tt", 0x0061), "tt/Cyrillic covers Cyrillic only")
+  cellcheck.assert(not pcov(con, "sfup", 0x0416) and not pcov(con, "up", 0x0416), "tt/ does not touch sans or serif")
+  cellcheck.assert((con.prefixed_ranges.tt.names or false) == false, "script name recorded as codepoints only")
+}
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/LMM/1D68A}{L0/LMM/1D68A}
+\monorow{A}{A}{L0/LMM/1D670}{L0/LMM/1D670}
+\monorow{1}{1}{L0/LMM/1D7F7}{L0/LMM/1D7F7}
+\monorow{Zhe}{Ж}{L0/CON/0416}{L0/CON/0416}
+\monorow{zhe}{ж}{L0/CON/0436}{L0/CON/0436}
+\monorow{alpha}{α}{L2/NCT}{L2/NCT}
+\monorow{period}{.}{L0/LMM/002E}{L0/LMM/002E}
+\end{monotable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|range=tt/Cyrillic| 让 \verb|\mathtt| / \verb|\symtt| 的西里尔字母（大小写都算）用 Consolas；
+  文字名在 range 记录里按"只写码位"记（断言核对），不当整条样式的锚。
+\item 等宽前缀只吃自己的范围：希腊字母 α、拉丁字母 a 仍走原来的等宽链，衬线 / sans 前缀一个都没被写进这个 range。
+\end{enumerate}
+\end{document}

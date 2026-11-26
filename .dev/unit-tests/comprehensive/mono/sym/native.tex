@@ -1,0 +1,41 @@
+% mono/sym/native —— native-style，\unimathsetup{mathtt=sym}（上游默认 text，这里手动切成 sym，\mathtt = \symtt）。
+% selfcheck.py 另做跟纯 unicode-math 的逐格核对（上游出了字的格子必须相同）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\unimathsetup{mathtt=sym}
+\input{../_mono-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{NC}{NewCM10-Book}{衬线兜底 NewCM 正}
+\ccrawface{LMM}{latinmodern-math.otf}
+\nctabbrs{等宽兜底}
+
+\begin{document}
+\textbf{mono/sym/native}：\verb|native-style|，公式字体 Latin Modern Math，\verb|mathtt=sym|。
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/LMM/1D68A}{L0/LMM/1D68A}
+\monorow{A}{A}{L0/LMM/1D670}{L0/LMM/1D670}
+\monorow{1}{1}{L0/LMM/1D7F7}{L0/LMM/1D7F7}
+\monorow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}
+\monorow{Omega}{Ω}{L0/LMM/03A9}{L0/LMM/03A9}
+\monorow{digamma}{ϝ}{L2/NC}{L2/NC}
+\monorow{aleph}{ℵ}{L0/LMM/2135}{L0/LMM/2135}
+\monorow{Zhe}{Ж}{L2/NCT}{L2/NCT}
+\monorow{Cherokee}{Ꭰ}{L2/MISSING}{L2/MISSING}
+\monorow{period}{.}{--/LMM}{--/LMM}
+\end{monotable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item unicode-math 出了字的格子全照上游（selfcheck 另跟纯 unicode-math 逐格比过）：等宽字母表只收拉丁和数字，别的字上游当裸打——
+  $\alpha$ 是 LM Math 的斜体码位、$\Omega$ $\aleph$ 是普通码位（\verb|math-style=TeX|）。
+\item 上游出不了的字按"unicode-math 假如认识它"补：西里尔是它不认识的字母，按拉丁字母在 \verb|\symtt| 里的样子 = \textbf{等宽正体}，走等宽链
+  （LM Mono 没有 → 兜底 NewCM Mono；2026-11-08 以前当裸打补成斜体）；切罗基等宽链里都没有，缺字。$ϝ$ 是上游认识、没有样式码位的字，
+  照 native 的规则补正体普通字重（衬线兜底 NewCM）。
+\end{enumerate}
+\end{document}

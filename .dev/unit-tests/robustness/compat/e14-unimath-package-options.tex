@@ -1,0 +1,18 @@
+% E14：写在 unicode-math 包选项里的开关不被本包的默认值盖掉（2026-11-21 task-022 引擎冷审第四轮，Claude 报、委托方修）。
+% 本包加载时设 normal-style=ISO 与 mathrm 等 =sym；unicode-math 必须先加载，以前 \usepackage[math-style=upright, mathrm=text]{unicode-math}
+% 两项都失效：x、α 变回斜体，\mathrm{x} 落公式字体。现在设完默认值把 unicode-math 收到的选项重放一遍。
+% 判据（按出现顺序）：x、α、Γ 落 LM Math 普通码位（正体，同纯 unicode-math 的 math-style=upright）；\mathrm{x} 落 LM Roman 正文（mathrm=text）。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[math-style=upright, mathrm = text]{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_sequence{{0x78, "LatinModernMath-Regular"}, {0x3B1, "LatinModernMath-Regular"}, {0x393, "LatinModernMath-Regular"},
+    {0x78, "LMRoman10-Regular"}}
+  robust_avoids{"LMRoman10-Italic"}}
+\begin{document}
+\pagestyle{empty}
+$x\,\alpha\,\Gamma\,\mathrm{x}$
+\end{document}

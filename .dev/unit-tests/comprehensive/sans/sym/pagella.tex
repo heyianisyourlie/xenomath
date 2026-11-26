@@ -1,0 +1,69 @@
+% sans/sym/pagella —— sans 四件套 sym，公式字体 TeX Gyre Pagella Math（配对表内 sans 搭档 DejaVu Sans，借字缩 0.92）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{TeX Gyre Pagella Math}
+\input{../_sans-common}
+
+\ccabbr{PGM}{TeXGyrePagellaMath-Regular}{公式字体 Pagella Math}
+\ccabbr{DVS}{DejaVuSans}{sans 搭档 DejaVu Sans 正}
+\ccabbr{DVS-I}{DejaVuSans-Oblique}{DejaVu Sans 斜}
+\ccabbr{DVS-B}{DejaVuSans-Bold}{DejaVu Sans 粗}
+\ccabbr{DVS-BI}{DejaVuSans-BoldOblique}{DejaVu Sans 粗斜}
+\ccrawface{PGM}{texgyrepagella-math.otf}
+\ccrawface{DVS}{DejaVuSans.ttf}
+\ccrawface{DVS-I}{DejaVuSans-Oblique.ttf}
+\ccrawface{DVS-B}{DejaVuSans-Bold.ttf}
+\ccrawface{DVS-BI}{DejaVuSans-BoldOblique.ttf}
+\ncsabbrs{兜底}
+% 搭档借字的字号：Pagella Math 的 sans 字母是从 DejaVu Sans 缩 0.92 摘来的，借字时同样缩
+%（10 pt 正文的三档 9.2 / 6.44 / 4.6 pt）。
+\directlua{local done
+luatexbase.add_to_callback("pre_shipout_filter", function()
+  if done then return true end
+  done = true
+  local fam = xenomath.sans_roles.sym.c_up
+  local want = {9.2, 6.44, 4.6}
+  for sz = 0, 2 do
+    local f = fam and font.getfont(node.family_font(fam, sz))
+    local got = f and f.size / 65536
+    cellcheck.assert(got and math.abs(got - want[sz + 1]) < 0.01,
+      "companion size " .. sz .. ": " .. tostring(got) .. "pt (expected " .. want[sz + 1] .. ")")
+  end
+  return true
+end, "pagella-scale")}
+
+\begin{document}
+\textbf{sans/sym/pagella}：公式字体 TeX Gyre Pagella Math，四个 sans 命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/PGM/1D5BA}{L0/PGM/1D622}{L0/PGM/1D5EE}{L0/PGM/1D656}
+\sansrow{A}{A}{L0/PGM/1D5A0}{L0/PGM/1D608}{L0/PGM/1D5D4}{L0/PGM/1D63C}
+\sansrow{1}{1}{L0/PGM/1D7E3}{L1/DVS-I}{L0/PGM/1D7ED}{L1/DVS-BI}
+\sansrow{alpha}{α}{L1/DVS}{L1/DVS-I}{L0/PGM/1D770}{L0/PGM/1D7AA}
+\sansrow{Omega}{Ω}{L1/DVS}{L1/DVS-I}{L0/PGM/1D76E}{L0/PGM/1D7A8}
+\sansrow{Zhe}{Ж}{L1/DVS}{L1/DVS-I}{L1/DVS-B}{L1/DVS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/PGM}{--/PGM}{--/PGM}{--/PGM}
+\end{sanstable}
+\medskip
+\begin{sanstable}[附：小写、unicode-math 认识但没有样式码位的字]
+\sansrow{aleph}{ℵ}{L1/DVS}{L1/DVS-I}{L1/DVS-B}{L1/DVS-BI}
+\end{sanstable}
+\legendpart
+另查（不在表里）：借 DejaVu Sans 的字时同样缩 0.92，10 pt 正文下三档字号 9.2 / 6.44 / 4.6 pt。
+\conclusionhead
+\begin{enumerate}
+\item 拉丁字母、有码位的数字和粗 sans 希腊，第 0 级直接用 Pagella Math（跟 lm 同理）。
+\item 配对表里 Pagella Math 的 sans 搭档是 DejaVu Sans，它覆盖面广：没有 sans 码位的 $\alpha$、$\Omega$（sans 正 / 斜）、
+  斜体数字、西里尔四种样式都在第 1 级由它补上，不用去兜底。对照 lm：同样的格子在那里 $\alpha$ 和西里尔落兜底。
+\item Pagella Math 的 sans 字母本来就是从 DejaVu Sans 缩 0.92 摘来的，所以借字时同样缩，跟第 0 级的字大小一致
+  （上面三档字号的检查）。
+\item 只有切罗基 DejaVu Sans 也没有，落兜底 NewCM Sans。
+\item 附表里的 $\aleph$ 没有 sans 码位，但 sans 搭档 DejaVu Sans 四个字面都有，第 1 级借它补上（借字同样缩 0.92）——
+  本表唯一不落兜底的附表字符。对照 lm：同一个字在那里是缺字。
+\end{enumerate}
+\end{document}

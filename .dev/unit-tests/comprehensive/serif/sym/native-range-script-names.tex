@@ -1,0 +1,83 @@
+% serif/sym/native-range-script-names —— native-style + 文字名（2026-11-17 Phase 4c 批 3，计划决定 8）。
+%   - 包：range=Greek 交 Cambria（native 下回 unicode-math 原义 = 只管大写，不警告）、
+%     range=CYRILLIC 交 Times New Roman（全大写名降成大写，log 里一条 \PackageWarning，不报错）；
+%   - 纯 unicode-math 那遍（\ccvanilla）写等价形式：up/it/bfup/bfit 各一条 Greek 字母表声明 + 一份大写西里尔码位区间，
+%     跟包的行为逐格比；
+%   - 表外文字（西里尔）照样按 range 换族，样子照 native 规矩（大写正体、其余走 native_latin 样式）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\setmainfont{Cambria}
+\unimathsetup{mathrm=sym, mathit=sym, mathbf=sym}
+\setmathfont{Latin Modern Math}
+\ifdefined\ccvanilla
+  \setmathfont[range={up/{Greek},it/{Greek},bfup/{Greek},bfit/{Greek}}]{Cambria}
+  \setmathfont[range="0410-"042F]{Times New Roman}
+\else
+  \setmathfont[range=Greek]{Cambria}
+  \setmathfont[range=CYRILLIC]{Times New Roman}
+\fi
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{C}{Cambria}{Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr{TNR}{TimesNewRomanPSMT}{Times New Roman 正}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{Times New Roman 斜}
+\ccabbr{TNR-B}{TimesNewRomanPS-BoldMT}{Times New Roman 粗}
+\ccabbr{TNR-BI}{TimesNewRomanPS-BoldItalicMT}{Times New Roman 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{TNR}{Times New Roman}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, alpha/α, Omega/Ω, Alpha/Α, Zhe/Ж, zhe/ж, Cherokee/Ꭰ, period/.}
+
+\begin{document}
+\textbf{serif/sym/native-range-script-names}：\verb|native-style|，公式字体 LM Math；
+\verb|range=Greek| 只管大写（unicode-math 原义），\verb|range=CYRILLIC| 降成大写并给一条警告。
+\ifdefined\ccvanilla\else
+\directlua{
+  local function cov(t, cp)
+    for _, iv in ipairs(t.range_cps or {}) do
+      if cp >= iv[1] and cp <= iv[2] then return true end
+    end
+    return false
+  end
+  local gr, cy
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Cambria" then gr = t end
+    if t.raw == "Times New Roman" then cy = t end
+  end
+  cellcheck.assert(xenomath.script_native == true, "all-uppercase name degraded (warning marker)")
+  cellcheck.assert(xenomath.sf_group_native == false, "no sf/ degradation in this document")
+  cellcheck.assert(gr ~= nil and cov(gr, 0x0391) and not cov(gr, 0x03B1), "Greek covers upper case only under native-style")
+  cellcheck.assert(cy ~= nil and cov(cy, 0x0416) and not cov(cy, 0x0436), "CYRILLIC degraded to upper case only")
+}
+\fi
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D736}{L0/LMM/1D736}
+\serifrow{Omega}{Ω}{L0/C/03A9}{L0/C/1D6FA}{L0/C/03A9}{L0/C/1D6C0}{L0/C/1D734}
+\serifrow{Alpha}{Α}{L0/C/0391}{L0/C/1D6E2}{L0/C/0391}{L0/C/1D6A8}{L0/C/1D71C}
+\serifrow{Zhe}{Ж}{L1/TNR-I}{L1/TNR-I}{L0/TNR/0416}{L1/TNR-B}{L1/TNR-BI}
+\serifrow{zhe}{ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item native-style 下文字名按 unicode-math 原义解释：首字母大写名（\verb|Greek|）只管大写，不警告；
+  全大写名（\verb|CYRILLIC|）降成大写并给一条警告（断言核对 \texttt{script\_native} 标记与两条范围只覆盖大写）。
+\item 表外文字照样按 range 换族：Ж 走 Times New Roman 正体，ж 不在降级后的覆盖范围里，仍走 native 的兜底。
+\item 表内字母（希腊）与纯 unicode-math 的等价写法逐格一致（\texttt{selfcheck.py} 自动核对）。
+\end{enumerate}
+\end{document}

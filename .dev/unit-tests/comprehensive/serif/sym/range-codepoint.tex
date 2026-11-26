@@ -1,0 +1,99 @@
+% serif/sym/range-codepoint —— 公式字体 LM Math，range 按**码位 / 符号命令**交给 Cambria Math
+% （2026-11-10 Phase 4b 批 3b）。
+% unicode-math 只在 range 写字母表名时填 \g__um_mathalph_seq；写码位（"2135）、符号命令（\beth）、数学类别
+% （\mathop）时那个列表是空的。以前本包因此一个角色都不建，样式命令把用户指定的字体换回公式主字体
+% （探针 .dev/tests/deferred-audit/q2-range：裸打 ℵ → LM Math 合成斜；\mathbf{ℵ} → Cambria Math 普通字重）。
+% 现在：range 覆盖的表项里有 \mathalpha 就算"含字母"，照字母表那样建全套角色，样式都以 X 一家为锚；
+% range=\int 只交符号，不建角色（样式命令对符号不起作用，建了白占族、拖慢编译）。
+% β 行（2026-11-10 审查时加，当时用户定"码位交给谁就用谁"：只交正体 β 时斜 / 粗 / 粗斜留在 LM Math，裸打是
+% Cambria Math 正体）。2026-11-19 Phase 4c 批 3b 第二轮用户改定：只写正体码位时，这个字母的斜体 / 粗体 / 粗斜码位
+% 也算交给 X（效果同 range=greek）；X 自己有数学样式码位就用它。所以 β 五格全是 Cambria Math：裸打 / \mathit =
+% 数学斜体 U+1D6FD、\mathrm = 正体 03B2、\mathbf = 粗 U+1D6C3、\mathbfit = 粗斜 U+1D737。纯 unicode-math / native
+% 仍是旧样子（裸打正体、样式留 LM Math）。ℵ ℶ 没有自己的样式码位，才在 Cambria Math 一家里合成。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range={"2135,\beth,"03B2}]{Cambria Math}
+\setmathfont[range=\int]{Cambria Math}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ccabbr{CM}{CambriaMath}{range 字体 Cambria Math（ℵ ℶ 两个码位）}
+\ccabbr[slant]{CM+sl}{CambriaMath}{Cambria Math 自己合成斜}
+\ccabbr[bold]{CM+bd}{CambriaMath}{Cambria Math 自己合成粗}
+\ccabbr[slant,bold]{CM+sb}{CambriaMath}{Cambria Math 自己合成粗斜}
+\ccabbr{C}{Cambria}{range 字体的搭档 Cambria 正（有 ℵ）}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜（没有 ℵ）}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗（没有 ℵ）}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜（没有 ℵ）}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{C}{Cambria}
+\ccrawface{C-I}{Cambria Italic}
+\ccrawface{C-B}{Cambria Bold}
+\ccrawface{C-BI}{Cambria Bold Italic}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/range-codepoint}：公式字体 LM Math，\verb|\setmathfont[range={"2135,\beth,"03B2}]{Cambria Math}|
+（码位 ℵ、β + 符号命令 ℶ）和 \verb|\setmathfont[range=\int]{Cambria Math}|（只交符号）。四个命令都是 sym。
+% 码位 / 符号命令的 range：覆盖的符号表项里有 \mathalpha（ℵ U+2135 就是），算含字母，四类角色都建；
+% 只交 \int 的那个不是，一个角色都不建。
+\directlua{
+  local letters, symonly
+  for fam, t in pairs(xenomath.range_anchors) do
+    if t.range_letters then letters = t end
+    for _, iv in ipairs(t.range_cps or {}) do
+      if iv[1] == 0x222B then symonly = t end
+    end
+  end
+  cellcheck.assert(letters ~= nil, "the range covering aleph and beth is marked as containing letters")
+  cellcheck.assert(symonly ~= nil, "the symbol-only range (int) was recorded")
+  cellcheck.assert(symonly and symonly.range_letters == false,
+    "the symbol-only range is not marked as containing letters")
+  cellcheck.assert(symonly and symonly.it_sibling_real == nil and symonly.bf_own_fakebold == nil,
+    "no layer-1 roles were built for the symbol-only range")
+  cellcheck.role("range font own fake slant (italic chain)", letters and letters.it_own_fakeslant, "Cambria Math")
+  cellcheck.role("range font own fake bold (mathbf)", letters and letters.bf_own_fakebold, "Cambria Math")
+  cellcheck.role("range font companion real bold", letters and letters.bf_companion_realbold, "Cambria")
+  cellcheck.face("range font own fake slant face", letters and letters.it_own_fakeslant, "CambriaMath", true, false)
+  cellcheck.face("range font own fake bold face", letters and letters.bf_own_fakebold, "CambriaMath", false, true)}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{aleph}{ℵ}{L1/CM+sl}{L1/CM+sl}{L0/CM/2135}{L1/CM+bd}{L1/CM+sb}
+\serifrow{beth}{ℶ}{L1/CM+sl}{L1/CM+sl}{L0/CM/2136}{L1/CM+bd}{L1/CM+sb}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\serifrow{beta}{β}{L0/CM/1D6FD}{L0/CM/1D6FD}{L0/CM/03B2}{L0/CM/1D6C3}{L0/CM/1D737}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 码位 / 符号命令的 range 现在跟字母表一样建层 1 角色（2026-11-10 Phase 4b 批 3b）。判据是 range 覆盖的
+  符号表项里有没有 \verb|\mathalpha|：有就算含字母、四类角色都建；只有运算符 / 符号的不建（只交 \verb|\int|
+  的那个 range 一个角色都没建，不白占族）。
+\item 裸打、\verb|\mathit| 的 $ℵ$、$ℶ$：Cambria 斜体没有这两个字，落到 \textbf{Cambria Math 自己合成斜}。
+  以前换成公式主字体 LM Math 的合成斜（用户指定的字体被丢掉）。
+\item \verb|\mathbf|：Cambria 粗没有 $ℵ$，落到 \textbf{Cambria Math 自己合成粗}；以前是 Cambria Math 的
+  \textbf{普通字重}（第 0 级直接放行，跟 2026-11-03 之前公式字体那边的问题一样）。
+\item \verb|\mathbfit|：Cambria Math 自己合成斜 + 合成粗（那一家都没有粗斜字面，也没有粗斜码位）。
+\item \verb|\mathrm|：Cambria Math 的正体就是对的，第 0 级，跟纯 unicode-math 一样。
+\item $β$：range 只交了正体 β（U+03B2）。本包把 β 的斜体（U+1D6FD）、粗体（U+1D6C3）、粗斜（U+1D737）码位
+  也算交给 Cambria Math（2026-11-19 Phase 4c 批 3b 第二轮起，效果同 \verb|range=greek|），Cambria Math 自己有这些
+  码位，于是五格都是 Cambria Math 第 0 级：裸打、\verb|\mathit| 是它的数学斜体 β，\verb|\mathrm| 正体，
+  \verb|\mathbf| 粗，\verb|\mathbfit| 粗斜。纯 unicode-math（和 native）下裸打 β 是 Cambria Math 正体、其余样子在 LM Math。
+\item 其余行跟 \verb|serif/sym/lm| 相同：$a$、$α$ 在公式字体 LM Math 第 0 级（不在 range 覆盖的码位里，
+  不进 Cambria Math），$Ж$ 走兜底 New Computer Modern，标点不归四个命令管。
+\end{enumerate}
+\end{document}

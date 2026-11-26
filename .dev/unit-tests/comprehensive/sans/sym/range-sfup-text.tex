@@ -1,0 +1,75 @@
+% sans/sym/range-sfup-text —— range=sfup 交给**正文 sans 字体** Fira Sans（2026-11-10 Phase 4b 批 3c）。
+% 正文字体没有 sans 数学码位，unicode-math 的字母表配置会退回 up 字母表：\mathsf{a} 得到的是 X 里的**普通码位**
+% U+0061（实测 .dev/tests/range-sf-tt/p1-c2）。本包以前第 0 级只认 sans 码位，于是 Fira Sans 的 a 被当缺字、
+% 换成公式主字体 LM Math 的 sans 搭档 LM Sans——**现有 bug**，3c 一并修：字在声明了这条 sans 字母表的 range
+% 族里、X 是正文字体、X 有这个普通码位，就算第 0 级。
+% 第 1 级（缺字 / 缺样式时）：X 自己的对应字面（a A 1 α Ω ϰ ϴ Ж 都在 Fira Sans 里）；第 2 级 = sans 链
+% （兜底 NewCM Sans），都没有 = 缺字。
+% 只声明了 sfup，所以 \mathsfit / \mathbfsf / \mathbfsfit 仍以 family 0 为锚（表中留着作对照，跟 sans/sym/lm 一致）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=sfup]{Fira Sans}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{FS}{FiraSans-Regular}{range 字体（正文 sans）Fira Sans 正}
+\ccabbr{FS-I}{FiraSans-Italic}{Fira Sans 斜}
+\ccabbr{FS-B}{FiraSans-Bold}{Fira Sans 粗}
+\ccabbr{FS-BI}{FiraSans-BoldItalic}{Fira Sans 粗斜}
+\ccabbr{LMS}{LMSans10-Regular}{LM Sans 正（公式主字体的 sans 搭档）}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{LMS-B}{LMSans10-Bold}{LM Sans 粗}
+\ccabbr{LMS-BI}{LMSans10-BoldOblique}{LM Sans 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{FS}{firasans-regular.otf}
+\ccrawface{FS-I}{firasans-italic.otf}
+\ccrawface{FS-B}{firasans-bold.otf}
+\ccrawface{FS-BI}{firasans-bolditalic.otf}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{sans/sym/range-sfup-text}：公式字体 LM Math，\verb|\setmathfont[range=sfup]{Fira Sans}|。
+% 断言：sfup 记下来了（X 是正文字体，没有 MATH 表），第 0 级认普通码位、第 1 级用 X 自己的字面
+\directlua{
+  local t
+  for fam, r in pairs(xenomath.range_anchors) do
+    if r.classes and r.classes.sf_up then t = r end
+  end
+  cellcheck.assert(t ~= nil, "the range font declaring sfup is recorded")
+  cellcheck.assert(t and t.classes.sf_it == nil, "only sfup was declared")
+  cellcheck.assert(t and not xenomath.fam_face_info(t.fam).math, "the range font is a text font")
+  cellcheck.role("range text font upright role is Fira Sans itself", t and t.sf_c_up, "Fira Sans")}
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/FS/0061}{L0/LMM/1D622}{L0/LMM/1D5EE}{L0/LMM/1D656}
+\sansrow{A}{A}{L0/FS/0041}{L0/LMM/1D608}{L0/LMM/1D5D4}{L0/LMM/1D63C}
+\sansrow{1}{1}{L0/FS/0031}{L1/LMS-I}{L0/LMM/1D7ED}{L1/LMS-BI}
+\sansrow{alpha}{α}{L1/FS}{L2/NCS-I}{L0/LMM/1D770}{L0/LMM/1D7AA}
+\sansrow{Omega}{Ω}{L1/FS}{L1/LMS-I}{L0/LMM/1D76E}{L0/LMM/1D7A8}
+\sansrow{Zhe}{Ж}{L1/FS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\begin{sanstable}[附：批 4 的字（$ϰ$ $ϴ$）与 sans 链查不到的 $ℵ$]
+\sansrow{varkappa}{ϰ}{L1/FS}{L2/NCS-I}{L0/LMM/1D78C}{L0/LMM/1D7C6}
+\sansrow{Theta-sym}{ϴ}{L1/FS}{L2/NCS-I}{L0/LMM/1D767}{L0/LMM/1D7A1}
+\sansrow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\end{sanstable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 第一列（\verb|\mathsf|）：$a$、$A$、$1$ 是 Fira Sans 里的\textbf{普通码位}（第 0 级，码位见格子下方）——
+  3c 之前这里被当成缺字、换成 LM Sans。$α$、$Ω$、$ϰ$、$ϴ$、$Ж$ 的 sans 码位在 Fira Sans 里没有，按第 1 级用
+  它自己的字面（同一条字体，基础码位）。
+\item 后三列（\verb|\mathsfit| / \verb|\mathbfsf| / \verb|\mathbfsfit|）：range 只声明了 sfup，这三条样式仍以
+  公式主字体为锚，跟 \verb|sans/sym/lm| 一样（$a$、$α$ 第 0 级在 LM Math；没有 sans 斜 / 粗斜数字码位的
+  $1$ 由 LM Sans 的斜 / 粗斜补）。要它们也跟 Fira Sans 走，得把 sfit / bfsfup / bfsfit 一起交出去。
+\item $ℵ$ 三处都没有（Fira Sans、NewCM Sans 也没有），按批 2 的规矩\textbf{缺字}。
+\item 第 2 级（注册 sans 字体 → 兜底 NewCM Sans）不动。
+\end{enumerate}
+\end{document}

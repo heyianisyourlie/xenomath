@@ -1,0 +1,81 @@
+% serif/sym/range-greek-command —— range 里写希腊字母命令（2026-11-20 Phase 4c 批 4，用户定）：
+%   - range=\alpha 跟写码位 "03B1 一样（大写同理，\Omega = "03A9）。unicode-math 的符号表里只有 \mupalpha /
+%     \mitalpha，纯 unicode-math 写 \alpha 报错 "not recognised as a maths symbol"；本包在交给 unicode-math 之前
+%     把"表里没有、但有 \mup<名> / \up<名> 的命令"换成那个表项的码位。按名字找，所以 \phi = \mupphi = 直的 ϕ
+%     （U+03D5），\varphi = \mupvarphi = 弯的 φ（U+03C6），跟 \phi / \varphi 排出来的字形一致。
+%   - 写的是正体码位，于是这个字母的衬线五样都交给 X（Phase 4c 批 3b 第二轮）；带前缀 it/{\beta} 只管斜体那一样。
+%   - ϑ 行（"03D1，只写码位）：希腊变体 ϕ ϑ ϵ ϰ ϱ ϖ 的 \mathrm 以前留在公式字体（unicode-math 的 up 字母表把它们
+%     固定指回公式主字体、不看 range），批 4 补上，跟另外四样一起在 X。
+%   一份文档里只用一个正文字体 X（Libertinus Serif），几条 range 各管不同的字母，免得互相抢。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range={\alpha,\Omega}]{Libertinus Serif}
+\setmathfont[range=\phi]{Libertinus Serif}
+\setmathfont[range=it/{\beta}]{Libertinus Serif}
+\setmathfont[range="03D1]{Libertinus Serif}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LS}{LibertinusSerif-Regular}{range 落点 Libertinus Serif 正}
+\ccabbr{LS-I}{LibertinusSerif-Italic}{Libertinus Serif 斜}
+\ccabbr{LS-B}{LibertinusSerif-Bold}{Libertinus Serif 粗}
+\ccabbr{LS-BI}{LibertinusSerif-BoldItalic}{Libertinus Serif 粗斜}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LS}{Libertinus Serif}
+\ccrawface{LS-I}{Libertinus Serif Italic}
+\ccrawface{LS-B}{Libertinus Serif Bold}
+\ccrawface{LS-BI}{Libertinus Serif Bold Italic}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, alpha/α, Omega/Ω, phi/ϕ, varphi/φ, beta/β, vartheta/ϑ}
+
+\begin{document}
+\textbf{serif/sym/range-greek-command}：公式字体 LM Math，四条 range 都交正文字体 Libertinus Serif：
+\verb|range={\alpha,\Omega}|、\verb|range=\phi|、\verb|range=it/{\beta}|、\verb|range="03D1|。
+测希腊字母命令等于写它的正体码位、直接打的字和命令写法结果一样、\verb|\phi| 不连带 \verb|\varphi|、
+带前缀只管那一样、变体字母的 \verb|\mathrm| 也跟着 range。
+\directlua{
+  local n, cps = 0, {}
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Libertinus Serif" then
+      n = n + 1
+      for _, iv in ipairs(t.range_cps or {}) do cps[iv[1]] = true end
+    end
+  end
+  cellcheck.assert(n == 4, "four range records for Libertinus Serif")
+  cellcheck.assert(cps[0x03B1] and cps[0x03A9], "\string\\alpha and \string\\Omega recorded as code points 03B1 / 03A9")
+  cellcheck.assert(cps[0x03D5] and not cps[0x03C6], "\string\\phi recorded as 03D5 (straight phi), not 03C6")
+}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{alpha}{α}{L1/LS-I}{L1/LS-I}{L0/LS/03B1}{L1/LS-B}{L1/LS-BI}
+\serifrow{alpha-cmd}{\alpha}{L1/LS-I}{L1/LS-I}{L0/LS/03B1}{L1/LS-B}{L1/LS-BI}
+\serifrow{Omega}{Ω}{L1/LS-I}{L1/LS-I}{L0/LS/03A9}{L1/LS-B}{L1/LS-BI}
+\serifrow{Omega-cmd}{\Omega}{L1/LS-I}{L1/LS-I}{L0/LS/03A9}{L1/LS-B}{L1/LS-BI}
+\serifrow{phi-cmd}{\phi}{L1/LS-I}{L1/LS-I}{L0/LS/03D5}{L1/LS-B}{L1/LS-BI}
+\serifrow{varphi-cmd}{\varphi}{L0/LMM/1D711}{L0/LMM/1D711}{L0/LMM/03C6}{L0/LMM/1D6D7}{L0/LMM/1D74B}
+\serifrow{beta-cmd}{\beta}{L1/LS-I}{L1/LS-I}{L0/LMM/03B2}{L0/LMM/1D6C3}{L0/LMM/1D737}
+\serifrow{vartheta}{ϑ}{L1/LS-I}{L1/LS-I}{L0/LS/03D1}{L1/LS-B}{L1/LS-BI}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|range={\alpha,\Omega}|：直接打的 $α$、$Ω$ 和 \verb|\alpha|、\verb|\Omega| 两种写法逐格相同，衬线五样都在
+  Libertinus Serif 一家（斜 / 正 / 粗 / 粗斜真字面）——跟写码位 \verb|"03B1|、\verb|"03A9| 一样。
+\item \verb|range=\phi|：\verb|\phi| 是直的 ϕ（U+03D5），五样都在 Libertinus Serif；\verb|\varphi|（弯的 φ，U+03C6）没交，
+  留在 LM Math。
+\item \verb|range=it/{\beta}|：只有斜体那一样（裸打、\verb|\mathit|）用 Libertinus Serif Italic，其余三样留在 LM Math。
+\item \verb|range="03D1|（变体 ϑ，只写码位）：\verb|\mathrm| 也是 Libertinus Serif 正体，跟另外四样一致。
+\item 不在 range 里的 a 不受影响。
+\end{enumerate}
+\end{document}

@@ -1,0 +1,114 @@
+% serif/sym/range-script-letters —— 文字名简写（2026-11-17 Phase 4c 批 3）：表外文字各自交一个字体。
+%   - CHEROKEE -> Noto Sans Cherokee（只大写：小写 ꭰ AB70 不在覆盖范围内，走原回退链，见结论）；
+%   - hebrew（不分大小写）-> Times New Roman、Armenian -> Sylfaen、georgian -> Segoe UI、
+%     Coptic -> Noto Sans Coptic、vai -> Noto Sans Vai、lineara -> Noto Sans Linear A；
+%   - 每个名字只管这种文字的字母：互不串（断言里逐项核对），希腊 / 西里尔 / 拉丁也不受这些名字影响。
+%   拉丁 / 西里尔三态与混写见 range-script-names.tex（NFSS 符号字体槽只有 16 个，一条 range 占一个，拆两批）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=CHEROKEE]{Noto Sans Cherokee}
+\setmathfont[range=hebrew]{Times New Roman}
+\setmathfont[range=Armenian]{Sylfaen}
+\setmathfont[range=georgian]{Segoe UI}
+\setmathfont[range=Coptic]{Noto Sans Coptic}
+\setmathfont[range=vai]{Noto Sans Vai}
+\setmathfont[range=lineara]{Noto Sans Linear A}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{TNR}{TimesNewRomanPSMT}{Times New Roman 正}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{Times New Roman 斜}
+\ccabbr{TNR-B}{TimesNewRomanPS-BoldMT}{Times New Roman 粗}
+\ccabbr{TNR-BI}{TimesNewRomanPS-BoldItalicMT}{Times New Roman 粗斜}
+\ccabbr{SEG}{SegoeUI}{Segoe UI 正}
+\ccabbr{SEG-I}{SegoeUI-Italic}{Segoe UI 斜}
+\ccabbr{SEG-B}{SegoeUI-Bold}{Segoe UI 粗}
+\ccabbr{SEG-BI}{SegoeUI-BoldItalic}{Segoe UI 粗斜}
+\ccabbr{SFA}{Sylfaen}{Sylfaen 正}
+\ccabbr[slant]{SFA+sl}{Sylfaen}{Sylfaen 合成斜}
+\ccabbr[bold]{SFA+bd}{Sylfaen}{Sylfaen 合成粗}
+\ccabbr[slant,bold]{SFA+sb}{Sylfaen}{Sylfaen 合成粗斜}
+\ccabbr{NSC}{NotoSansCherokee-Regular}{Noto Sans Cherokee 正}
+\ccabbr[slant]{NSC+sl}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成斜}
+\ccabbr[bold]{NSC+bd}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗}
+\ccabbr[slant,bold]{NSC+sb}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗斜}
+\ccabbr{NSCO}{NotoSansCoptic-Regular}{Noto Sans Coptic 正}
+\ccabbr[slant]{NSCO+sl}{NotoSansCoptic-Regular}{Noto Sans Coptic 合成斜}
+\ccabbr[bold]{NSCO+bd}{NotoSansCoptic-Regular}{Noto Sans Coptic 合成粗}
+\ccabbr[slant,bold]{NSCO+sb}{NotoSansCoptic-Regular}{Noto Sans Coptic 合成粗斜}
+\ccabbr{NSV}{NotoSansVai-Regular}{Noto Sans Vai 正}
+\ccabbr[slant]{NSV+sl}{NotoSansVai-Regular}{Noto Sans Vai 合成斜}
+\ccabbr[bold]{NSV+bd}{NotoSansVai-Regular}{Noto Sans Vai 合成粗}
+\ccabbr[slant,bold]{NSV+sb}{NotoSansVai-Regular}{Noto Sans Vai 合成粗斜}
+\ccabbr{NSLA}{NotoSansLinearA-Regular}{Noto Sans Linear A 正}
+\ccabbr[slant]{NSLA+sl}{NotoSansLinearA-Regular}{Noto Sans Linear A 合成斜}
+\ccabbr[bold]{NSLA+bd}{NotoSansLinearA-Regular}{Noto Sans Linear A 合成粗}
+\ccabbr[slant,bold]{NSLA+sb}{NotoSansLinearA-Regular}{Noto Sans Linear A 合成粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{TNR}{Times New Roman}
+\ccrawface{SEG}{Segoe UI}
+\ccrawface{SFA}{Sylfaen}
+\ccrawface{NSC}{Noto Sans Cherokee}
+\ccrawface{NSCO}{Noto Sans Coptic}
+\ccrawface{NSV}{Noto Sans Vai}
+\ccrawface{NSLA}{Noto Sans Linear A}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{Cherokee/Ꭰ, cherokee-low/ꭰ, hebrew/א, armenian-cap/Ա, armenian-low/ա,
+  georgian/ა, coptic-cap/Ⲁ, coptic-low/ⲁ, vai/ꔀ, linear-a/𐘀, a/a, Zhe/Ж, period/.}
+
+\begin{document}
+\textbf{serif/sym/range-script-letters}：公式字体 LM Math，七种表外文字各用一个文字名交一个自带该文字的字体。
+\directlua{
+  local function cov(t, cp)
+    for _, iv in ipairs(t.range_cps or {}) do
+      if cp >= iv[1] and cp <= iv[2] then return true end
+    end
+    return false
+  end
+  local recs, nrec = {}, 0
+  for _, t in pairs(xenomath.range_anchors) do recs[nrec + 1] = t; nrec = nrec + 1 end
+  table.sort(recs, function(a, b) return a.fam < b.fam end)
+  local function r(i) return recs[i] end
+  cellcheck.assert(nrec >= 7, "seven range records recorded")
+  cellcheck.assert(cov(r(1), 0x13A0) and not cov(r(1), 0xAB70), "CHEROKEE covers upper case only")
+  cellcheck.assert(cov(r(2), 0x05D0) and not cov(r(2), 0x0416), "hebrew covers Hebrew only")
+  cellcheck.assert(cov(r(3), 0x0531) and cov(r(3), 0x0561) and not cov(r(3), 0x10D0), "Armenian covers both cases only")
+  cellcheck.assert(cov(r(4), 0x10D0) and not cov(r(4), 0x0531), "georgian covers Georgian only")
+  cellcheck.assert(cov(r(5), 0x2C80) and cov(r(5), 0x2C81) and not cov(r(5), 0x03B1), "Coptic covers Coptic both cases, not Greek")
+  cellcheck.assert(cov(r(6), 0xA500) and not cov(r(6), 0xA1A0), "vai covers the Vai block only")
+  cellcheck.assert(cov(r(7), 0x10600) and not cov(r(7), 0x10780), "lineara covers the Linear A block only")
+  cellcheck.assert(not cov(r(1), 0x03B1) and not cov(r(2), 0x03B1), "names do not take Greek")
+}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L0/NSC/13A0}{L2/NC-B}{L2/NC-BI}
+\serifrow{cherokee-low}{ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{hebrew}{א}{L1/TNR-I}{L1/TNR-I}{L0/TNR/05D0}{L1/TNR-B}{L1/TNR-BI}
+\serifrow{armenian-cap}{Ա}{L2/NC-I}{L2/NC-I}{L0/SFA/0531}{L2/NC-B}{L2/NC-BI}
+\serifrow{armenian-low}{ա}{L2/NC-I}{L2/NC-I}{L0/SFA/0561}{L2/NC-B}{L2/NC-BI}
+\serifrow{georgian}{ა}{L1/SEG-I}{L1/SEG-I}{L0/SEG/10D0}{L1/SEG-B}{L1/SEG-BI}
+\serifrow{coptic-cap}{Ⲁ}{L2/NC-I}{L2/NC-I}{L0/NSCO/2C80}{L2/NC-B}{L2/NC-BI}
+\serifrow{coptic-low}{ⲁ}{L2/NC-I}{L2/NC-I}{L0/NSCO/2C81}{L2/NC-B}{L2/NC-BI}
+\serifrow{vai}{ꔀ}{L1/NSV+sl}{L1/NSV+sl}{L0/NSV/A500}{L1/NSV+bd}{L1/NSV+sb}
+\serifrow{linear-a}{𐘀}{L1/NSLA+sl}{L1/NSLA+sl}{L0/NSLA/10600}{L1/NSLA+bd}{L1/NSLA+sb}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 每个文字名只管这种文字自己的字母，互不串（文首断言核对：希伯来不覆盖西里尔、亚美尼亚不覆盖格鲁吉亚……）。
+\item 切罗基用全大写名 \verb|CHEROKEE|，只覆盖大写（断言核对）；小写（U+AB70）不在覆盖范围内，
+  仍走原来的回退链（这里落兜底 NewCM，NewCM 自带切罗基字形，所以全表没有缺字）。
+\item 这些名字都不影响别的文字：a 仍走 LM Math、Ж 仍走衬线兜底 NewCM。
+\end{enumerate}
+\end{document}

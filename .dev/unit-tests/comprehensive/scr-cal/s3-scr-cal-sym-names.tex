@@ -1,0 +1,17 @@
+% scr-cal/s3 —— 用 \symscr / \symcal 写法覆盖花体（2026-11-20 task-019 引擎冷审，同 s2）：range=\symscr 交 XITS Math、
+% range=\symcal 交 Cambria Math，都应生效、不被本包的默认值盖掉。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=\symscr]{XITS Math}
+\setmathfont[range=\symcal]{Cambria Math}
+\directlua{dofile("../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x1D49C, "XITSMath-Regular", "mathscr A from range=\string\\symscr"},
+  {0x1D49C, "CambriaMath", "mathcal A from range=\string\\symcal"},
+}}
+\begin{document}
+\(\mathscr{A}\,\mathcal{A}\)
+\end{document}

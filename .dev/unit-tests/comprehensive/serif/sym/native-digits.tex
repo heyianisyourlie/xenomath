@@ -1,0 +1,43 @@
+% serif/sym/native-digits —— native-style（2026-11-05）：别的文字的十进制数字按拉丁数字补（plan §3 Q1 细节一）。
+% 兜底 NewCM 没有阿拉伯-印度数字，所以注册一个有的字体（Times New Roman）放进衬线第 2 级，才看得到补成什么样子：
+% 拉丁数字 1 在裸打、\mathit、\mathrm、\mathbfit 里都是普通字重正体，只有 \mathbf 是粗体码位——٣ ۳ 应该一样。
+% selfcheck.py 另做跟纯 unicode-math 的逐格核对（纯 unicode-math 那遍不注册字体）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else
+  \usepackage[native-style]{xenomath}
+  \registerfont{Times New Roman}
+\fi
+\unimathsetup{mathrm=sym, mathit=sym, mathbf=sym}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{TNR}{TimesNewRomanPSMT}{注册字体 Times New Roman 正}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{Times New Roman 斜}
+\ccabbr{TNR-B}{TimesNewRomanPS-BoldMT}{Times New Roman 粗}
+\ccabbr{TNR-BI}{TimesNewRomanPS-BoldItalicMT}{Times New Roman 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{TNR}{Times New Roman}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/native-digits}：\verb|native-style|，公式字体 Latin Modern Math，注册 Times New Roman，
+\verb|\mathit|、\verb|\mathrm|、\verb|\mathbf| 都切 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{1}{1}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/1D7CF}{L0/LMM/0031}
+\serifrow{arabic-3}{٣}{L2/TNR}{L2/TNR}{L2/TNR}{L2/TNR-B}{L2/TNR}
+\serifrow{persian-3}{۳}{L2/TNR}{L2/TNR}{L2/TNR}{L2/TNR-B}{L2/TNR}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 拉丁数字 1：裸打、\verb|\mathit|、\verb|\mathrm|、\verb|\mathbfit| 都是公式字体的普通字重正体 1（unicode-math 的斜体、粗斜
+  字母表不含数字），\verb|\mathbf| 是粗体数字码位。
+\item 阿拉伯-印度数字 $٣$、扩展阿拉伯-印度数字 $۳$（unicode-math 不认识，LM Math、NewCM 都没有）跟 1 一样：只有 \verb|\mathbf| 补粗
+  （Times New Roman 粗），其余补普通字重正体（Times New Roman 正）。纯 unicode-math 下这两个字缺字。
+\end{enumerate}
+\end{document}

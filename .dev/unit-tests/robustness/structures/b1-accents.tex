@@ -1,0 +1,23 @@
+% B1 修饰符 × 后备字符：accent/radical noad 的 nucleus 遍历（v0/v1 机制完全不同的最高风险点）。
+% v0：\newunicodechar 把字符替换成 \text{...} 盒子，accent 定位在盒子外层。
+% v1：字符本身是 math_char，accent 直接作用于原生 noad，重指发生在 accent 的 nucleus 内部。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x3E8] = "NewCM10-BookItalic", [0x442] = "NotoSerif-Italic", [0x13A2] = "NewCM10-BookItalic", [0x2C80] = "NewCM10-BookItalic", [0xA5D3] = "NotoSansVai-Regular/0.2", [0x10600] = "NotoSansLinearA-Regular/0.2"}}
+\begin{document}
+层0 对照（原生，accent 不应触发任何重指）: $\hat a \; \bar b \; \vec c \; \dot d \; \ddot e \; \tilde f \; \mathring g$
+
+层2/3 后备字符 + 各类 accent: $\dot{т} \; \hat{Ꭲ} \; \vec{Ϩ} \; \mathring{𐘀} \; \bar{ꗓ} \; \tilde{Ⲁ}$
+
+嵌套 accent（笔记原式：虚时演化算符）: $\hat{\mathring{\mathscr U}}[\mathscr w] = \mathrm e^{-\mathrm i \mathscr w \hat{\mathcal H}}$
+
+overline/underline 张量记号（抽象指标）: $T_{\underline{\mathrm{a,b}}} \qquad (v_{\overline{\mathrm a}})_{\underline 3} \qquad \Gamma_{\overline{\mathrm k}\,\underline{\mathrm{ij}}} \qquad \nabla_{\underline{\mathrm a}}$
+
+overline/underline 作用于后备字符: $\overline{Ꭲ} \; \underline{ꗓ} \; \overline{\underline{Ϩ}}$
+
+复共轭转置: $U^{*} \qquad \hat{\mathcal O}^{\dagger} \qquad \hat{т}^{\dagger}$
+\end{document}

@@ -1,0 +1,106 @@
+% cellcheck.tex —— 对照表逐格检查的 TeX 接口（2026-11-03 起；配 cellcheck.lua）。
+% 由测试文档在导言区载入（本文件不能单独编译）：
+%   \def\cclibdir{<到 _lib 的相对路径>}\input{\cclibdir/cellcheck}
+%
+%   \ccabbr[<slant,bold>]{<简称>}{<PostScript 名>}{<说明>}
+%         登记一个落点简称；可选参数写 slant / bold 表示该落点带合成斜 / 合成粗。图例由 \cclegend 自动排出。
+%   \ccrawface{<简称>}{<fontspec 字体名>}[<fontspec 选项>]
+%         原始字形表的一列：不经过本包，直接用这个字体排字（空白格 = 字体没有这个字）。
+%   \ccrawtable{<标签>/<字符>, ...}
+%         按登记顺序排出原始字形表。
+%   \ccell{<命令>}{<字符>}{<级>/<简称>[/<码位 hex>]}
+%         结果表的一格：排出 <命令>{<字符>} 的实际结果，下面标注期望的级别和落点；同一份期望登记成检查项，
+%         编译时只拿这一格里的字形去比（字体、合成斜 / 粗，写了码位还比码位）。简称 MISSING = 期望缺字。
+%   \cclegend
+%         落点简称图例。
+\directlua{dofile("\cclibdir/cellcheck.lua")}
+\ExplSyntaxOn
+\int_new:N \g_cc_cell_int
+\tl_new:N \g_cc_legend_tl
+\seq_new:N \g_cc_rawfaces_seq
+\tl_new:N \l_cc_table_tl
+
+\NewDocumentCommand \ccabbr { O{} m m m }
+  {
+    \directlua{cellcheck.abbr("\luaescapestring{#2}", "\luaescapestring{#3}", "#1")}
+    \tl_gput_right:Nn \g_cc_legend_tl { \texttt{#2} & \texttt{#3} & \texttt{#1} & #4 \\ }
+  }
+
+\NewDocumentCommand \ccrawface { m m O{} }
+  {
+    \exp_args:Nc \newfontface { cc@raw@#1 } [#3] {#2}
+    \seq_gput_right:Nn \g_cc_rawfaces_seq {#1}
+  }
+
+\cs_new_protected:Npn \cc_rawrow:w #1 / #2 \q_stop
+  {
+    \tl_put_right:Nn \l_cc_table_tl { \texttt{#1} }
+    \seq_map_inline:Nn \g_cc_rawfaces_seq
+      { \tl_put_right:Nn \l_cc_table_tl { & { \use:c { cc@raw@##1 } \iffontchar \font `#2 ~ #2 \fi } } }
+    \tl_put_right:Nn \l_cc_table_tl { \\ }
+  }
+\NewDocumentCommand \ccrawtable { m }
+  {
+    \tl_set:Nx \l_cc_table_tl
+      {
+        \exp_not:n { \begin{tabular} }
+          { l \prg_replicate:nn { \seq_count:N \g_cc_rawfaces_seq } { c } }
+        \exp_not:n { \hline 字符 }
+      }
+    \seq_map_inline:Nn \g_cc_rawfaces_seq
+      { \tl_put_right:Nn \l_cc_table_tl { & \texttt{\footnotesize ##1} } }
+    \tl_put_right:Nn \l_cc_table_tl { \\ \hline }
+    \clist_set:No \l_tmpa_clist {#1}
+    \clist_map_inline:Nn \l_tmpa_clist { \cc_rawrow:w ##1 \q_stop }
+    \tl_put_right:Nn \l_cc_table_tl { \hline \end{tabular} }
+    \tl_use:N \l_cc_table_tl
+  }
+
+% 可选的 [<前缀>][<后缀>]：跟受检的 <命令>{<字符>} 排在同一个公式里、但不打检查属性（测"相邻的裸字符不串样式"之类）。
+\tl_new:N \l_cc_before_tl
+\tl_new:N \l_cc_after_tl
+\NewDocumentCommand \ccell { O{} O{} m m m }
+  {
+    \tl_set:Nn \l_cc_before_tl {#1}
+    \tl_set:Nn \l_cc_after_tl {#2}
+    \cc_cell:nnw {#3} {#4} #5 / / \q_stop
+  }
+\cs_new_protected:Npn \cc_cell:nnw #1 #2 #3 / #4 / #5 / #6 \q_stop
+  {
+    \int_gincr:N \g_cc_cell_int
+    \directlua{cellcheck.cell(\int_use:N \g_cc_cell_int, "\luaescapestring{#4}", "#5",
+      "\luaescapestring{\detokenize\exp_after:wN{\l_cc_before_tl}\detokenize{#1{#2}}\detokenize\exp_after:wN{\l_cc_after_tl}}")}
+    \begin{tabular}[t]{@{}c@{}}
+      \bool_if:nTF { \tl_if_empty_p:N \l_cc_before_tl && \tl_if_empty_p:N \l_cc_after_tl }
+        { { \ccattr = \g_cc_cell_int \( #1{#2} \) } }
+        { \( \l_cc_before_tl { \ccattr = \g_cc_cell_int #1{#2} } \l_cc_after_tl \) } \\[-2pt]
+      \scriptsize \texttt{#3\,#4}
+      \tl_if_blank:nF {#5} { \\[-3pt] \scriptsize \texttt{U+#5} }
+    \end{tabular}
+  }
+
+% \ccellat{<整个公式>}{<级>/<简称>[/<码位>]}：公式照写，用 \ccmark{...} 圈出受检的那一段（可以在命令参数里面，
+% 例如 \ccellat{\mathit{12\ccmark{.}5}}{--/LMM} 只检查 \mathit 里的点）。一格只能有一个 \ccmark。
+\NewDocumentCommand \ccellat { m m } { \cc_cellat:nw {#1} #2 / / \q_stop }
+\cs_new_protected:Npn \cc_cellat:nw #1 #2 / #3 / #4 / #5 \q_stop
+  {
+    \int_gincr:N \g_cc_cell_int
+    \directlua{cellcheck.cell(\int_use:N \g_cc_cell_int, "\luaescapestring{#3}", "#4",
+      "\luaescapestring{\detokenize{#1}}")}
+    \begin{tabular}[t]{@{}c@{}}
+      \( #1 \) \\[-2pt]
+      \scriptsize \texttt{#2\,#3}
+      \tl_if_blank:nF {#4} { \\[-3pt] \scriptsize \texttt{U+#4} }
+    \end{tabular}
+  }
+\NewDocumentCommand \ccmark { m } { { \ccattr = \g_cc_cell_int #1 } }
+
+\NewDocumentCommand \cclegend { }
+  {
+    \begin{tabular}{l l l l}
+      \hline 简称 & 字体（PostScript~名） & 合成 & 说明 \\ \hline
+      \tl_use:N \g_cc_legend_tl
+      \hline
+    \end{tabular}
+  }
+\ExplSyntaxOff

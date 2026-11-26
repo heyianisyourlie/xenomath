@@ -1,0 +1,12 @@
+% F3：空跑对照——runtime，纯层0负载（同规模~500 公式，不含任何后备字符）。与 F1 对比即可
+% 量化"回调本身逐字符检查"这一常数开销（F1-F3 之差再扣除重指部分，隔离出纯 fam_has 探测成本）。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_avoids{"Noto", "NewCM"}}
+\begin{document}
+\input{fperf-body-layer0only.tex}
+\end{document}

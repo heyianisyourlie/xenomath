@@ -1,0 +1,84 @@
+% sans/sym/range-sf —— 公式字体 LM Math，range 把四个 sans 字母表交给 TeX Gyre Termes Math
+% （2026-11-10 Phase 4b 批 3c）。
+% unicode-math 不许写 range=sf / bfsf（range-not-bf-sf），sans 的四种样式各一个字母表名：sfup / sfit / bfsfup /
+% bfsfit。3c 之前本包对这些字母表一个角色都不建，缺的字按公式主字体（LM Math）那一家的 sans 搭档补：
+% \mathsf{α} → NewCM Sans（表外后备）、\mathsfit{Ω} → LM Sans 斜。现在以声明了那个字母表的 range 字体为锚
+% （按**样式**找，不看字进来时的族——sans 字母表在 Unicode 里只有拉丁 + 数字，\mathsf{α} 的 α 按裸打落在
+% family 0）：X 是数学字体时，自家那几步用 X 的 sans 码位（+ X 自己的合成斜），搭档那几步用 X 的 sans 搭档
+% （Termes → TeX Gyre Heros，借字缩 0.92，跟 family 0 查表的方式一样）。
+% 期望值：第 0 级 = Termes 的 sans 码位（a A 1、粗 sans 的希腊 / ϰ / ϴ），第 1 级 = Heros 一家（没有 sans
+% 码位的样子，如 sans 正 / 斜的希腊），第 2 级 = sans 兜底 NewCM Sans（Heros 也没有的字：ϰ ϴ 的正斜、西里尔），
+% 都没有 = 缺字（ℵ）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range={sfup,sfit,bfsfup,bfsfit}]{TeX Gyre Termes Math}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{TRM}{TeXGyreTermesMath-Regular}{range 字体 Termes Math}
+\ccabbr[slant]{TRM+sl}{TeXGyreTermesMath-Regular}{Termes Math 自己合成斜}
+\ccabbr[bold]{TRM+bd}{TeXGyreTermesMath-Regular}{Termes Math 自己合成粗}
+\ccabbr[slant,bold]{TRM+sb}{TeXGyreTermesMath-Regular}{Termes Math 自己合成粗斜}
+\ccabbr{HRS}{TeXGyreHeros-Regular}{Termes 的 sans 搭档 Heros 正}
+\ccabbr{HRS-I}{TeXGyreHeros-Italic}{Heros 斜}
+\ccabbr{HRS-B}{TeXGyreHeros-Bold}{Heros 粗}
+\ccabbr{HRS-BI}{TeXGyreHeros-BoldItalic}{Heros 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{TRM}{texgyretermes-math.otf}
+\ccrawface{HRS}{texgyreheros-regular.otf}
+\ccrawface{HRS-I}{texgyreheros-italic.otf}
+\ccrawface{HRS-B}{texgyreheros-bold.otf}
+\ccrawface{HRS-BI}{texgyreheros-bolditalic.otf}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{sans/sym/range-sf}：公式字体 LM Math，\verb|range={sfup,sfit,bfsfup,bfsfit}| 交给
+TeX Gyre Termes Math，四个 sans 命令都是 sym。
+% range 记录 + 角色的断言：X 声明了四个 sans 字母表，九档搭档角色建在 Heros 上，X 自己另建合成斜 / 粗斜。
+\directlua{
+  local t
+  for fam, r in pairs(xenomath.range_anchors) do
+    if r.classes and r.classes.sf_up then t = r end
+  end
+  cellcheck.assert(t ~= nil, "the range font declaring sfup is recorded")
+  cellcheck.assert(t and t.classes.sf_it and t.classes.sf_bfup and t.classes.sf_bfit,
+    "all four sans alphabets of the range font are recorded")
+  cellcheck.assert(t and t.sf_companion_is_backup == false, "the sans companion of Termes Math is found in the built-in table")
+  cellcheck.role("range font sans companion upright (Heros)", t and t.sf_c_up, "TeX Gyre Heros")
+  cellcheck.role("range font sans companion bold italic (Heros)", t and t.sf_c_bi, "TeX Gyre Heros")
+  cellcheck.role("range font own fake slant (Termes Math)", t and t.sf_own_fs, "TeX Gyre Termes Math")
+  cellcheck.face("range font own fake slant is really slanted", t and t.sf_own_fs, "TeXGyreTermesMath-Regular", true, false)}
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/TRM/1D5BA}{L0/TRM/1D622}{L0/TRM/1D5EE}{L0/TRM/1D656}
+\sansrow{A}{A}{L0/TRM/1D5A0}{L0/TRM/1D608}{L0/TRM/1D5D4}{L0/TRM/1D63C}
+\sansrow{1}{1}{L0/TRM/1D7E3}{L1/HRS-I}{L0/TRM/1D7ED}{L1/HRS-BI}
+\sansrow{alpha}{α}{L1/HRS}{L1/HRS-I}{L0/TRM/1D770}{L0/TRM/1D7AA}
+\sansrow{Omega}{Ω}{L1/HRS}{L1/HRS-I}{L0/TRM/1D76E}{L0/TRM/1D7A8}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\begin{sanstable}[附：批 4 的字（$ϰ$ $ϴ$）与 sans 链查不到的 $ℵ$]
+\sansrow{varkappa}{ϰ}{L2/NCS}{L2/NCS-I}{L0/TRM/1D78C}{L0/TRM/1D7C6}
+\sansrow{Theta-sym}{ϴ}{L2/NCS}{L2/NCS-I}{L0/TRM/1D767}{L0/TRM/1D7A1}
+\sansrow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\end{sanstable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 拉丁字母、数字、粗 sans 的希腊（含 $ϰ$、$ϴ$）在 Unicode 里有 sans 码位，Termes Math 也都有：第 0 级直接用
+  （码位见格子下方）。这一层跟 3c 之前一样。
+\item 没有 sans 码位的样子由 Termes 一家的 sans 搭档 Heros 补（第 1 级）：$α$、$Ω$ 的 sans 正 / 斜，以及
+  \verb|\mathsfit{1}|、\verb|\mathbfsfit{1}| 这两个 Unicode 没有 sans 斜 / 粗斜数字码位的格子。3c 之前它们来自
+  公式主字体 LM Math 的搭档 LM Sans / 表外后备 NewCM Sans——用户指定的字体被丢掉了。
+\item Heros 也没有的字（$ϰ$、$ϴ$ 的 sans 正 / 斜，西里尔 $Ж$）去第 2 级 sans 兜底 NewCM Sans；$ℵ$ 三处都没有，
+  按批 2 的规矩\textbf{缺字}，不拿 Termes Math 的衬线字形冒充 sans。
+\item 全表没有一格来自 LM Sans（公式主字体的 sans 搭档）——range 字体声明了这条样式，就以它一家为准。
+\end{enumerate}
+\end{document}

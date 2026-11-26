@@ -1,0 +1,75 @@
+% serif/text/native —— native-style（Phase 4a 条目 3，2026-11-05）：开关打开后 \mathrm / \mathit / \mathbf 默认就是 unicode-math
+% 自己的 text（不写 \unimathsetup），\mathbfit 是 sym（上游没有这个开关）。默认配置：正文 LM Roman、公式字体 LM Math。
+% selfcheck.py 另把本文件加 \ccvanilla 编一遍（纯 unicode-math），纯 unicode-math 出了字的格子必须完全相同。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\input{../_serif-common}
+
+\ccabbr{LMR}{LMRoman10-Regular}{正文 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccabbr{LMM}{LatinModernMath-Regular}{Latin Modern Math}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{Latin Modern Math 合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{Latin Modern Math 合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{Latin Modern Math 合成粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ccrawface{LMR-I}{lmroman10-italic.otf}
+\ccrawface{LMR-B}{lmroman10-bold.otf}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/text/native}：\verb|native-style|，正文 LM Roman、公式字体 LM Math（默认），\verb|\mathit|、\verb|\mathrm|、
+\verb|\mathbf| 是 unicode-math 默认的 text，\verb|\mathbfit| 是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMR-I/0061}{L0/LMR/0061}{L0/LMR-B/0061}{L0/LMM/1D482}
+\serifrow{A}{A}{L0/LMM/1D434}{L0/LMR-I/0041}{L0/LMR/0041}{L0/LMR-B/0041}{L0/LMM/1D468}
+\serifrow{1}{1}{L0/LMM/0031}{L0/LMR-I/0031}{L0/LMR/0031}{L0/LMR-B/0031}{L0/LMM/0031}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L1/LMM/1D6FC}{L1/LMM/03B1}{L1/LMM/1D6C2}{L0/LMM/1D736}
+\serifrow{Omega}{Ω}{L0/LMM/03A9}{L0/LMR-I/03A9}{L0/LMR/03A9}{L0/LMR-B/03A9}{L0/LMM/1D734}
+\serifrow{digamma}{ϝ}{L2/NC}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC}
+\serifrow{aleph}{ℵ}{L0/LMM/2135}{L1/LMM+sl}{L1/LMM/2135}{L1/LMM+bd}{L0/LMM/2135}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{seriftable}
+\medskip
+\textbf{附：\texttt{\textbackslash mathtt}（上游默认 text，正文等宽 LM Mono）}\par\smallskip
+\ccabbr{LMT}{LMMono10-Regular}{正文等宽 LM Mono}
+\ccabbr{NCT}{NewCMMono10-Book}{等宽兜底 NewCM Mono}
+\begin{tabular}{l c c c c}\hline
+& $a$ & $α$ & $ж$ & $ϝ$ \\\hline
+\verb|\mathtt| & \ccell{\mathtt}{a}{L0/LMT/0061} & \ccell{\mathtt}{α}{L2/NCT} & \ccell{\mathtt}{ж}{L2/NCT} & \ccell{\mathtt}{ϝ}{L2/NCT}\\
+\hline
+\end{tabular}
+\medskip
+\begin{symtable}[附：\texttt{\textbackslash sym...} 写法（上游永远 sym，不跟 text 开关；2026-11-08）]
+\symrow{a}{a}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D41A}{L0/LMM/1D482}
+\symrow{1}{1}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/1D7CF}{L0/LMM/1D7CF}{L0/LMM/0031}
+\symrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/03B1}{L0/LMM/1D736}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\symrow{digamma}{ϝ}{L2/NC}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L2/NC}
+\symrow{aleph}{ℵ}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}
+\symrow{Zhe}{Ж}{L2/NC-I}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\symrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\end{symtable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 开关打开后 \verb|\mathit| / \verb|\mathrm| / \verb|\mathbf| 默认就是上游的 text：拉丁、数字、大写希腊用正文 LM Roman 的
+  对应字面，跟纯 unicode-math 逐格相同；裸打、\verb|\mathbfit|（sym）照上游。
+\item \textbf{上游缺字的格子按正文路线补}（默认模式的那几条正文补救链）：LM Roman 没有小写希腊、$\aleph$，由它的数学搭档 LM Math
+  补——\verb|\mathit|$\{α\}$ 用搭档的斜体码位、\verb|\mathrm|$\{α\}$ 正体、\verb|\mathbf|$\{α\}$ 粗正码位；$\aleph$ 用 LM Math 合成斜 / 合成粗。
+  $ϝ$、西里尔、切罗基落兜底 NewCM 对应字面（\verb|\mathbfit|$\{ϝ\}$ 照上游补普通字重正体）。
+\item \verb|\mathtt|（上游默认 text，正文等宽 LM Mono）：LM Mono 没有的字走等宽链（2026-11-08 条目 2b 起；以前按正文路线补衬线正体）——
+  $\alpha$ $ж$ $ϝ$ 由兜底 NewCM Mono 补。细测见 mono/text/native。
+\item \verb|\sym...| 写法（2026-11-08 加）：上游永远 sym，开关是 text 也照公式字体那一套补，跟 serif/sym/native 的对应列一致
+  （\verb|\symbf|$\{α\}$ 是 \verb|bold-style=TeX| 的粗斜码位）。\verb|\symbfup| 里的西里尔、切罗基补粗正——以前本包没给它打样式
+  标记，补成斜体。
+\end{enumerate}
+\end{document}

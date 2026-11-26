@@ -1,0 +1,33 @@
+% invariant/a0-invariant —— 不含后备字符的文档，装不装本包排出来一模一样（原 v1-stress/a0-invariant 的 a0-a-bare + a0-c-runtime，
+% 2026-11-20 Phase 5 批 1 并成一份）。正文 a0-body.tex 刻意零后备字符：只用 ASCII 拉丁 / 希腊数学、原生符号、原生数学字母表。
+% selfcheck 编译两遍：装本包一遍；\def\ccvanilla{} 不装本包一遍（这时手动给出本包改过的默认值：衬线命令一律取公式字体
+% = unicode-math 的 mathrm=sym 等选项；\mathcal 经典 cmsy 花体、\mathscr STIX 手写体），逐字形比码位、字体、合成斜 / 粗，
+% 必须全同。装本包这遍另查没有字落到注册的后备字体。
+% selfcheck-vanilla-same
+% selfcheck-missing: 0
+\documentclass{article}
+\ifdefined\ccvanilla\else\usepackage{xenomath}\fi
+\usepackage{fontspec}
+\ifdefined\ccvanilla
+  \usepackage[mathrm=sym, mathit=sym, mathbf=sym, mathsf=sym, mathtt=sym]{unicode-math}
+\else
+  \usepackage{unicode-math}
+\fi
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+\ifdefined\ccvanilla
+  \DeclareMathAlphabet{\mathcal}{OMS}{cmsy}{m}{n}
+  \setmathfont[range=\mathscr]{STIX}
+\else
+  \registerfont{Noto Serif}
+  \registerfont{Noto Sans Coptic}
+  \registerfont{Noto Sans Cherokee}
+  \registerfont[serif]{Noto Sans Vai}
+  \registerfont[serif]{Noto Sans Linear A}
+\fi
+\usepackage[UTF8]{ctex}
+\directlua{dofile("../_lib/robustcheck.lua")}
+\ifdefined\ccvanilla\else\directlua{robust_avoids{"Noto", "NewCM"}}\fi
+\begin{document}
+\input{a0-body.tex}
+\end{document}

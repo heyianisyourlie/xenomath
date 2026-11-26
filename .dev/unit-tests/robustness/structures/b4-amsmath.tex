@@ -1,0 +1,40 @@
+% B4 amsmath 环境：align/gather/cases/pmatrix 含后备字符、frac 深嵌套、sqrt[n]、stackrel。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x3DD] = "NotoSerif-Italic", [0x3E8] = "NewCM10-BookItalic", [0x416] = "NotoSerif-Italic", [0x442] = "NotoSerif-Italic", [0x443] = "NotoSerif-Italic", [0x13A2] = "NewCM10-BookItalic", [0x2C80] = "NewCM10-BookItalic", [0xA5D3] = "NotoSansVai-Regular/0.2", [0x10600] = "NotoSansLinearA-Regular/0.2"}}
+\begin{document}
+\begin{align}
+  Ꭲ &= ꗓ + Ϩ \\
+  \dot{т} &= \hat{Ⲁ}
+\end{align}
+
+\begin{gather}
+  x_Ж = у_ϝ \\
+  𐘀 + Ⲁ = Ꭲ
+\end{gather}
+
+\[
+  \begin{cases} Ꭲ, & x>0 \\ ꗓ, & x\leq 0 \end{cases}
+  \qquad
+  \begin{pmatrix} Ꭲ & ꗓ \\ Ϩ & 𐘀 \end{pmatrix}
+  \qquad
+  \begin{bmatrix} т & ϝ \\ Ⲁ & у \end{bmatrix}
+\]
+
+frac 深嵌套（触达 scriptscript 档）: $\dfrac{Ꭲ}{\dfrac{ꗓ}{\dfrac{Ϩ}{𐘀}}}$
+
+sqrt 含 degree: $\sqrt{Ꭲ} \qquad \sqrt[3]{ꗓ} \qquad \sqrt[Ϩ]{𐘀}$
+
+stackrel（笔记张量记号）: $\stackrel{\Rightarrow}{x} \qquad \stackrel{\twoheadrightarrow_3}{x}
+\qquad \stackrel{\Rightarrow}{Ꭲ}$
+
+多行公式跨行含后备字符:
+\begin{align}
+  \mathcal L &= \mathscr F(q,t) \\
+  &\quad + т \cdot ꗓ - Ϩ \cdot 𐘀
+\end{align}
+\end{document}

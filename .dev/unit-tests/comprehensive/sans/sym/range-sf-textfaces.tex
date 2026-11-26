@@ -1,0 +1,101 @@
+% sans/sym/range-sf-textfaces —— 四个 sans 字母表**各自**交给正文 sans 字体 Fira Sans 的对应字面
+% （2026-11-10 Phase 4b 批 3c 第二轮，委托方 p5-text-faces 审查的回归表）。
+% 正文字体当 range 时最常见的写法（同衬线的 range=it 给 lmroman10-italic.otf）：
+%   sfup → FiraSans-Regular、sfit → FiraSans-Italic、bfsfup → FiraSans-Bold、bfsfit → FiraSans-BoldItalic。
+% 第一轮只测了 range=sfup 给 Regular（range-sfup-text.tex）。这一套此前有两个 bug（实测 .dev/tests/range-sf-tt/
+% p5-text-faces，改前 / 改后见该目录 README）：
+%   ① 第 0 级只认 sans 正：\mathsfit / \mathbfsf / \mathbfsfit 在正文字体锚下，上游给的普通码位被当缺字；
+%   ② 建角色时不看 X 本身已斜 / 已粗：sfit 那支落到 c_fs（斜体字面上再合成一次斜，slant=0.2），bfsfup 落到
+%      c_fb（粗体字面上再合成一次粗，embolden=2），bfsfit 落到 c_fsfb（双重倾斜 + 双重加粗）。
+% 现在：X 已斜 / 已粗就用它**原样**当那一档（种类 plain），不再建会在它上面重复合成的那几档；第 0 级也认四种
+% 样式，但要求 X 的字面跟样式相符（up 不要求、it 斜、bfup 粗、bfit 又斜又粗）。
+% 期望值：拉丁 / 数字（以及粗 sans 有码位的希腊 α Ω）落在**对应字面**（第 0 级，码位见格子下方）；从 family 0
+% 进来的 α Ω ϰ ϴ Ж 走第 1 级（X 自己的字面，基础码位）；ℵ Fira Sans 没有 → 缺字。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=sfup]{FiraSans-Regular.otf}
+\setmathfont[range=sfit]{FiraSans-Italic.otf}
+\setmathfont[range=bfsfup]{FiraSans-Bold.otf}
+\setmathfont[range=bfsfit]{FiraSans-BoldItalic.otf}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{FS}{FiraSans-Regular}{range 字体（sfup）Fira Sans 正}
+\ccabbr{FS-I}{FiraSans-Italic}{range 字体（sfit）Fira Sans 斜}
+\ccabbr{FS-B}{FiraSans-Bold}{range 字体（bfsfup）Fira Sans 粗}
+\ccabbr{FS-BI}{FiraSans-BoldItalic}{range 字体（bfsfit）Fira Sans 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{FS}{firasans-regular.otf}
+\ccrawface{FS-I}{firasans-italic.otf}
+\ccrawface{FS-B}{firasans-bold.otf}
+\ccrawface{FS-BI}{firasans-bolditalic.otf}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{sans/sym/range-sf-textfaces}：公式字体 LM Math，四个 sans 字母表各交给 Fira Sans 的一个字面
+（\verb|range=sfup| → Regular、\verb|sfit| → Italic、\verb|bfsfup| → Bold、\verb|bfsfit| → BoldItalic）。
+% 断言：四个字母表记在四个**不同**的 range 记录上；每档角色就是 X 自己那个字面，不带合成标记
+% （cellcheck.face 的 slant / bold 都是 false）；会在斜体 / 粗体字面上重复合成的档一个都不建。
+\directlua{
+  local up, it, bfup, bfit
+  for fam, r in pairs(xenomath.range_anchors) do
+    if r.classes then
+      if r.classes.sf_up then up = r end
+      if r.classes.sf_it then it = r end
+      if r.classes.sf_bfup then bfup = r end
+      if r.classes.sf_bfit then bfit = r end
+    end
+  end
+  cellcheck.assert(up and it and bfup and bfit and up.fam ~= it.fam and it.fam ~= bfup.fam
+    and bfup.fam ~= bfit.fam, "the four sans alphabets sit on four separate range fonts")
+  cellcheck.assert(up and not xenomath.fam_face_info(up.fam).math, "the range fonts are text fonts")
+  cellcheck.face("sfup: upright role is Fira Sans Regular itself, no synthesis", up and up.sf_c_up,
+    "FiraSans-Regular", false, false)
+  cellcheck.face("sfit: italic role is Fira Sans Italic itself, no fake slant", it and it.sf_c_it,
+    "FiraSans-Italic", false, false)
+  cellcheck.assert(it and it.sf_c_fs == nil, "sfit: no fake-slant role on the italic face (would slant twice)")
+  cellcheck.face("bfsfup: bold role is Fira Sans Bold itself, no fake bold", bfup and bfup.sf_c_bf,
+    "FiraSans-Bold", false, false)
+  cellcheck.assert(bfup and bfup.sf_c_fb == nil, "bfsfup: no fake-bold role on the bold face (would embolden twice)")
+  cellcheck.face("bfsfit: bold italic role is Fira Sans BoldItalic itself, no synthesis", bfit and bfit.sf_c_bi,
+    "FiraSans-BoldItalic", false, false)
+  cellcheck.assert(bfit and bfit.sf_c_itfb == nil and bfit.sf_c_bfs == nil and bfit.sf_c_fsfb == nil,
+    "bfsfit: the other three tiers are not built (they would slant / embolden twice)")}
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/FS/0061}{L0/FS-I/0061}{L0/FS-B/0061}{L0/FS-BI/0061}
+\sansrow{A}{A}{L0/FS/0041}{L0/FS-I/0041}{L0/FS-B/0041}{L0/FS-BI/0041}
+\sansrow{1}{1}{L0/FS/0031}{L1/FS-I}{L0/FS-B/0031}{L1/FS-BI}
+\sansrow{alpha}{α}{L1/FS}{L1/FS-I}{L0/FS-B/03B1}{L0/FS-BI/03B1}
+\sansrow{Omega}{Ω}{L1/FS}{L1/FS-I}{L0/FS-B/03A9}{L0/FS-BI/03A9}
+\sansrow{Zhe}{Ж}{L1/FS}{L1/FS-I}{L1/FS-B}{L1/FS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\begin{sanstable}[附：批 4 的字（$ϰ$ $ϴ$）与 sans 链查不到的 $ℵ$]
+\sansrow{varkappa}{ϰ}{L1/FS}{L1/FS-I}{L0/FS-B/03F0}{L0/FS-BI/03F0}
+\sansrow{Theta-sym}{ϴ}{L1/FS}{L1/FS-I}{L0/FS-B/03F4}{L0/FS-BI/03F4}
+\sansrow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\end{sanstable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 四列各走\textbf{自己那一款的字面}：\verb|\mathsf| 用 Fira Sans 正、\verb|\mathsfit| 用 Fira Sans 斜、
+  \verb|\mathbfsf| 用 Fira Sans 粗、\verb|\mathbfsfit| 用 Fira Sans 粗斜。全表没有一格带合成斜 / 合成粗——
+  第二轮之前后三列是斜体字面上再合成斜（$slant=0.2$）、粗体字面上再合成粗（$embolden=2$）。
+\item 拉丁字母四列都是第 0 级：正文字体没有 sans 数学码位，unicode-math 退回 up 字母表、给普通码位，本包按
+  “族里声明了这个样式的 sans 字母表 + X 的字面跟样式相符”认下来（码位见格子下方）。数字在
+  \verb|\mathsf| / \verb|\mathbfsf| 两列第 0 级；sans 斜 / 粗斜在 Unicode 里没有数字码位，第 1 级用同一款字面。
+\item 希腊与西里尔：$α$、$Ω$、$ϰ$、$ϴ$ 在 \verb|\mathbfsf| / \verb|\mathbfsfit| 两列是第 0 级（上游给的普通码位
+  就在 X 的族里，X 的字面已粗 / 粗斜，跟样式相符）；sans 正 / 斜没有希腊码位，这几格从 family 0 进来，由第 1 级
+  用 X 自己的字面补（基础码位）。西里尔 $Ж$ 任何 sans 字母表都不收，四列都是第 1 级。
+  3c 第二轮之前这些格子找的是 family 0 那一家的 sans 搭档，而且斜 / 粗列还会再合成一次。
+\item $ℵ$ Fira Sans 没有、NewCM Sans 也没有，按批 2 的规矩\textbf{缺字}（不拿衬线字形冒充 sans）。
+\item 标点 \verb|.| 不归 sans 命令管，仍留在公式字体（\texttt{--}）。
+\end{enumerate}
+\end{document}

@@ -1,0 +1,64 @@
+% serif/sym/range-whole-textfont-codepoint —— **只写码位**的 range 交正文字体（2026-11-18 Phase 4c 批 3b，
+% "码位写法也管"）：range={"0370-"03FF} 交 Times New Roman 时，裸打 α 被 unicode-math 的 mathcode 指到
+% (X, 03B1)（X 的普通码位、正体），以前第 0 级直接成功 = X 正体；现在跟 range=Greek 一致——裸打 α 用
+% Times New Roman **Italic** 真字面，\mathrm 用 X 正体。判据只看"落在 range 族、普通码位、字面不斜"，
+% 不管 X 是整条样式还是码位写法拿到这个字的。
+% 2026-11-19 批 3b 第二轮（用户定）：只写正体码位时斜 / 粗 / 粗斜码位也算交给 X，\mathit / \mathbf / \mathbfit
+% 也用 Times New Roman 一家（以前按"码位交给谁就用谁"留在 LM Math）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range={"0370-"03FF}]{Times New Roman}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{TNR}{TimesNewRomanPSMT}{range 落点 Times New Roman 正}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{Times New Roman 斜}
+\ccabbr{TNR-B}{TimesNewRomanPS-BoldMT}{Times New Roman 粗}
+\ccabbr{TNR-BI}{TimesNewRomanPS-BoldItalicMT}{Times New Roman 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{TNR}{Times New Roman}
+\ccrawface{TNR-I}{Times New Roman Italic}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, alpha/α, Omega/Ω}
+
+\begin{document}
+\textbf{serif/sym/range-whole-textfont-codepoint}：公式字体 LM Math，\texttt{range=\{"0370-"03FF\}}（只写
+码位区间）交正文字体 Times New Roman；测裸打 $\alpha$ $\Omega$ 用 Times New Roman \textbf{Italic}、
+\texttt{\textbackslash mathrm} 用 X 正体（码位写法跟整条样式、文字名一个判据）。
+\directlua{
+  local t
+  for _, r in pairs(xenomath.range_anchors) do
+    if r.raw == "Times New Roman" then t = r end
+  end
+  local cov = false
+  for _, iv in ipairs(t and t.range_cps or {}) do
+    if 0x03B1 >= iv[1] and 0x03B1 <= iv[2] then cov = true end
+  end
+  cellcheck.assert(t ~= nil and cov, "codepoint range record covers 03B1")
+  cellcheck.assert(t.it_own_real ~= nil, "codepoint-range text font got its own real italic role")
+}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{alpha}{α}{L1/TNR-I}{L1/TNR-I}{L0/TNR/03B1}{L1/TNR-B}{L1/TNR-BI}
+\serifrow{Omega}{Ω}{L1/TNR-I}{L1/TNR-I}{L0/TNR/03A9}{L1/TNR-B}{L1/TNR-BI}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 只写码位（\verb|range={"0370-"03FF}|）交正文字体：裸打 $\alpha$ / $\Omega$ 用 Times New Roman
+  \textbf{Italic} 真字面——跟 \verb|range=Greek| 一致（"文字名效果同直接写码位区间"），不再是 X 正体。
+\item \verb|\mathit| / \verb|\mathbf| / \verb|\mathbfit| 也用 Times New Roman 的斜 / 粗 / 粗斜真字面（2026-11-19
+  批 3b 第二轮起：只写正体码位时，这些字母的数学样式码位也算交给 X）。
+\item \verb|\mathrm| 用 X 的正体真字面（码位写法把输入字符的 mathcode 指到 X，正体本来就对）；
+  不在覆盖里的 a 不受影响。
+\end{enumerate}
+\end{document}

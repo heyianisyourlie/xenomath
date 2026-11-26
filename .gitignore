@@ -7,6 +7,11 @@
 *.fdb_latexmk
 *.synctex.gz
 examples/**/*.pdf
+.dev/unit-tests/**/*.pdf
+
+# unit tests: generated while running
+__pycache__/
+.dev/unit-tests/robustness/structures/_c5-fonts/
 
 # luaotfload / editor
 *.luc

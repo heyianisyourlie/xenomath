@@ -1,0 +1,61 @@
+% register/c3-companion-none —— 三个 sym 位置都不要搭档：\setcompanion{None}、[target=sf]{None}、[target=tt]{None}
+% （2026-11-08 Phase 4a 条目 4）。公式字体 LM Math（内建表本会给 LM Roman / LM Sans / LM Mono）。None 连表外后备也不用。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setcompanion{None}
+\setcompanion[target=sf]{None}
+\setcompanion[target=tt]{None}
+\def\cclibdir{../_lib}
+\input{../serif/_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ncabbrs{衬线兜底}
+\ccabbr{NCS}{NewCMSans10-Book}{sans 兜底 NewCM Sans 正}
+\ccabbr{NCS-I}{NewCMSans10-BookOblique}{NewCM Sans 斜}
+\ccabbr{NCT}{NewCMMono10-Book}{等宽兜底 NewCM Mono}
+
+\begin{document}
+\textbf{register/c3-companion-none}：公式字体 LM Math，\verb|\setcompanion{None}|、\verb|[target=sf]{None}|、\verb|[target=tt]{None}|。
+跟 serif/sym/lm、sans/sym/lm、mono/sym/lm 对照。
+\directlua{
+  local I = xenomath
+  cellcheck.assert(I.sibling_realitalic_fam == nil, "sym sibling not built (None): " .. tostring(I.sibling_realitalic_fam))
+  cellcheck.assert(I.mathrm_profiles.math.companion == nil, "sym mathrm companion not built (None): "
+    .. tostring(I.mathrm_profiles.math.companion))
+  cellcheck.assert(I.sans_roles.sym.c_up == nil, "sans sym companion not built (None): " .. tostring(I.sans_roles.sym.c_up))
+  cellcheck.assert(I.mono_roles.c_up == nil, "mono companion not built (None): " .. tostring(I.mono_roles.c_up))
+  cellcheck.role("text mathrm companion untouched (built-in table)", I.mathrm_profiles.text.companion, "Latin Modern Math")}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{1}{1}{L0/LMM/0031}{L1/LMM+sl/0031}{L0/LMM/0031}{L0/LMM/1D7CF}{L1/LMM+sl/1D7CF}
+\serifrow{Omega}{Ω}{L1/LMM+sl/03A9}{L1/LMM+sl/03A9}{L0/LMM/03A9}{L0/LMM/1D6C0}{L1/LMM+sl/1D6C0}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/LMM+sl}{L0/LMM/2135}{L1/LMM+bd}{L1/LMM+sb}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\end{seriftable}
+\medskip
+\textbf{附：sans、等宽}（serif/sym/lm 等的对应格：$\Omega$ 由 LM Sans / LM Mono 补，\verb|\mathsfit{1}| 由 LM Sans 斜补）\par\smallskip
+\begin{tabular}{l c c c c}\hline
+& \verb|\mathsf{Ω}| & \verb|\mathsfit{1}| & \verb|\mathsfit{Ω}| & \verb|\mathtt{Ω}| \\\hline
+& \ccell{\mathsf}{Ω}{L2/NCS} & \ccell{\mathsfit}{1}{L1/LMM+sl/1D7E3} & \ccell{\mathsfit}{Ω}{L2/NCS-I} & \ccell{\mathtt}{Ω}{L2/NCT}\\
+\hline
+\end{tabular}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 三个位置都不建搭档（文首检查），也不用表外后备：搭档那几步整个跳过，公式字体自己有的字由它自己合成，没有的去第 2 级。
+\item 衬线（对照 serif/sym/lm）：$\Omega$ 的斜体格、\verb|\mathit{1}| 以前由 LM Roman 真斜 / 真粗斜补，现在是 LM Math 自己合成斜——
+  \verb|\mathbfit| 用它的粗正码位加合成斜（$1$ U+1D7CF、$\Omega$ U+1D6C0）。$\aleph$ 本来就是 LM Math 自己合成，不变；西里尔照旧兜底。
+\item sans（对照 sans/sym/lm）：\verb|\mathsf{Ω}|、\verb|\mathsfit{Ω}| 以前由 LM Sans 补，现在 LM Math 没有 sans $\Omega$ 码位，直接去
+  兜底 NewCM Sans；\verb|\mathsfit{1}| 用 LM Math 的 sans 正体 1 加合成斜。等宽（对照 mono/sym/lm）：\verb|\mathtt{Ω}| 以前由 LM Mono
+  补，现在去兜底 NewCM Mono。
+\item text 路线的搭档不受影响（\verb|\setcompanion{None}| 只管 sym 位置）。
+\end{enumerate}
+\end{document}

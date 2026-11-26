@@ -1,0 +1,24 @@
+% 共享测试 helper：cambria/Office 风格（依赖本机 Windows 字体）。用法同 test-preamble.tex，
+% 供 cambria 相关测试（cambria-smoke/、e12-opt-cambria-runtime.tex 等）\input 引入。
+% 无 \spchar：西里尔文字统一走 polyglossia \textrussian{}（跟 cm helper 用法一致，
+% Cambria 本身虽然原生带西里尔字形，仍用 \russianfont 明确指定，保持两套 helper 调用
+% 约定统一）；Coptic/Cherokee/Vai/线形文字A 仍然只在数学模式由本包处理，正文裸打预期缺字。
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+\setmainfont{cambria.ttc}[
+  Path=C:/Windows/Fonts/, BoldFont=cambriab.ttf,
+  ItalicFont=cambriai.ttf, BoldItalicFont=cambriaz.ttf]
+\setmathfont{Cambria Math}
+% 本包不再自带默认后备字体链（见 xenomath.sty 用法说明），测试套件需要的四个罕见
+% 文字覆盖测试字体在这里显式注册——按名注册，字体本身放在独立的机器级 TEXMF 字体库
+% （运行测试的机器自己装，与本包解耦）。
+\registerfont{Noto Serif}
+\registerfont{Noto Sans Coptic}
+\registerfont{Noto Sans Cherokee}
+\registerfont[serif]{Noto Sans Vai}
+\registerfont[serif]{Noto Sans Linear A}
+\RequirePackage[UTF8]{ctex}
+\RequirePackage{polyglossia}
+\setmainlanguage{english}
+\setotherlanguage{russian}
+\newfontfamily\russianfont{cambria.ttc}[Path=C:/Windows/Fonts/]

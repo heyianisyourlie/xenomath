@@ -1,0 +1,48 @@
+% register/r2-options —— \registerfont 的选项生效：fakeslant= 的数值、path= 按文件路径注册，跟按名注册并存。原 v1-stress/a-charset/a4
+% （按名 + fakeslant=0.15）、a5（path=，绝对路径改成本目录的 fonts/）、a6（同一字体按名注册：依赖装进系统，改由 a4 的
+% 按名注册覆盖）。公式字体默认 LM Math，兜底 NewCM 两种线形文字都没有，落点只可能是注册字体。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\registerfont[serif, fakeslant=0.15]{Noto Sans Linear A}
+\registerfont[serif, path=fonts/, fakeslant=0.2]{NotoSansLinearB-Regular.ttf}
+\def\cclibdir{../_lib}
+\input{../serif/_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccabbr{NSLA}{NotoSansLinearA-Regular}{按名注册 Noto Sans Linear A}
+\ccabbr[slant=0.15]{NSLA+sl}{NotoSansLinearA-Regular}{按名注册 Noto Sans Linear A 合成斜}
+\ccabbr[bold]{NSLA+bd}{NotoSansLinearA-Regular}{按名注册 Noto Sans Linear A 合成粗}
+\ccabbr[slant=0.15,bold]{NSLA+sb}{NotoSansLinearA-Regular}{按名注册 Noto Sans Linear A 合成粗斜}
+\ccabbr{NSLB}{NotoSansLinearB-Regular}{按路径注册 Noto Sans Linear B}
+\ccabbr[slant=0.2]{NSLB+sl}{NotoSansLinearB-Regular}{按路径注册 Noto Sans Linear B 合成斜}
+\ccabbr[bold]{NSLB+bd}{NotoSansLinearB-Regular}{按路径注册 Noto Sans Linear B 合成粗}
+\ccabbr[slant=0.2,bold]{NSLB+sb}{NotoSansLinearB-Regular}{按路径注册 Noto Sans Linear B 合成粗斜}
+\ccrawface{NSLA}{Noto Sans Linear A}
+\ccrawface{NSLB}{NotoSansLinearB-Regular.ttf}[Path=fonts/]
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{register/r2-options}：默认 LM，注册两款线形文字字体（一款按名、\verb|fakeslant=0.15|；一款按路径、\verb|fakeslant=0.2|）；四个命令都是 sym。
+
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{LinearA}{𐘀}{L2/NSLA+sl}{L2/NSLA+sl}{L2/NSLA}{L2/NSLA+bd}{L2/NSLA+sb}
+\serifrow{LinearB-da}{𐀀}{L2/NSLB+sl}{L2/NSLB+sl}{L2/NSLB}{L2/NSLB+bd}{L2/NSLB+sb}
+\serifrow{LinearB-e}{𐀁}{L2/NSLB+sl}{L2/NSLB+sl}{L2/NSLB}{L2/NSLB+bd}{L2/NSLB+sb}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 两种注册方式并存：线形文字 A 按名找到（字体在 TEXMF 字体库里），线形文字 B 按 \verb|path=| 从本目录 \verb|fonts/|
+  加载。两款都只有一个字面，五列全落在它们上面（第 2 级）。
+\item \verb|fakeslant=| 的数值生效：线形文字 A 的合成斜是 0.15，B 是 0.2（图例里的 \verb|slant=0.15| / \verb|slant=0.2| 是逐格
+  比对的确切斜度，不只是"有合成斜"）。粗体都是合成粗。
+\item \verb|\mathbfit| 的合成粗斜也用注册值（线形文字 A 是 0.15）。2026-11-03 以前第 2 级建粗斜档时写死 0.2，不认注册的
+  \verb|fakeslant=|（见 \verb|.dev/tests/register-bold/| 的 p3）。
+\end{enumerate}
+\end{document}

@@ -1,0 +1,59 @@
+% sans/sym/native —— native-style（Phase 4a 条目 3，2026-11-05）：sans 四件套 sym，公式字体 LM Math。开关打开后 \mathsf
+% 默认是 unicode-math 的 text，这里显式切 sym（\mathsfit / \mathbfsf / \mathbfsfit 上游没有开关，永远 sym）。
+% 看点：上游给不了 sans 的格子（\mathsf{α}、\mathsfit{1} 等）照上游留在衬线；上游缺字的字母补 sans。
+% selfcheck.py 另把本文件加 \ccvanilla 编一遍（纯 unicode-math），纯 unicode-math 出了字的格子必须完全相同。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\unimathsetup{mathsf=sym}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{sans 搭档 LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{LMS-B}{LMSans10-Bold}{LM Sans 粗}
+\ccabbr{LMS-BI}{LMSans10-BoldOblique}{LM Sans 粗斜}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ccrawface{LMS-I}{lmsans10-oblique.otf}
+\ccrawface{LMS-B}{lmsans10-bold.otf}
+\ccrawface{LMS-BI}{lmsans10-boldoblique.otf}
+\ncsabbrs{兜底}
+\ccabbr{NC}{NewCM10-Book}{衬线兜底 NewCM 正（照上游补衬线的字）}
+
+\begin{document}
+\textbf{sans/sym/native}：\verb|native-style|，公式字体 Latin Modern Math，\verb|\mathsf| 切 sym，\verb|sans-style=upright|（默认）。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/LMM/1D5BA}{L0/LMM/1D622}{L0/LMM/1D5EE}{L0/LMM/1D656}
+\sansrow{A}{A}{L0/LMM/1D5A0}{L0/LMM/1D608}{L0/LMM/1D5D4}{L0/LMM/1D63C}
+\sansrow{1}{1}{L0/LMM/1D7E3}{L0/LMM/0031}{L0/LMM/1D7ED}{L0/LMM/0031}
+\sansrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/1D770}{L0/LMM/1D7AA}
+\sansrow{Omega}{Ω}{L0/LMM/03A9}{L0/LMM/03A9}{L0/LMM/1D76E}{L0/LMM/1D7A8}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{sanstable}
+\medskip
+\begin{sanstable}[附：小写、unicode-math 认识但没有样式码位的字]
+\sansrow{zhe}{ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{digamma}{ϝ}{L2/NC}{L2/NC}{L2/NC}{L2/NC}
+\sansrow{aleph}{ℵ}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item unicode-math 出了字的格子全照上游，包括它给不了 sans 时留在衬线的格子：\verb|\mathsf|$\{α\}$、\verb|\mathsfit|$\{α\}$ 是衬线数学斜体
+  $\alpha$，\verb|\mathsf|$\{Ω\}$ 衬线正体，\verb|\mathsfit{1}|、\verb|\mathbfsfit{1}| 普通字重衬线 1，$\aleph$ 公式字体普通字重。默认模式下这些
+  都改成 sans（sans/sym/lm）。
+\item \textbf{上游不认识的字母}（西里尔、切罗基）：拉丁字母在 sans 命令里是 sans，所以补 sans 的对应样式（这里落 sans 兜底
+  NewCM Sans）；\verb|\mathsf| / \verb|\mathbfsf| 的正斜跟 \verb|sans-style=| 走（默认 upright = 正）。
+\item \textbf{上游认识、没有 sans 码位、字体又缺的字}（LM Math 的 $ϝ$）：上游在 sans 命令里给的是公式字体的衬线普通字重正体，
+  所以照这个样子补衬线 NewCM 正（不补 sans）——跟纯 unicode-math 下 Cambria Math 的 $ϝ$ 一致。
+\end{enumerate}
+\end{document}

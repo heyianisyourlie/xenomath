@@ -1,0 +1,91 @@
+% serif/sym/cambria-registered —— 公式字体 Cambria Math，另注册几款字体补 Cambria 两家都没有的文字（第 2 级）。
+% 合并原 examples/cambria（Windows 自带字体补切罗基 / Vai / 科普特）与原 v1-stress/a-charset/a3（切罗基、Vai、科普特
+% 两段、基本平面外的线形文字 A）。注册时显式写 [serif]：不写键时 Gadugi 这类 sans 字体按分类只进 sans 链（见 register/）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\registerfont[serif, fakeslant=0.2]{Segoe UI Symbol}
+\registerfont[serif, fakeslant=0.2]{Gadugi}
+\registerfont[serif, fakeslant=0.2]{Ebrima}
+\registerfont[serif]{Noto Sans Coptic}
+\registerfont[serif]{Noto Sans Linear A}
+\input{../_serif-common}
+
+\ccabbr{CM}{CambriaMath}{公式字体 Cambria Math}
+\ccabbr{C}{Cambria}{衬线搭档 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr[slant]{CM+sl}{CambriaMath}{Cambria Math 自己合成斜}
+\ccabbr[bold]{CM+bd}{CambriaMath}{Cambria Math 自己合成粗}
+\ccabbr[slant,bold]{CM+sb}{CambriaMath}{Cambria Math 自己合成粗斜}
+\ccabbr{SUS}{SegoeUISymbol}{注册 Segoe UI Symbol}
+\ccabbr[slant]{SUS+sl}{SegoeUISymbol}{Segoe UI Symbol 合成斜}
+\ccabbr[bold]{SUS+bd}{SegoeUISymbol}{Segoe UI Symbol 合成粗}
+\ccabbr[slant,bold]{SUS+sb}{SegoeUISymbol}{Segoe UI Symbol 合成粗斜}
+\ccabbr{GAD}{Gadugi}{注册 Gadugi}
+\ccabbr[slant]{GAD+sl}{Gadugi}{Gadugi 合成斜}
+\ccabbr{GAD-B}{Gadugi-Bold}{Gadugi 粗}
+\ccabbr[slant]{GAD-B+sl}{Gadugi-Bold}{Gadugi 粗 + 合成斜}
+\ccabbr{EBR}{Ebrima}{注册 Ebrima}
+\ccabbr[slant]{EBR+sl}{Ebrima}{Ebrima 合成斜}
+\ccabbr{EBR-B}{Ebrima-Bold}{Ebrima 粗}
+\ccabbr[slant]{EBR-B+sl}{Ebrima-Bold}{Ebrima 粗 + 合成斜}
+\ccabbr{NSCo}{NotoSansCoptic-Regular}{注册 Noto Sans Coptic}
+\ccabbr{NSLA}{NotoSansLinearA-Regular}{注册 Noto Sans Linear A}
+\ccabbr[slant]{NSLA+sl}{NotoSansLinearA-Regular}{Noto Sans Linear A 合成斜}
+\ccabbr[bold]{NSLA+bd}{NotoSansLinearA-Regular}{Noto Sans Linear A 合成粗}
+\ccabbr[slant,bold]{NSLA+sb}{NotoSansLinearA-Regular}{Noto Sans Linear A 合成粗斜}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{C}{Cambria}
+\ccrawface{SUS}{Segoe UI Symbol}
+\ccrawface{GAD}{Gadugi}
+\ccrawface{EBR}{Ebrima}
+\ccrawface{NSCo}{Noto Sans Coptic}
+\ccrawface{NSLA}{Noto Sans Linear A}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/cambria-registered}：公式字体 Cambria Math，按顺序注册 Segoe UI Symbol、Gadugi、Ebrima（都带
+\verb|fakeslant=0.2|）、Noto Sans Coptic、Noto Sans Linear A，都写 \verb|[serif]|。四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/CM/1D44E}{L0/CM/1D44E}{L0/CM/0061}{L0/CM/1D41A}{L0/CM/1D482}
+\serifrow{A}{A}{L0/CM/1D434}{L0/CM/1D434}{L0/CM/0041}{L0/CM/1D400}{L0/CM/1D468}
+\serifrow{1}{1}{L0/CM/0031}{L1/C-I}{L0/CM/0031}{L0/CM/1D7CF}{L1/C-BI}
+\serifrow{alpha}{α}{L0/CM/1D6FC}{L0/CM/1D6FC}{L0/CM/03B1}{L0/CM/1D6C2}{L0/CM/1D736}
+\serifrow{Omega}{Ω}{L1/C-I}{L1/C-I}{L0/CM/03A9}{L0/CM/1D6C0}{L1/C-BI}
+\serifrow{digamma}{ϝ}{L1/C-I}{L1/C-I}{L0/CM/03DD}{L0/CM/1D7CB}{L1/C-BI}
+\serifrow{aleph}{ℵ}{L1/CM+sl}{L1/CM+sl}{L0/CM/2135}{L1/CM+bd}{L1/CM+sb}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L0/CM/0416}{L1/C-B}{L1/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/GAD+sl}{L2/GAD+sl}{L2/GAD}{L2/GAD-B}{L2/GAD-B+sl}
+\serifrow{period}{.}{--/CM}{--/CM}{--/CM}{--/CM}{--/CM}
+\end{seriftable}
+\medskip
+\begin{seriftable}[附：原 examples/cambria 与 v1-stress/a-charset/a3 的字符]
+\serifrow{cyr-te}{т}{L1/C-I}{L1/C-I}{L0/CM/0442}{L1/C-B}{L1/C-BI}
+\serifrow{heta}{ͱ}{L1/C-I}{L1/C-I}{L0/CM/0371}{L1/C-B}{L1/C-BI}
+\serifrow{Vai}{ꗓ}{L2/EBR+sl}{L2/EBR+sl}{L2/EBR}{L2/EBR-B}{L2/EBR-B+sl}
+\serifrow{Shei}{Ϣ}{L1/C-I}{L1/C-I}{L0/CM/03E2}{L1/C-B}{L1/C-BI}
+\serifrow{fei}{ϥ}{L1/C-I}{L1/C-I}{L0/CM/03E5}{L1/C-B}{L1/C-BI}
+\serifrow{Coptic-A}{Ⲁ}{L2/SUS+sl}{L2/SUS+sl}{L2/SUS}{L2/SUS+bd}{L2/SUS+sb}
+\serifrow{coptic-a}{ⲁ}{L2/SUS+sl}{L2/SUS+sl}{L2/SUS}{L2/SUS+bd}{L2/SUS+sb}
+\serifrow{LinearA}{𐘀}{L2/NSLA+sl}{L2/NSLA+sl}{L2/NSLA}{L2/NSLA+bd}{L2/NSLA+sb}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 主表前八行跟 \verb|serif/sym/cambria| 完全一样：Cambria 两家有的字，注册字体一个都不插手（注册字体只在第 2 级）。
+\item 切罗基两家都没有，注册链里第一个有它的是 Gadugi（Segoe UI Symbol 没有）：正体用 Gadugi，粗用它的真粗字面
+  Gadugi Bold，斜和粗斜在这两个字面上按注册时写的 \verb|fakeslant=0.2| 合成（第 2 级）。
+\item Vai 同理落 Ebrima（真粗字面 Ebrima Bold）；基本平面外的线形文字 A 落 Noto Sans Linear A，它只有一个字面，粗 / 斜都合成。
+\item 科普特：希腊区块里的 $Ϣ$、$ϥ$ Cambria 两家本来就有，走第 1 级，跟西里尔、$ͱ$ 一样；科普特区块（U+2C80 起）
+  Cambria 没有，落在注册链里\textbf{先注册}的 Segoe UI Symbol（它也收了科普特），排在后面的 Noto Sans Coptic 一格都没用上——
+  注册链按注册顺序取第一个有这个字的字体（原 examples/cambria 的注释说科普特落 Noto Sans Coptic，不对）。
+\item 注册了这么多字体，兜底 New Computer Modern 在本表里一格都没出现。
+\end{enumerate}
+\end{document}

@@ -1,0 +1,115 @@
+% xenomath example: the sym and text routes
+%
+% The same commands, first on the math side (sym) and then switched to the
+% text side (text) in the middle of the document. The example also shows
+% \setmathrm (text route only), \setmathfont[range=up] (the sym alphabet) and
+% \setcompanion for both routes. Every sample is shown with its input.
+%
+% Fonts: all from the TeX distribution (Latin Modern, Libertinus, DejaVu).
+% Compile with: lualatex main.tex
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}       % must come before the first \setmathfont
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+
+% The code labels print characters that Latin Modern Mono does not have.
+% This fallback is only for the labels; it has nothing to do with xenomath.
+\directlua{luaotfload.add_fallback("exlabels", {
+  "DejaVuSerif.ttf:mode=node;"
+})}
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=exlabels}]
+
+% The sym upright alphabet: this is the way to change the font that
+% \mathrm uses on the math side. \setmathrm does not do this.
+\setmathfont[range=up]{Libertinus Serif}
+
+% The text-route font for \mathrm (and its family). It affects only the
+% text route; the sym route is unaffected.
+\setmathrm{Latin Modern Roman}
+
+% Level 1 companions, one per route. Both supply real Cyrillic faces.
+\setcompanion{Libertinus Serif}                 % serif, sym
+\setcompanion[route=text]{DejaVu Serif}         % serif, text
+
+\begin{document}
+
+\section*{On the math side (the default)}
+
+All the commands start on the sym route: they use the math font's alphabets,
+with the companion for what it lacks.
+
+\begin{center}
+\begin{tabular}{@{}llp{4.6cm}@{}}
+\hline
+Input & Result & Set in \\
+\hline
+\verb|a|             & $a$             & Latin Modern Math Italic \\
+\verb|\mathrm{a}|    & $\mathrm{a}$    & Libertinus Serif \\
+\verb|\mathrm{α}|    & $\mathrm{α}$    & Libertinus Serif \\
+\verb|ж|             & $ж$             & Libertinus Serif Italic \\
+\verb|\mathit{ж}|    & $\mathit{ж}$    & Libertinus Serif Italic \\
+\verb|\mathbf{ж}|    & $\mathbf{ж}$    & Libertinus Serif Bold \\
+\verb|\mathbfit{ж}|  & $\mathbfit{ж}$  & Libertinus Serif Bold Italic \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent
+The bare $a$ is Latin Modern Math Italic. $\mathrm{a}$ and $\mathrm{α}$ are
+Libertinus Serif: the upright alphabet was handed to it with
+\verb|range=up|. The Cyrillic samples are Libertinus Serif too, in the real
+italic, bold and bold italic faces: the math font has no Cyrillic, and the
+companion chosen with \verb|\setcompanion| has it. Nothing is synthesised.
+
+\section*{Switched to the text side}
+
+The four switches can be changed at any point in the document. From here on
+the same commands use the text-route fonts:
+
+\unimathsetup{mathrm=text, mathbf=text, mathit=text, mathbfit=text}
+
+\begin{center}
+\begin{tabular}{@{}llp{4.6cm}@{}}
+\hline
+Input & Result & Set in \\
+\hline
+\verb|\mathrm{a}|    & $\mathrm{a}$    & Latin Modern Roman \\
+\verb|\mathrm{α}|    & $\mathrm{α}$    & DejaVu Serif \\
+\verb|\mathrm{ж}|    & $\mathrm{ж}$    & DejaVu Serif \\
+\verb|\mathit{ж}|    & $\mathit{ж}$    & DejaVu Serif Italic \\
+\verb|\mathbf{ж}|    & $\mathbf{ж}$    & DejaVu Serif Bold \\
+\verb|\mathbfit{ж}|  & $\mathbfit{ж}$  & DejaVu Serif Bold Italic \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent
+$\mathrm{a}$ is now Latin Modern Roman, because \verb|\setmathrm| names the
+text-route font. $\mathrm{α}$ is DejaVu Serif: Latin Modern Roman has no
+lowercase Greek, so the text companion supplies it. The Cyrillic samples come
+from DejaVu Serif too, including the italic, bold and bold italic faces. This
+is the \verb|route=text| companion at work; the sym companion is untouched.
+
+The bare $ж$ below is still Libertinus Serif Italic. Bare characters have no
+route switch: they always use the math side.
+
+\begin{center}
+\begin{tabular}{@{}llp{4.6cm}@{}}
+\hline
+Input & Result & Set in \\
+\hline
+\verb|ж|          & $ж$          & Libertinus Serif Italic \\
+\verb|\symrm{ж}|  & $\symrm{ж}$  & Libertinus Serif \\
+\verb|\symit{ж}|  & $\symit{ж}$  & Libertinus Serif Italic \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent
+\texttt{\textbackslash symrm} and \texttt{\textbackslash symit} also stay on
+the math side whatever the switches say; see \S3.7 of
+\texttt{doc/manual.md}.
+
+\end{document}

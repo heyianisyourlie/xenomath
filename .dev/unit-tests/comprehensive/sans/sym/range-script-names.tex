@@ -1,0 +1,86 @@
+% sans/sym/range-script-names —— 文字名简写（2026-11-17 Phase 4c 批 3）：组前缀 sf/ 与文字名一起用。
+%   - range=sf/Greek 交 Cambria：sans 四种样式都管希腊字母（方案 A：\mathsf{Ж} 不受影响）；
+%   - range=sf/latin 交 TeX Gyre Heros：四种 sans 样式都管**小写**拉丁；A 不在覆盖范围内、仍走 LM Sans。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=sf/Greek]{Cambria}
+\setmathfont[range=sf/latin]{TeX Gyre Heros}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{LMS-B}{LMSans10-Bold}{LM Sans 粗}
+\ccabbr{LMS-BI}{LMSans10-BoldOblique}{LM Sans 粗斜}
+\ccabbr{C}{Cambria}{range 落点 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr{HRS}{TeXGyreHeros-Regular}{range 落点 TeX Gyre Heros 正}
+\ccabbr{HRS-I}{TeXGyreHeros-Italic}{TeX Gyre Heros 斜}
+\ccabbr{HRS-B}{TeXGyreHeros-Bold}{TeX Gyre Heros 粗}
+\ccabbr{HRS-BI}{TeXGyreHeros-BoldItalic}{TeX Gyre Heros 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{HRS}{texgyreheros-regular.otf}
+\ncsabbrs{兜底}
+
+\renewcommand\sansrawrows{a/a, A/A, 1/1, alpha/α, Omega/Ω, Zhe/Ж, period/.}
+
+\begin{document}
+\textbf{sans/sym/range-script-names}：公式字体 LM Math，\verb|range=sf/Greek| 交 Cambria、\verb|range=sf/latin|
+交 TeX Gyre Heros；测组前缀 sf/ 与文字名一起用（先展开名字、再拆 sf/）。
+\directlua{
+  local function cov(t, cp)
+    for _, iv in ipairs(t.range_cps or {}) do
+      if cp >= iv[1] and cp <= iv[2] then return true end
+    end
+    return false
+  end
+  local function pcov(t, pfx, cp)
+    local p = t.prefixed_ranges and t.prefixed_ranges[pfx]
+    if not p then return false end
+    for _, iv in ipairs(p.cps or {}) do
+      if cp >= iv[1] and cp <= iv[2] then return true end
+    end
+    return false
+  end
+  local cam, hrs
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Cambria" then cam = t end
+    if t.raw == "TeX Gyre Heros" then hrs = t end
+  end
+  cellcheck.assert(cam ~= nil and hrs ~= nil, "two range records found")
+  cellcheck.assert(pcov(cam, "sfup", 0x03B1) and pcov(cam, "bfsfit", 0x03B1), "sf/Greek splits into four sans prefixes")
+  cellcheck.assert(not pcov(cam, "it", 0x03B1) and not pcov(cam, "up", 0x03B1), "sf/ does not touch the serif styles")
+  cellcheck.assert(pcov(hrs, "sfup", 0x0061) and not pcov(hrs, "sfup", 0x0041), "sf/latin covers lower a only")
+  cellcheck.assert(pcov(hrs, "bfsfup", 0x0061) and not pcov(hrs, "bfsfup", 0x0041), "sf/latin covers all sans styles")
+  cellcheck.assert(not cov(cam, 0x0416) and not pcov(cam, "sfup", 0x0416), "sf/Greek leaves Cyrillic alone")
+}
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L1/HRS}{L1/HRS-I}{L1/HRS-B}{L1/HRS-BI}
+\sansrow{A}{A}{L0/LMM/1D5A0}{L0/LMM/1D608}{L0/LMM/1D5D4}{L0/LMM/1D63C}
+\sansrow{1}{1}{L0/LMM/1D7E3}{L1/LMS-I}{L0/LMM/1D7ED}{L1/LMS-BI}
+\sansrow{alpha}{α}{L0/C/1D6FC}{L1/C-I}{L0/C/1D770}{L0/C/1D7AA}
+\sansrow{Omega}{Ω}{L0/C/1D6FA}{L1/C-I}{L0/C/1D76E}{L0/C/1D7A8}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{sanstable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|sf/Greek| 先展开成希腊字母、再拆成四个 sans 单样式前缀：sans 四种命令的希腊字母都进 Cambria
+  （断言核对四个前缀都覆盖、衬线前缀（\verb|up/| \verb|it/|）一个都没有）。
+\item \verb|sf/latin| 只覆盖小写拉丁（四种 sans 样式都是）：$a$ 走 TeX Gyre Heros、$A$ 不在范围内仍走 LM Sans。
+\item 方案 A：文字名只管这种文字的字母——\verb|\mathsf| 的 Ж 不受 \verb|sf/Greek| 影响。
+\end{enumerate}
+\end{document}

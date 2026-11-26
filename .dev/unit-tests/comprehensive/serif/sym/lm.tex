@@ -1,0 +1,112 @@
+% serif/sym/lm —— 裸打 + 四个 serif 命令 sym，公式字体 Latin Modern Math（默认配置）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR}{LMRoman10-Regular}{衬线搭档 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ccrawface{LMR-I}{lmroman10-italic.otf}
+\ccrawface{LMR-B}{lmroman10-bold.otf}
+\ccrawface{LMR-BI}{lmroman10-bolditalic.otf}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/lm}：公式字体 Latin Modern Math（不写 \verb|\setmathfont|），\verb|\mathit|、\verb|\mathrm|、
+\verb|\mathbf|、\verb|\mathbfit| 都是 sym（默认）。
+% 默认配置下 unicode-math 按文件名 latinmodern-math.otf 加载公式字体，本包要按家族名查到 LM 一家（原 anchor/a1）
+\directlua{
+  local I = xenomath
+  cellcheck.role("sym sibling (bare / sym mathit)", I.sibling_realitalic_fam, "Latin Modern Roman")
+  cellcheck.role("sym mathrm companion", I.mathrm_profiles.math.companion, "Latin Modern Roman")
+  cellcheck.role("sym mathbf companion (real bold)", I.mathrm_profiles.math.bf_companion_realbold, "Latin Modern Roman")
+  cellcheck.role("text mathrm companion", I.mathrm_profiles.text.companion, "Latin Modern Math")
+  cellcheck.role("text mathit primary fakeslant", I.mathit_primary_fakeslant_fam, "Latin Modern Roman")}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{A}{A}{L0/LMM/1D434}{L0/LMM/1D434}{L0/LMM/0041}{L0/LMM/1D400}{L0/LMM/1D468}
+\serifrow{1}{1}{L0/LMM/0031}{L1/LMR-I}{L0/LMM/0031}{L0/LMM/1D7CF}{L1/LMR-BI}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\serifrow{Omega}{Ω}{L1/LMR-I}{L1/LMR-I}{L0/LMM/03A9}{L0/LMM/1D6C0}{L1/LMR-BI}
+\serifrow{digamma}{ϝ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/LMM+sl}{L0/LMM}{L1/LMM+bd}{L1/LMM+sb}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+\medskip
+\begin{seriftable}[附：unicode-math 认领边界与拉丁扩展（原 v1-stress/a-charset/a2）]
+\serifrow{varbeta}{ϐ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{vartheta}{ϑ}{L0/LMM/1D717}{L0/LMM/1D717}{L0/LMM/03D1}{L0/LMM/1D6DD}{L0/LMM/1D751}
+\serifrow{Qoppa}{Ϙ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{Sampi}{Ϡ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{cyr-te}{т}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{ext-latin}{ꞙ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\serifrow{IPA}{ʌ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{varkappa}{ϰ}{L0/LMM/1D718}{L0/LMM/1D718}{L0/LMM/03F0}{L0/LMM/1D6DE}{L0/LMM/1D752}
+\serifrow{varrho}{ϱ}{L0/LMM/1D71A}{L0/LMM/1D71A}{L0/LMM/03F1}{L0/LMM/1D6E0}{L0/LMM/1D754}
+\serifrow{partial}{∂}{L0/LMM/1D715}{L0/LMM/1D715}{L0/LMM/2202}{L0/LMM/1D6DB}{L0/LMM/1D74F}
+\serifrow{nabla}{∇}{L0/LMM/2207}{L0/LMM/1D6FB}{L0/LMM/2207}{L0/LMM/1D6C1}{L0/LMM/1D735}
+\serifrow{beth}{ℶ}{L1/LMM+sl}{L1/LMM+sl}{L0/LMM}{L1/LMM+bd}{L1/LMM+sb}
+\serifrow{hebrew}{א}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{coptic-a}{ⲁ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\end{seriftable}
+
+\medskip
+\begin{seriftable}[附：特殊字符（Phase 4b 批 5b）]
+\serifrow{dotlessi}{ı}{L0/LMM/1D6A4}{L0/LMM/1D6A4}{L0/LMM/0131}{L1/LMR-B}{L1/LMR-BI}
+\serifrow{dotlessj}{ȷ}{L0/LMM/1D6A5}{L0/LMM/1D6A5}{L0/LMM/0237}{L1/LMR-B}{L1/LMR-BI}
+\serifrow{imath}{\imath}{L0/LMM/1D6A4}{L0/LMM/1D6A4}{L0/LMM/0131}{L1/LMR-B}{L1/LMR-BI}
+\serifrow{eth}{ð}{L1/LMR-I}{L1/LMR-I}{L0/LMM/00F0}{L1/LMR-B}{L1/LMR-BI}
+\serifrow{angstrom}{Å}{L1/LMM+sl}{L1/LMM+sl}{L0/LMM/212B}{L1/LMM+bd}{L1/LMM+sb}
+\serifrow{hslash}{ℏ}{L0/LMM/210F}{L0/LMM/210F}{L0/LMM/210F}{L1/LMM+bd}{L1/LMM+bd}
+\serifrow{epsilon}{ϵ}{L0/LMM/1D716}{L0/LMM/1D716}{L0/LMM/03F5}{L0/LMM/1D6DC}{L0/LMM/1D750}
+\serifrow{phi}{ϕ}{L0/LMM/1D719}{L0/LMM/1D719}{L0/LMM/03D5}{L0/LMM/1D6DF}{L0/LMM/1D753}
+\serifrow{backepsilon}{϶}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\end{seriftable}
+\medskip
+\textbf{附：\texttt{\textbackslash mathit} 数字例外的边角}（原 \verb|bfit/b6|；只检查圈出的那一部分）\par\smallskip
+\begin{tabular}{l c l}\hline
+写法 & 结果 & 检查的是\\\hline
+\verb|\mathit{12.5}| & \ccellat{\mathit{12\ccmark{.}5}}{--/LMM} & 中间的点（不归 \verb|\mathit| 管）\\[2pt]
+\verb|\mathit{\mathrm{1}}| & \ccellat{\mathit{\ccmark{\mathrm{1}}}}{L0/LMM/0031} & 里面套的 \verb|\mathrm{1}|\\
+\hline
+\end{tabular}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 拉丁字母五列都在第 0 级：LM Math 有斜体、粗、粗斜三组码位，\verb|\mathrm| 用普通字母码位。
+\item 数字：裸打、\verb|\mathrm| 是正体，\verb|\mathbf| 是粗正码位，都在第 0 级。Unicode 没有斜体、粗斜数字码位，
+  \verb|\mathit{1}|、\verb|\mathbfit{1}| 由衬线搭档 LM Roman 的真斜、真粗斜补（第 1 级）；裸打 1 保持正体——这是
+  裸打和 \verb|\mathit| 分两列的原因之一。
+\item 小写希腊 $\alpha$ 五列都在第 0 级。\verb|\mathbf| 用 LM Math 自带的粗正码位（U+1D6C2；2026-11-03 起，之前是
+  普通 $\alpha$ 加合成粗）。
+\item 大写希腊 $\Omega$：本包让大写希腊默认斜体，裸打、\verb|\mathit|、\verb|\mathbfit| 先找搭档 LM Roman 的真斜 /
+  真粗斜（第 1 级）；\verb|\mathrm|、\verb|\mathbf| 在第 0 级。
+\item 希伯来字母 $\aleph$、$\beth$：本包当字母、默认斜体；LM Roman 没有，LM Math 自己合成斜 / 粗 / 粗斜（第 1 级）。
+  \verb|\mathbf| 从 2026-11-03 起才加粗（之前第 0 级直接收下普通字重）。
+\item 希腊古体 $ϝ$、西里尔、切罗基，以及附表的 $ϐ$、$Ϙ$、$Ϡ$、$т$、$ʌ$：LM Math、LM Roman 都没有，全部落兜底
+  New Computer Modern 对应字面（第 2 级）。
+\item 附表的 $ϑ$、$ϰ$、$ϱ$、$\partial$、$\nabla$ 都在 LM Math 第 0 级；\verb|\mathbf| 用粗正码位（2026-11-03 补，之前
+  出粗斜）。$\nabla$ 裸打正体、\verb|\mathit| 斜体（unicode-math 原样）——裸打和 \verb|\mathit| 的又一处不同。
+\item 拉丁扩展 U+A799 哪个字体都没有（含兜底），缺字。
+\item 附表末两行（原 \verb|anchor/a10|）：希伯来、科普特 LM 两家都没有，跟切罗基一样落兜底 New Computer Modern 的四个真字面
+  （斜体是 10 pt 的 NewCM10-BookItalic）。
+\item 数字例外只管数字：\verb|\mathit{12.5}| 里的点照旧留在公式字体；\verb|\mathit{\mathrm{1}}| 里面套的 \verb|\mathrm| 说了算，
+  是正体（原 \verb|bfit/b6|）。文首另有默认配置下 LM 一家配对的角色检查（原 \verb|anchor/a1|）。
+\item 标点五个命令都不管，留在 LM Math。
+\item 特殊字符附表：$\imath$ / ı / ȷ 在 \verb|\mathbf| / \verb|\mathbfit| 还原成 U+0131 / U+0237 落 LM Roman；ð、$\mathrm{\mathring{A}}$（Å）因无专属斜/粗斜码位，在裸打 / \verb|\mathit| / \verb|\mathbf| / \verb|\mathbfit| 踢出第 0 级；$\hbar$ 当固有斜体固定符号，斜体不再加斜、\verb|\mathbf| / \verb|\mathbfit| 仅加粗；$\epsilon$ / $\phi$ / $\backepsilon$ 与预期一致。
+\end{enumerate}
+\end{document}

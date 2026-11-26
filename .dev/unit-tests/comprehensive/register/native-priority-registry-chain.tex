@@ -1,0 +1,34 @@
+% register/native-priority-registry-chain —— native-style + fallback-priority=registry-chain（2026-11-08，配置同 r10，见 _priority-common）。
+% native 下 unicode-math 出了字的照上游，斜体链只给"按拉丁补斜体"的字用（上游不认识的字母）；这个选项照样决定斜体链的顺序。
+% 四个开关切 sym。selfcheck.py 另做跟纯 unicode-math 的逐格核对（那遍不注册字体）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style, fallback-priority=registry-chain]{xenomath}\fi
+\unimathsetup{mathrm=sym, mathit=sym, mathbf=sym}
+\input{_priority-common}
+
+\begin{document}
+\textbf{register/native-priority-registry-chain}：\verb|native-style|、\verb|fallback-priority=registry-chain|，\newline
+公式 LM Math，关掉最终兜底，依次注册 Noto Sans Mono、Noto Sans Cherokee、Cambria、Times New Roman；四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{Omega}{Ω}{L0/LMM/03A9}{L0/LMM/1D6FA}{L0/LMM/03A9}{L0/LMM/1D6C0}{L0/LMM/1D734}
+\serifrow{aleph}{ℵ}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}
+\serifrow{digamma}{ϝ}{L2/NSM}{L2/NSM}{L2/NSM}{L2/NSM-B}{L2/NSM}
+\serifrow{Zhe}{Ж}{L2/NSM+sl}{L2/NSM+sl}{L2/NSM}{L2/NSM-B}{L2/NSM-B+sl}
+\serifrow{Cherokee}{Ꭰ}{L2/NSC+sl}{L2/NSC+sl}{L2/NSC}{L2/NSC+bd}{L2/NSC+sb}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item unicode-math 出了字的格子照上游（selfcheck 另跟纯 unicode-math 逐格比过）：$\Omega$ 裸打正体、$\aleph$ 各命令普通字重，都不进斜体链
+  （默认模式下这两个字裸打要补斜体，见 r10）。
+\item \textbf{上游不认识的字母照样按这个选项的顺序补}：$Ж$ 裸打 / \verb|\mathit| 按拉丁补斜体，斜体链按注册顺序先碰到 Noto Sans Mono，用它合成斜；
+  \verb|\mathbfit|$\{Ж\}$ 同理用它的真粗加合成斜（2026-11-09 起粗斜也按这个选项排；同 r10，default 下是 Cambria 真斜 / 真粗斜，见 r8）。
+  切罗基落 Noto Sans Cherokee 合成斜。
+\item $ϝ$ 照上游补普通字重正体，不进斜体链：落第一个有它的注册字体 Noto Sans Mono（\verb|\mathbf|$\{ϝ\}$ 是粗体 digamma 码位，补它的粗体）。
+\end{enumerate}
+\end{document}

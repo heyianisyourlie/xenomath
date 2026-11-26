@@ -1,0 +1,89 @@
+% xenomath example: fallback-priority = registry-chain
+%
+% One of three files with the same body: default.tex, true-design.tex and
+% registry-chain.tex differ only in the package option and the title.
+% Compile all three and compare the same rows. Every sample is shown with
+% its input.
+%
+% Fonts: all from the TeX distribution (Latin Modern, DejaVu, Libertinus).
+% Compile with: lualatex registry-chain.tex
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{tabularx}
+\usepackage[fallback-priority=registry-chain]{xenomath}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+
+% No final fallback, so every glyph must come from level 1 or level 2.
+\registerfont[final-fallback]{None}
+
+% First registered font: real italic exists, but fakeslant= forces a slanted
+% copy, so this font has no real italic for the priority model to use.
+\registerfont[serif, fakeslant=0.2]{DejaVu Serif}
+
+% Second registered font: real italic, bold and bold italic.
+\registerfont[serif]{Libertinus Serif}
+
+% The code labels print characters that Latin Modern Mono does not have.
+% This fallback is only for the labels; it has nothing to do with xenomath.
+\directlua{luaotfload.add_fallback("exlabels", {
+  "DejaVuSerif.ttf:mode=node;",
+  "LibertinusSerif-Regular.otf:mode=node;"
+})}
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=exlabels}]
+
+\title{fallback-priority = registry-chain}
+\date{}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\section*{The same formulas under three priorities}
+
+This file is one of three: \texttt{default.tex}, \texttt{true-design.tex} and
+\texttt{registry-chain.tex}. They contain the same formulas and the same
+registrations; only the value of \texttt{fallback-priority} in the
+\verb|\usepackage| line differs, and the title says which one you are reading.
+
+The math font is Latin Modern Math. The final fallback is switched off, so no
+character can hide there. Two fonts are registered, in this order:
+
+\begin{itemize}
+\item DejaVu Serif, registered with \verb|fakeslant=0.2|, so its italic style
+      is a slanted copy even though the font has a real italic;
+\item Libertinus Serif, whose italic, bold and bold italic faces are real.
+\end{itemize}
+
+Both fonts have the Cyrillic and Greek letters below. The math font has a
+single glyph for $\aleph$, with no styled variants. The table gives the input,
+the result, and what the option decides for that row:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\hline
+Input & Result & What the option decides \\
+\hline
+\texttt{ℵ}                & $ℵ$                & the math font can only slant its glyph; Libertinus has a real italic. Does the real design win? \\
+\texttt{\textbackslash{}mathit\{ℵ\}}       & $\mathit{ℵ}$       & the same question for the italic style. \\
+\texttt{\textbackslash{}mathbf\{ℵ\}}       & $\mathbf{ℵ}$       & the same question for bold. \\
+\texttt{ϝ}                & $ϝ$                & both registered fonts have it; DejaVu is the first registered font and is forced to a slanted copy. \\
+\texttt{Ж}                & $Ж$                & both registered fonts have it; check which one wins. \\
+\texttt{\textbackslash{}mathit\{Ж\}}       & $\mathit{Ж}$       & the same character in the italic style. \\
+\texttt{\textbackslash{}mathbfit\{ϝ\}}     & $\mathbfit{ϝ}$     & DejaVu has a real bold italic face, so several rules can pick it; check that all three agree. \\
+\hline
+\end{tabularx}
+\end{center}
+
+\noindent
+Read each row in the three PDFs. The option ranks three groups of fonts: the
+font in use with its companion, the registered fonts, and the final fallback.
+\texttt{default} keeps the groups in that order and, inside the registered
+group, tries every real design before any synthesised one.
+\texttt{true-design} puts all groups in one pool and still prefers a real
+design, so a registered real face can beat the math font's synthesised one.
+\texttt{registry-chain} finishes one registered font, tiers and all, before
+consulting the next. See \S5.1 of \texttt{doc/manual.md}.
+
+\end{document}

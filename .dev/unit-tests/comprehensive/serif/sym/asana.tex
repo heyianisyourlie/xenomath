@@ -1,0 +1,59 @@
+% serif/sym/asana —— 公式字体 Asana Math（不在配对表里：衬线搭档位置放表外档位后备，默认 New Computer Modern，只给 Asana Math
+% 自己有的字补样式；Asana 没有的字直接去第 2 级，注册字体优先）。注册 Cambria。原 anchor/a11。
+% 需要 MiKTeX 包 asana-math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Asana Math}
+\registerfont{Cambria}
+\input{../_serif-common}
+
+\ccabbr{AM}{Asana-Math}{公式字体 Asana Math}
+\ccabbr[slant]{AM+sl}{Asana-Math}{Asana Math 自己合成斜}
+\ccabbr[bold]{AM+bd}{Asana-Math}{Asana Math 自己合成粗}
+\ccabbr[slant,bold]{AM+sb}{Asana-Math}{Asana Math 自己合成粗斜}
+\ccabbr{C}{Cambria}{Cambria 正（注册 / 自定义后备）}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccrawface{AM}{Asana Math}
+\ccrawface{C}{Cambria}
+\ccrawface{C-B}{Cambria Bold}
+\ncabbrs{表外后备 / 兜底}
+
+\begin{document}
+\textbf{serif/sym/asana}：公式字体 Asana Math，注册 Cambria，表外档位后备为默认的 New Computer Modern。四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/AM/1D44E}{L0/AM/1D44E}{L0/AM/0061}{L0/AM/1D41A}{L0/AM/1D482}
+\serifrow{A}{A}{L0/AM/1D434}{L0/AM/1D434}{L0/AM/0041}{L0/AM/1D400}{L0/AM/1D468}
+\serifrow{1}{1}{L0/AM/0031}{L1/NC-I}{L0/AM/0031}{L0/AM/1D7CF}{L1/NC-BI}
+\serifrow{alpha}{α}{L0/AM/1D6FC}{L0/AM/1D6FC}{L0/AM/03B1}{L0/AM/1D6C2}{L0/AM/1D736}
+\serifrow{Omega}{Ω}{L1/NC-I}{L1/NC-I}{L0/AM/03A9}{L0/AM/1D6C0}{L1/NC-BI}
+\serifrow{digamma}{ϝ}{L1/NC-I}{L1/NC-I}{L0/AM/03DD}{L0/AM/1D7CB}{L1/NC-BI}
+\serifrow{aleph}{ℵ}{L1/AM+sl}{L1/AM+sl}{L0/AM/2135}{L1/AM+bd}{L1/AM+sb}
+\serifrow{Zhe}{Ж}{L2/C-I}{L2/C-I}{L2/C}{L2/C-B}{L2/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L1/NC-I}{L1/NC-I}{L0/AM/13A0}{L1/NC-B}{L1/NC-BI}
+\serifrow{period}{.}{--/AM}{--/AM}{--/AM}{--/AM}{--/AM}
+\end{seriftable}
+\medskip
+\begin{seriftable}[附：带重音的拉丁字母、科普特]
+\serifrow{e-acute}{é}{L1/NC-I}{L1/NC-I}{L0/AM/00E9}{L1/NC-B}{L1/NC-BI}
+\serifrow{coptic-a}{ⲁ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item Asana Math 不在配对表里，衬线搭档位置是表外档位后备 New Computer Modern，\textbf{只给 Asana 自己有的字补样式}：数字的
+  斜体 / 粗斜、大写希腊、$ϝ$、切罗基、é 都是 Asana 有正体的字，斜 / 粗 / 粗斜由 NewCM 的真字面补（第 1 级），排在 Asana
+  自己合成的前面（对照 \verb|asana-nobackup|）。
+\item 切罗基、é 的 \verb|\mathbf|：Asana 只有普通字重、没有粗体码位，第 0 级不收，后备 NewCM 补真粗。
+\item $\aleph$：后备 NewCM 也没有，Asana 自己合成斜 / 粗 / 粗斜（第 1 级）。
+\item 西里尔 Asana 没有：后备不出现在第 1 级，直接去第 2 级，注册的 Cambria 优先于兜底。科普特 $ⲁ$ 谁都没有（注册的
+  Cambria 也没有），落兜底 NewCM（第 2 级）。两者在原始字形表里都看得出 Asana 那一列是空的。
+\item 拉丁字母、小写希腊、$ϝ$ 的 \verb|\mathbf|（Asana 自带粗 digamma 码位）都在第 0 级；标点不管。
+\end{enumerate}
+\end{document}

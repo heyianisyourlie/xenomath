@@ -1,0 +1,105 @@
+% sans/sym/native-range-script —— native-style + 组前缀 sf/ 降级成 sfup/（2026-11-16 Phase 4c 批 2b，
+% 计划决定 7、8；2026-11-17 第二轮补裸 sf）：
+%   - 包选项 native-style，公式字体 LM Math，正文字体 LM Roman（默认）；
+%   - range=sf/{"0400-"04FF} 交 Cambria：本包在 \__um_setmathfont:nn 里把它降成 range=sfup/{"0400-"04FF}
+%     （unicode-math 原生 sans 只有正体），并在 log 里给一条 PackageWarning，不报错；
+%   - range=sf 交 Cambria（裸 sf，第二轮第 1 条）：同样降成 range=sfup，四个样式只留正体那一个；
+%   - 主表（native 默认：mathsf=text）：正文路线的 \mathsf 不吃 range，Ж 落 sans 兜底；其余三个 sans 命令也是
+%     兜底 NewCM Sans（sf/ 降成 sfup/ 后 sfit / bfsfup / bfsfit 都不在范围里）；
+%   - 附表一：切 mathsf=sym 后 \mathsf{Ж} 命中降级后的 sfup/，用 Cambria；
+%   - 附表二：\sym... 写法永远 sym，只有 \symsfup 命中 sfup/；$A$ 那一格来自裸 sf 的整条 sfup（Cambria 有那个码位）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\setmathfont{Latin Modern Math}
+% 纯 unicode-math 不认 sf / sf/（报 range-not-bf-sf），vanilla 对照那遍写降级后的形式
+\ifdefined\ccvanilla
+  \setmathfont[range=sfup]{Cambria}
+  \setmathfont[range=sfup/{"0400-"04FF}]{Cambria}
+\else
+  \setmathfont[range=sf]{Cambria}
+  \setmathfont[range=sf/{"0400-"04FF}]{Cambria}
+\fi
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{正文 sans 字体 LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{C}{Cambria}{range 字体 Cambria 正}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ccrawface{C}{Cambria}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{sans/sym/native-range-script}：\verb|native-style|，公式字体 LM Math，
+\verb|range=sf/{"0400-"04FF}| 与裸 \verb|range=sf| 交 Cambria；\verb|native-style| 下两者都只当 \verb|sfup| / \verb|sfup/|，
+并在 log 里给警告。
+% sf/ 拆开 / 降级的断言（vanilla 对照那遍不加载本包，跳过）
+\ifdefined\ccvanilla\else
+% 注意：\directlua 里的续行会被并成空格，Lua 的 -- 行注释不能用，注释写在 TeX 层
+\directlua{
+  local r, whole, nwhole = nil, nil, 0
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.prefixed_ranges and t.prefixed_ranges.sfup then r = t end
+    if t.classes and t.classes.sf_up and not (t.prefixed_ranges and next(t.prefixed_ranges) ~= nil) then
+      whole, nwhole = t, nwhole + 1
+    end
+  end
+  cellcheck.assert(xenomath.sf_group_native == true,
+    "range=sf/... and range=sf are reported as degraded to sfup/... under native-style")
+  cellcheck.assert(r ~= nil and r.classes.sf_up == true, "the sfup alphabet is recorded")
+  cellcheck.assert(r ~= nil and r.classes.sf_it == nil and r.classes.sf_bfup == nil
+    and r.classes.sf_bfit == nil, "under native-style sf/ only expands to sfup/ (not the other three styles)")
+  cellcheck.assert(r ~= nil and r.prefixed_ranges.sfup.names == false,
+    "the sfup subset contains code points only, so it anchors those code points only")
+  cellcheck.assert(whole ~= nil and nwhole == 1, "bare range=sf is degraded to a single whole-style sfup declaration")
+  cellcheck.assert(whole ~= nil and whole.classes.sf_it == nil,
+    "bare range=sf under native-style does not declare sfit / bfsfup / bfsfit")}
+\fi
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/LMS/0061}{L0/LMM/1D622}{L0/LMM/1D5EE}{L0/LMM/1D656}
+\sansrow{A}{A}{L0/LMS/0041}{L0/LMM/1D608}{L0/LMM/1D5D4}{L0/LMM/1D63C}
+\sansrow{1}{1}{L0/LMS/0031}{L0/LMM/0031}{L0/LMM/1D7ED}{L0/LMM/0031}
+\sansrow{alpha}{α}{L2/NCS}{L0/LMM/1D6FC}{L0/LMM/1D770}{L0/LMM/1D7AA}
+\sansrow{Omega}{Ω}{L0/LMS/03A9}{L0/LMM/03A9}{L0/LMM/1D76E}{L0/LMM/1D7A8}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{sanstable}
+\medskip
+\unimathsetup{mathsf=sym}
+\begin{sanstable}[附一：切 \texttt{mathsf=sym} 后 \texttt{\textbackslash mathsf} 也按降级后的 \texttt{sfup/} 走]
+\sansrow{Zhe}{Ж}{L0/C/0416}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\end{sanstable}
+\medskip
+\begin{tabular}{l c c c c}\hline
+字符 & \texttt{\textbackslash symsfup} & \texttt{\textbackslash symsfit}
+    & \texttt{\textbackslash symbfsfup} & \texttt{\textbackslash symbfsfit}\\\hline
+\texttt{Zhe} & \ccell{\symsfup}{Ж}{L0/C/0416} & \ccell{\symsfit}{Ж}{L2/NCS-I}
+  & \ccell{\symbfsfup}{Ж}{L2/NCS-B} & \ccell{\symbfsfit}{Ж}{L2/NCS-BI}\\[2pt]
+\texttt{A} & \ccell{\symsfup}{A}{L0/C/1D5A0} & \ccell{\symsfit}{A}{L0/LMM/1D608}
+  & \ccell{\symbfsfup}{A}{L0/LMM/1D5D4} & \ccell{\symbfsfit}{A}{L0/LMM/1D63C}\\[2pt]
+\hline\end{tabular}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|native-style| 下 \verb|sf/| 降级成 \verb|sfup/|（计划决定 8）：unicode-math 的原生 sans 只有正体，
+  所以四个样式一起写没有意义。降级不报错，只在 log 里给一条 \verb|\PackageWarning|；文首断言确认降级发生了、
+  而且只记了 \verb|sfup| 一个前缀。裸 \verb|range=sf|（第二轮第 1 条）同样降成一条整条的 \verb|sfup|。
+\item 主表（\verb|native-style| 的默认 \verb|mathsf=text|）：正文路线的 \verb|\mathsf| 不吃 range，$Ж$ 落 sans 兜底；
+  \verb|\mathsfit| / \verb|\mathbfsf| / \verb|\mathbfsfit| 在 \verb|sf/| 降成 \verb|sfup/| 之后也没有被覆盖，同样落兜底。
+\item 切 \verb|mathsf=sym| 之后 \verb|\mathsf| 走 sym，命中降级后的 \verb|sfup/|，$Ж$ 用 Cambria；\verb|\mathsfit| 仍不受影响
+  （\verb|sfit/| 没有写）。
+\item \verb|\sym...| 写法永远 sym：只有 \verb|\symsfup| 命中 \verb|sfup/|（Cambria），\verb|\symsfit| / \verb|\symbfsfup| /
+  \verb|\symbfsfit| 落兜底 NewCM Sans。附表里 $A$ 那一行的 \verb|\symsfup| 来自裸 \verb|range=sf| 的整条 \verb|sfup|：
+  Cambria 有那个 sans 码位，第 0 级直接用（其余三个 \verb|\sym| sans 命令不受裸 \verb|sf| 影响，因为 native 下只剩
+  \verb|sfup| 一个样式）。
+\item 前缀里只写码位时锚只管那些码位（决定 5）：$Ω$、拉丁字母、数字都还是公式字体那一套，没被 Cambria 抢走。
+\item 表内 unicode-math 出了字的格子与纯 unicode-math 逐格一致（\verb|selfcheck.py| 自动核对）。
+\end{enumerate}
+\end{document}

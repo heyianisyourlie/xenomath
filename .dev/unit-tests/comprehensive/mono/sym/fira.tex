@@ -1,0 +1,38 @@
+% mono/sym/fira —— \mathtt sym，公式字体 Fira Math（等宽字母取自 Fira Mono；Fira Math 没有等宽数字）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Fira Math}
+\input{../_mono-common}
+
+\ccabbr{FIM}{FiraMath-Regular}{公式字体 Fira Math}
+\ccabbr{FMO}{FiraMono-Regular}{等宽搭档 Fira Mono}
+\ccrawface{FIM}{FiraMath-Regular.otf}
+\ccrawface{FMO}{FiraMono-Regular.otf}
+\nctabbrs{兜底}
+
+\begin{document}
+\textbf{mono/sym/fira}：公式字体 Fira Math。
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/FIM/1D68A}{L0/FIM/1D68A}
+\monorow{A}{A}{L0/FIM/1D670}{L0/FIM/1D670}
+\monorow{1}{1}{L1/FMO}{L1/FMO}
+\monorow{alpha}{α}{L1/FMO}{L1/FMO}
+\monorow{Omega}{Ω}{L1/FMO}{L1/FMO}
+\monorow{digamma}{ϝ}{L1/FMO}{L1/FMO}
+\monorow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}
+\monorow{Zhe}{Ж}{L1/FMO}{L1/FMO}
+\monorow{Cherokee}{Ꭰ}{L2/MISSING}{L2/MISSING}
+\monorow{period}{.}{--/FIM}{--/FIM}
+\end{monotable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item Fira Math 有等宽拉丁字母、\textbf{没有等宽数字}码位：数字由同家族的 Fira Mono 补（第 1 级），跟字母同一套设计。
+\item Fira Mono 有希腊、西里尔、$ϝ$；$\aleph$、切罗基 Fira Mono 和兜底 NewCM Mono 都没有，缺字。
+\end{enumerate}
+\end{document}

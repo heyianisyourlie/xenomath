@@ -1,0 +1,41 @@
+% register/r6-bolditalicfont-only —— \registerfont[bolditalicfont=NotoSerif-BoldItalic.ttf]{Cambria}：只换粗斜：粗斜用用户指定的 Noto Serif Bold Italic，粗体仍要按全名补找到 Cambria Bold。
+% 2026-11-03 以前只要给了 boldfont= / bolditalicfont= 之一，另一个就不再探测，Cambria（.ttc，按家族名找不到粗体）的粗体档
+% 拿到普通字重（.dev/tests/register-bold/ p1、p4、p5）。公式 LM Math（它和搭档 LM Roman 都没有西里尔，字落到注册字体），
+% 关掉最终兜底。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\registerfont[final-fallback]{None}
+\registerfont[bolditalicfont=NotoSerif-BoldItalic.ttf]{Cambria}
+\def\cclibdir{../_lib}
+\input{../serif/_serif-common}
+
+\ccabbr{C}{Cambria}{注册 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗（按全名补找到的）}
+\ccabbr{NS-BI}{NotoSerif-BoldItalic}{用户指定的粗斜 Noto Serif Bold Italic}
+\ccrawface{NS-BI}{NotoSerif-BoldItalic.ttf}
+\ccrawface{C}{Cambria}
+\ccrawface{C-B}{Cambria Bold}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{register/r6-bolditalicfont-only}：公式 LM Math，\verb|\registerfont[bolditalicfont=NotoSerif-BoldItalic.ttf]{Cambria}|，关掉最终兜底；四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{Zhe}{Ж}{L2/C-I}{L2/C-I}{L2/C}{L2/C-B}{L2/NS-BI}
+\serifrow{zhe}{ж}{L2/C-I}{L2/C-I}{L2/C}{L2/C-B}{L2/NS-BI}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 用户换进来的粗斜（Noto Serif Bold Italic）确实被用上：\verb|\mathbfit| 两格都是它（第 2 级第 1 档）。
+\item 粗体没给，本包照常探测：Cambria 按家族名找不到粗体，按全名补找到 Cambria Bold，\verb|\mathbf| 用它。2026-11-03 以前给了
+  \verb|bolditalicfont=| 就整段跳过探测，\verb|\mathbf| 落成普通 Cambria。
+\item 斜体、正体照旧是 Cambria 自己的字面。
+\end{enumerate}
+\end{document}

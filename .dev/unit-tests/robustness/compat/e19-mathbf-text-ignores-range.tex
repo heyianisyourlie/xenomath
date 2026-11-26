@@ -1,0 +1,20 @@
+% E19：mathbf=text 时 \mathbf 不受 range= 影响，符号也一样（2026-11-23 task-028 引擎冷审第十轮，Antigravity 报、委托方修）。
+% 经典 \mathtextbf 不改 mathord 符号（∞）的族，它带着正文路线标记留在 family 0；以前 \mathbf 那段换粗正码位 / 换 range 族的逻辑漏了正文路线判断，
+% range=bfup/{"221E} 交 Cambria 时 \mathbf{\infty} 落进 Cambria。README：切到正文路线的命令不受 range 影响（\mathrm / \mathit 那几处本来就有这个判断）。
+% 判据：\mathbf{\infty} 落 LM Math；全文没有 Cambria；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=bfup/{"221E}]{Cambria}
+\unimathsetup{mathbf=text}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x221E] = "LatinModernMath-Regular"}
+  robust_avoids{"Cambria"}}
+\begin{document}
+\pagestyle{empty}
+$\mathbf{\infty}$
+\end{document}

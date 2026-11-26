@@ -1,0 +1,21 @@
+% B2 上下标与角标：多层嵌套、跑动指标 #、大算符界标含后备字符。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x3DD] = "NotoSerif-Italic", [0x3E8] = "NewCM10-BookItalic", [0x416] = "NotoSerif-Italic", [0x442] = "NotoSerif-Italic", [0x13A2] = "NewCM10-BookItalic", [0x2C80] = "NewCM10-BookItalic", [0xA5D3] = "NotoSansVai-Regular/0.2", [0x10600] = "NotoSansLinearA-Regular/0.2"}}
+\begin{document}
+多层嵌套上下标（回归 Phase 1）: $Ⲁ_{Ⲁ_{Ⲁ}} \qquad x_Ж^ϝ + Ж_\alpha$
+
+同时上下标: $Ꭲ_ꗓ^{𐘀}$
+
+跑动指标（笔记原式，笛卡尔场景）: ${}^{\texttt{\#}}\!j \qquad {}_{\texttt{\#}}\!j \qquad
+a_{\overline{{}_{\texttt{\#}}i}}b_{\underline{{}_{\texttt{\#}}i}}$
+
+跑动指标含后备字符: ${}^{\texttt{\#}}\!Ꭲ \qquad {}_{\texttt{\#}}\!ꗓ$
+
+大算符界标含后备字符: $\sum_{{}^{\texttt{\#}}\!j} \qquad \prod_{i=Ꭲ}^{ꗓ} \qquad
+\int_{т}^{Ϩ} f(x)\,\mathrm dx$
+\end{document}

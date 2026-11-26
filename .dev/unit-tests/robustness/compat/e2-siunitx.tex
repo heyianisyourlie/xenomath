@@ -1,0 +1,12 @@
+% E2：宏包共存——siunitx。期望：正常编译 + 一条 U+13A2 重指日志（不受 siunitx 干扰）。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\usepackage{siunitx}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x13A2] = "NewCM10-BookItalic"}}
+\begin{document}
+\num{25.0}，公式内混排后备字符：$Ꭲ = \SI{3}{m}$
+\end{document}

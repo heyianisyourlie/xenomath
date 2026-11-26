@@ -1,0 +1,35 @@
+% register/r8-priority-default —— 包选项 fallback-priority 的默认值 default（2026-11-08，跟 r9 / r10 同一套配置，见 _priority-common）。
+% default = 分层：公式字体一家（第 1 级）整个排在注册字体前面；注册字体按档轮（先全体真的、再全体合成的）；最终兜底最后（这里关掉了）。
+% 2026-11-09 起这个选项管所有多档命令（Phase 4a 条目 5），default 下跟以前一样。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\input{_priority-common}
+
+\begin{document}
+\textbf{register/r8-priority-default}：\verb|fallback-priority=default|（不写选项），公式 LM Math，关掉最终兜底，依次注册
+Noto Sans Mono、Noto Sans Cherokee、Cambria、Times New Roman；四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{Omega}{Ω}{L1/LMR-I}{L1/LMR-I}{L0/LMM/03A9}{L0/LMM/1D6C0}{L1/LMR-BI}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/LMM+sl}{L0/LMM/2135}{L1/LMM+bd}{L1/LMM+sb}
+\serifrow{digamma}{ϝ}{L2/C-I}{L2/C-I}{L2/NSM}{L2/NSM-B}{L2/C-BI}
+\serifrow{Zhe}{Ж}{L2/C-I}{L2/C-I}{L2/NSM}{L2/NSM-B}{L2/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NSC+sl}{L2/NSC+sl}{L2/NSC}{L2/NSC+bd}{L2/NSC+sb}
+\end{seriftable}
+\textitappendix{L1/LMM+sl}{L2/C-I}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 裸打 / \verb|\mathit| 的斜体链：第 1 级整个在注册字体前面——$\Omega$ 落搭档 LM Roman 真斜；$\aleph$ 搭档没有，落 LM Math 自己合成斜，
+  哪怕后面注册的 Times New Roman 有真斜 $\aleph$。
+\item 第 1 级没有的字（$ϝ$、西里尔）在注册字体里\textbf{先找全体真斜}：Cambria 真斜，排在它前面的 Noto Sans Mono（只能合成斜）让路；
+  切罗基只有 Noto Sans Cherokee 有，用它合成斜。
+\item \verb|\mathbf|、\verb|\mathbfit| 同理（2026-11-09 起这个选项也管它们，default 下结果跟以前一样）：$\aleph$ 用 LM Math 自己合成粗 / 粗斜
+  （同系列优先，原则 3）；$Ж$ 的 \verb|\mathbfit| 先找全体真粗斜，Cambria。\verb|\mathrm| 只有一档，不受这个选项影响。
+\item text 路线 \verb|\mathit|（附表）：正文路线一家（LM Roman + LM Math）在前，$\aleph$ 用 LM Math 合成斜；$Ж$ 注册字体里先找真斜，Cambria。
+\end{enumerate}
+\end{document}

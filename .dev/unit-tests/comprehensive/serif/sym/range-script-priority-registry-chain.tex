@@ -1,0 +1,28 @@
+% serif/sym/range-script-priority-registry-chain —— 表外 range + fallback-priority=registry-chain（2026-11-16 Phase 4c 批 1）。
+% X（Sylfaen）只有正体且关掉后备，另注册 Noto Sans Mono、Cambria。
+% registry-chain：range 字体一家用尽（Ж 用 Sylfaen 合成），缺字时按注册顺序逐个字体用尽各档（Ѣ 落 Noto Sans Mono 合成，不跳去 Cambria）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage[fallback-priority=registry-chain]{xenomath}
+\input{_range-script-priority-common}
+
+\begin{document}
+\textbf{serif/sym/range-script-priority-registry-chain}：\verb|fallback-priority=registry-chain|，\verb|range="0400-"04FF| 交 Sylfaen（关后备与兜底），
+依次注册 Noto Sans Mono、Cambria；四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{Zhe}{Ж}{L1/SYL+sl}{L1/SYL+sl}{L0/SYL/0416}{L1/SYL+bd}{L1/SYL+sb}
+\serifrow{Yat}{Ѣ}{L2/NSM+sl}{L2/NSM+sl}{L2/NSM}{L2/NSM-B}{L2/NSM-B+sl}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item registry-chain 下 range 字体一家（Sylfaen）仍排最前，$Ж$ 用 Sylfaen 合成（同 default，区别于 true-design）。
+\item Sylfaen 缺的 $Ѣ$ 进注册链，按注册顺序逐个字体用尽各档：先由排第一的 Noto Sans Mono 补（\verb|\mathit| 用其合成斜、\verb|\mathbf| 用其真粗、
+  \verb|\mathbfit| 用其真粗 + 合成斜），轮不到后面的 Cambria（区别于 default / true-design）。
+\end{enumerate}
+\end{document}

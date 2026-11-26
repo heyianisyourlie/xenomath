@@ -1,0 +1,27 @@
+% register/ 的 sans fallback-priority 对照（r13 default / r14 true-design / r15 registry-chain，2026-11-09 Phase 4a 条目 5）共用的配置：
+% 各份加载本包（选项各不同）之后 \input。公式 LM Math，\setcompanion[target=sf]{None}（不要 sans 搭档，第 1 级只剩 LM Math 自己用 sans
+% 码位合成），关掉最终兜底，依次注册进 sans 链：Lucida Console（只有一个字重：没有斜体、粗体，只能合成）、Calibri（真斜、真粗、真粗斜）。
+% 本文件不能单独编译。
+\setmathfont{Latin Modern Math}
+\setcompanion[target=sf]{None}
+\registerfont[final-fallback]{None}
+\registerfont[sans]{Lucida Console}
+\registerfont[sans]{Calibri}
+\def\cclibdir{../_lib}
+\input{../sans/_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 合成斜}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 合成粗斜}
+\ccabbr{LUC}{LucidaConsole}{注册 1：Lucida Console 正}
+\ccabbr[slant]{LUC+sl}{LucidaConsole}{Lucida Console 合成斜}
+\ccabbr[bold]{LUC+bd}{LucidaConsole}{Lucida Console 合成粗}
+\ccabbr[slant,bold]{LUC+sb}{LucidaConsole}{Lucida Console 合成粗斜}
+\ccabbr{CAL}{Calibri}{注册 2：Calibri 正}
+\ccabbr{CAL-I}{Calibri-Italic}{Calibri 斜}
+\ccabbr{CAL-B}{Calibri-Bold}{Calibri 粗}
+\ccabbr{CAL-BI}{Calibri-BoldItalic}{Calibri 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LUC}{Lucida Console}
+\ccrawface{CAL}{Calibri}
+% 结果表两行：数字 1（LM Math 有 sans 正 / 粗 sans 码位，没有 sans 斜 / 粗斜 sans 码位）、西里尔 Ж（LM Math 没有）

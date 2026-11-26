@@ -1,27 +1,49 @@
-% Minimal example. Compile with LuaLaTeX.
-% xenomath adds a fallback layer for rare/extended Unicode characters
-% inside math mode ONLY — it does not choose your main font or math font,
-% and ships only a broad-coverage New Computer Modern final fallback by default:
-% register whatever else your document actually needs with \registerfont
-% (see examples/bundled-overleaf and examples/cambria for the two ways to
-% do that).
+% xenomath example: minimal
+%
+% The smallest useful document: Latin Modern Math, nothing registered.
+% The package's default final fallback (New Computer Modern) supplies the
+% scripts that unicode-math does not route, in a real italic face.
+%
+% Fonts: all from the TeX distribution (Latin Modern, New Computer Modern).
+% Compile with: lualatex main.tex
 \documentclass{article}
 \usepackage{fontspec}
 \usepackage{unicode-math}
-% xenomath must be loaded before \setmathfont: it hooks unicode-math's
-% internal font-setting function to auto-register the math font for layer1
-% fallback (real italic first, FakeSlant clone second).
-\usepackage{xenomath}
+\usepackage{tabularx}
+\usepackage{xenomath}       % must come before the first \setmathfont
 \setmainfont{Latin Modern Roman}
 \setmathfont{Latin Modern Math}
 
+% The code labels print characters that Latin Modern Mono does not have.
+% This fallback is only for the labels; it has nothing to do with xenomath.
+\directlua{luaotfload.add_fallback("exlabels", {
+  "NewCM10-Book.otf:mode=node;"
+})}
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=exlabels}]
+
 \begin{document}
 
-Characters unicode-math and Latin Modern Math already cover render as
-usual, no setup needed:
+A bare letter is an italic variable. That holds for scripts unicode-math never
+routes as well: Cyrillic, Coptic, Cherokee and Hebrew are typed like any other
+character and found by the fallback search, without any configuration.
 
-\[
-  \alpha \quad \aleph \quad \hbar
-\]
+\begin{center}
+\begin{tabularx}{\textwidth}{lllX}
+\hline
+Input & Result & Set in & Comes from \\
+\hline
+\texttt{т}          & $т$          & New Computer Modern Italic & level 3, the default final fallback \\
+\texttt{ϣ}          & $ϣ$          & New Computer Modern Italic & level 3, the default final fallback \\
+\texttt{Ꭲ}          & $Ꭲ$          & New Computer Modern Italic & level 3, the default final fallback \\
+\texttt{א}          & $א$          & New Computer Modern Italic & level 3, the default final fallback \\
+\texttt{Γ}          & $Γ$          & Latin Modern Roman Italic  & level 1, the math font's companion \\
+\texttt{\textbackslash{}mathit\{1\}} & $\mathit{1}$ & Latin Modern Roman Italic  & level 1, the math font's companion \\
+\hline
+\end{tabularx}
+\end{center}
+
+Only the last two come from level 1; the four rare scripts need no font of
+their own because the default final fallback covers them. See \S1.2 of the
+manual (\texttt{doc/manual.md}) for the three-level search.
 
 \end{document}

@@ -1,0 +1,12 @@
+% 「不加载」对照：本包 v1 范围声明——正文不自动处理。
+% 三个字符均确认不在 Latin Modern Roman / Cambria 原生 cmap 内（无关我们的机制）。
+% 判据：编译日志必须在这三个码位报 Missing character（每个字 LuaTeX 报三行，共 9 行），且没有字落到注册的后备字体。
+% （invariant/text-no-load，原 v1-stress/text-decoupling/no-load；2026-11-20 判据改自动检查。）
+% selfcheck-missing: 9
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua") robust_avoids{"Noto", "NewCM"}}
+\begin{document}
+正文直接裸打，不做任何额外字体声明：切罗基 Ꭲ、Vai ꗓ、线形文字A 𐘀。
+\end{document}

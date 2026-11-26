@@ -1,0 +1,48 @@
+% G2 \registerfont 的等宽链（2026-11-08，Phase 4a 条目 2b，design-principles §7）：[mono] 键、不写键时识别等宽字体
+% （单等宽表 / 字体自报，排在 Noto 命名规律前面）、只进等宽链只建一个族、等宽最终兜底槽的替换与 None。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\directlua{dofile("../_lib/anchorcheck.lua")}
+\directlua{dofile("chaincheck.lua")}
+\directlua{expect_final_mono("default mono final = NewCM Mono Book (10 pt file)", "NewComputerModern Mono", "NewCMMono10-Book")}
+\directlua{expect_finalmath("default NewCM Math tier", true)}
+% 不写键：等宽字体只进等宽链、不找搭档
+\registerfont{Noto Sans Mono}
+\directlua{expect_chains("Noto Sans Mono (fixed-pitch flag, before the Noto naming rule)", "Noto Sans Mono", false, false, true)}
+\registerfont{DejaVu Sans Mono}
+\directlua{expect_chains("DejaVu Sans Mono (fixed-pitch flag; not DejaVu Sans)", "DejaVu Sans Mono", false, false, true)}
+\registerfont{New Computer Modern Mono}
+\directlua{expect_chains("NewCM Mono (single mono table: no fixed-pitch flag)", "NewComputerModern Mono", false, false, true)}
+% [mono]：只建一个族
+\directlua{famused_before = famused()}
+\registerfont[mono]{Fira Mono}
+\directlua{expect_chains("[mono]{Fira Mono}", "Fira Mono", false, false, true)}
+\directlua{anchor_expect(famused() - famused_before == 1, "mono-only registration builds one family: used "
+  .. (famused() - famused_before))}
+% 跟别的边合写：本身进 sans 链（照常建一串族），正体族顺带进等宽链
+\registerfont[sans, mono]{Lucida Console}
+\directlua{expect_chains("[sans,mono]{Lucida Console}", "Lucida Console", false, true, true)}
+% 最终兜底：不写键的等宽字体只换等宽槽，衬线 / sans 槽和 NewCM Math 第二档不动
+\registerfont[final-fallback]{Libertinus Mono}
+\directlua{expect_final_mono("[final-fallback]{Libertinus Mono} replaces the mono slot", "Libertinus Mono")}
+\directlua{expect_final("... serif final kept", "serif", "NewComputerModern", "NewCM10-BookItalic")}
+\directlua{expect_final("... sans final kept", "sans", "NewComputerModern Sans", "NewCMSans10-BookOblique")}
+\directlua{expect_finalmath("... NewCM Math tier kept", true)}
+\registerfont[final-fallback, mono]{None}
+\directlua{expect_final_mono("[final-fallback, mono]{None} clears the mono slot", nil)}
+\directlua{expect_final("... serif final kept", "serif", "NewComputerModern", "NewCM10-BookItalic")}
+\directlua{expect_finalmath("... NewCM Math tier kept", true)}
+\registerfont[final-fallback]{None}
+\directlua{expect_final("[final-fallback]{None} clears serif", "serif", nil)}
+\directlua{expect_final("... and sans", "sans", nil)}
+\directlua{expect_final_mono("... and mono", nil)}
+\directlua{expect_finalmath("... and the NewCM Math tier", false)}
+% 等宽链按注册顺序：LM Mono（第 1 级）没有 α → 第一个注册的 Noto Sans Mono；兜底已清空
+\directlua{anchor_expect_glyphs{
+  {0x3B1, "NotoSansMono-Regular", "mathtt alpha: first registered mono font"},
+}}
+\begin{document}
+\(\mathtt{α}\)
+\end{document}

@@ -1,0 +1,37 @@
+% mono/sym/newcm —— \mathtt sym，公式字体 New Computer Modern Math（按名字加载落 Book 字重）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{New Computer Modern Math}
+\input{../_mono-common}
+
+\ccabbr{NCM}{NewCMMath-Book}{公式字体 NewCM Math（Book）}
+\ccrawface{NCM}{NewCMMath-Book.otf}
+\nctabbrs{等宽搭档（Book，跟公式字体同字重）兼兜底}
+
+\begin{document}
+\textbf{mono/sym/newcm}：公式字体 New Computer Modern Math，按名字加载落 Book 字重。
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/NCM/1D68A}{L0/NCM/1D68A}
+\monorow{A}{A}{L0/NCM/1D670}{L0/NCM/1D670}
+\monorow{1}{1}{L0/NCM/1D7F7}{L0/NCM/1D7F7}
+\monorow{alpha}{α}{L1/NCT}{L1/NCT}
+\monorow{Omega}{Ω}{L1/NCT}{L1/NCT}
+\monorow{digamma}{ϝ}{L1/NCT}{L1/NCT}
+\monorow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}
+\monorow{Zhe}{Ж}{L1/NCT}{L1/NCT}
+\monorow{Cherokee}{Ꭰ}{L2/MISSING}{L2/MISSING}
+\monorow{period}{.}{--/NCM}{--/NCM}
+\end{monotable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item NewCM Math 的等宽字母取自 NewCM Mono（字宽、外框跟 Regular、Book 两个字重都一致）。公式字体是 Book，搭档也取 Book
+  （NewCM Mono 按名字加载落 Regular，本包按公式字体的字重换成 Book 文件），所以第 1 级跟兜底是同一个字体。
+\item NewCM Mono 有希腊、西里尔、$ϝ$，没有 $\aleph$、切罗基：这两个缺字。
+\end{enumerate}
+\end{document}

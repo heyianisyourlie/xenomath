@@ -1,0 +1,58 @@
+% serif/sym/asana-custombackup —— 同 asana，但 \setcompanion[fallback]{Cambria} 把表外档位后备换成 Cambria（后备只有一个，Cambria 没有的字不再找别家，
+% Asana 自己合成）。原 anchor/a14；é 行补上"自定义后备补真粗"（a14 原来用 \mathbf{ϝ} 测，2026-11-03 起 ϝ 在第 0 级）。
+% 需要 MiKTeX 包 asana-math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Asana Math}
+\registerfont{Cambria}
+\setcompanion[fallback]{Cambria}
+\input{../_serif-common}
+
+\ccabbr{AM}{Asana-Math}{公式字体 Asana Math}
+\ccabbr[slant]{AM+sl}{Asana-Math}{Asana Math 自己合成斜}
+\ccabbr[bold]{AM+bd}{Asana-Math}{Asana Math 自己合成粗}
+\ccabbr[slant,bold]{AM+sb}{Asana-Math}{Asana Math 自己合成粗斜}
+\ccabbr{C}{Cambria}{Cambria 正（注册 / 自定义后备）}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccrawface{AM}{Asana Math}
+\ccrawface{C}{Cambria}
+\ccrawface{C-B}{Cambria Bold}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/asana-custombackup}：公式字体 Asana Math，注册 Cambria，\verb|\setcompanion[fallback]{Cambria}| 把表外档位后备换成 Cambria。四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/AM/1D44E}{L0/AM/1D44E}{L0/AM/0061}{L0/AM/1D41A}{L0/AM/1D482}
+\serifrow{A}{A}{L0/AM/1D434}{L0/AM/1D434}{L0/AM/0041}{L0/AM/1D400}{L0/AM/1D468}
+\serifrow{1}{1}{L0/AM/0031}{L1/C-I}{L0/AM/0031}{L0/AM/1D7CF}{L1/C-BI}
+\serifrow{alpha}{α}{L0/AM/1D6FC}{L0/AM/1D6FC}{L0/AM/03B1}{L0/AM/1D6C2}{L0/AM/1D736}
+\serifrow{Omega}{Ω}{L1/C-I}{L1/C-I}{L0/AM/03A9}{L0/AM/1D6C0}{L1/C-BI}
+\serifrow{digamma}{ϝ}{L1/C-I}{L1/C-I}{L0/AM/03DD}{L0/AM/1D7CB}{L1/C-BI}
+\serifrow{aleph}{ℵ}{L1/AM+sl}{L1/AM+sl}{L0/AM/2135}{L1/AM+bd}{L1/AM+sb}
+\serifrow{Zhe}{Ж}{L2/C-I}{L2/C-I}{L2/C}{L2/C-B}{L2/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L1/AM+sl}{L1/AM+sl}{L0/AM/13A0}{L1/AM+bd}{L1/AM+sb}
+\serifrow{period}{.}{--/AM}{--/AM}{--/AM}{--/AM}{--/AM}
+\end{seriftable}
+\medskip
+\begin{seriftable}[附：带重音的拉丁字母、科普特]
+\serifrow{e-acute}{é}{L1/C-I}{L1/C-I}{L0/AM/00E9}{L1/C-B}{L1/C-BI}
+\serifrow{coptic-a}{ⲁ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 后备换成 Cambria：Asana 有、Cambria 也有的字（数字的斜体 / 粗斜、$\Omega$、$ϝ$、é）由 Cambria 真字面补（第 1 级）。
+  é 的 \verb|\mathbf| 就是"自定义后备补真粗"（Cambria Bold）。
+\item Asana 有、Cambria 没有的字（切罗基、$\aleph$）：后备只有一个，不再去找别家，Asana 自己合成（第 1 级）。
+\item Asana 没有的西里尔：后备不在第 1 级出现，去第 2 级——注册链里第一个也是 Cambria，所以落点同样是 Cambria，级别不同。
+  科普特 $ⲁ$ Cambria 也没有，落兜底 NewCM。
+\item 第 0 级的格子跟 \verb|asana| 完全一样。
+\end{enumerate}
+\end{document}

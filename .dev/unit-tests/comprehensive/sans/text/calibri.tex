@@ -1,0 +1,50 @@
+% sans/text/calibri —— sans 四件套 text，\setsansfont{Calibri}（不在配对表里：搭档位置放表外后备 NewCM Sans），公式字体 LM Math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setsansfont{Calibri}
+\unimathsetup{mathsf=text, mathsfit=text, mathbfsf=text, mathbfsfit=text}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{CAL}{Calibri}{正文 sans 字体 Calibri 正}
+\ccabbr{CAL-I}{Calibri-Italic}{Calibri 斜}
+\ccabbr{CAL-B}{Calibri-Bold}{Calibri 粗}
+\ccabbr{CAL-BI}{Calibri-BoldItalic}{Calibri 粗斜}
+\ccrawface{CAL}{Calibri}
+\ccrawface{CAL-I}{Calibri Italic}
+\ccrawface{CAL-B}{Calibri Bold}
+\ccrawface{CAL-BI}{Calibri Bold Italic}
+\ncsabbrs{表外后备 / 兜底}
+
+\begin{document}
+\textbf{sans/text/calibri}：正文 sans 字体 Calibri，公式字体 Latin Modern Math，四个 sans 命令都是 text。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{A}{A}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{1}{1}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{alpha}{α}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{Omega}{Ω}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{Zhe}{Ж}{L0/CAL}{L0/CAL-I}{L0/CAL-B}{L0/CAL-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\medskip
+\begin{sanstable}[附：小写、unicode-math 认识但没有样式码位的字]
+\sansrow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item Calibri 四个字面齐全、有希腊和西里尔，除切罗基外全在第 0 级用 Calibri 自己的字面。
+\item Calibri 不在配对表里，搭档位置放表外后备 NewCM Sans；后备只给 Calibri 自己有的字补样式，Calibri 没有切罗基，
+  后备不放行，切罗基去第 2 级兜底（字体同样是 NewCM Sans）。
+\item 标点留在公式字体 LM Math。
+\item 附表里的 $\aleph$：Calibri 没有，后备 / 兜底 NewCM Sans 也没有，四个命令都\textbf{缺字}（\verb|\mathsf| 本来就在 Calibri
+  里缺字，另外三个以前留在 LM Math 的衬线 $\aleph$ 上）。
+\end{enumerate}
+\end{document}

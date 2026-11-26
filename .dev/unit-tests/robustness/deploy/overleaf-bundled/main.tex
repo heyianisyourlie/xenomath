@@ -1,0 +1,193 @@
+% G 域：Overleaf bundled 端到端验证。自包含目录结构（xenomath.sty +
+% xenomath-runtime.lua + notation/fonts/ 全部随项目携带，不依赖 TEXMF 根），镜像
+% standard-configs/personal-cm-overleaf/public/ 的真实发布结构；内容取材于「物理符号」
+% Obsidian 约定笔记，覆盖笔记里几乎每一类记号，作为一次复杂真实文档的完整端到端压测。
+%
+% 与 personal-cm-overleaf/public/main.tex 的关系：那份文档是本包的下游消费方示例（结构
+% 参照对象）；本文件是本包自己的验收材料，覆盖面在其基础上扩展（张量抽象指标记号、跑动
+% 指标 #、全部修饰符、函数记号、括号约定等笔记里未在那份示例中出现的条目）。
+%
+% [bundled]（2026-07-14 起，包范围重新定义：只管数学模式，不再设置任何字体/CJK，
+% `runtime` 不再是选项——原 v1 runtime 引擎已是唯一、无条件生效的实现）。xenomath
+% 不再选择主字体/数学字体/CJK，全部由本文档自己配置（照抄自
+% standard-configs/personal-cm-overleaf/public/main.tex 同款设置，保持消费方一致）；
+% 西里尔文字走 polyglossia（\textrussian{}），正规语言/字体设置，与本包无关。`\spchar`
+% 已彻底退役，不再提供、不再使用——正文里"本包专属罕见文字"（切罗基文/Vai/Coptic/
+% 线形文字A）没有任何补救机制，缺字即为预期边界，不是需要修的问题。升级带来一个真实的
+% 覆盖面收窄：v0 正文/公式两侧均自动处理罕见字符，runtime 架构决策"正文/prose 环境
+% 永远不管"——本文件里原有的多处正文裸文本演示（备用希腊字母/切罗基文/Vai/Coptic）随之
+% 删除，只保留公式侧内容；详见下方各小节注释与 REPORT.md Phase 3 章节。另：不再展示
+% 线形文字A（用户此后不再使用该文字，字体文件仍保留在 notation/fonts/ 供包默认链完整
+% 初始化，但不出现在任何可见文本里）。
+%
+% 2026-11-20 Phase 5 批 1（deploy/overleaf-bundled，原 v1-stress/g-overleaf-bundled-e2e）：上面是 2026-07 的原始说明，
+% 部分已过时。目录里 2026-07-14 的 xenomath.sty / xenomath-runtime.lua 拷贝删掉（之后没再同步，一直在测旧代码），
+% 改测现行代码；`[bundled]` 选项早已删除，本包必须在 \setmathfont 之前加载，罕见文字字体改由本文档自己
+% \registerfont[path=./notation/fonts/] 从项目目录注册（同 deploy/path-fonts），Noto Serif 按名注册（覆盖希腊变体、西里尔
+% 公式字母）；\date 写死（以前 \today 让跨天的回归多出一处差异）。
+% 判据：0 缺字；后备字落点见 robust_lands（期望值取自现行代码首次编译，逐个核对过合理）。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+\registerfont{Noto Serif}
+\registerfont[serif, path=./notation/fonts/]{NotoSansCoptic-Regular.ttf}
+\registerfont[serif, path=./notation/fonts/]{NotoSansCherokee.ttf}
+\registerfont[serif, path=./notation/fonts/]{NotoSansVai-Regular.ttf}
+\registerfont[serif, path=./notation/fonts/]{NotoSansLinearA-Regular.ttf}
+\usepackage[UTF8]{ctex}
+\usepackage{polyglossia}
+\setmainlanguage{english}
+\setotherlanguage{russian}
+\newfontfamily\russianfont{Noto Serif}
+\usepackage{amsmath}
+\directlua{dofile("../../_lib/robustcheck.lua")
+  robust_lands{[0x28C] = "NotoSerif-Italic", [0x3DD] = "NotoSerif-Italic", [0xA799] = "NotoSerif-Italic",
+    [0x3E2] = "NotoSansCoptic-Regular/0.2", [0x13A2] = "NotoSansCherokee-Regular/0.2", [0xA5D3] = "NotoSansVai-Regular/0.2",
+    [0x420] = "NotoSerif-Regular", [0x1D4C6] = "STIX-Regular"}}
+
+\title{物理符号约定：Overleaf bundled 端到端压测}
+\author{xenomath G 域}
+\date{2026-07-14}
+
+\begin{document}
+\maketitle
+
+\section{字母的使用}
+
+\subsection{拉丁字母（三档字体）}
+
+$A$ 功、$a$ 加速度、$\mathcal A$ 矢势、$\mathscr A$ 亥姆霍兹自由能、$\mathscr a$ 湮灭算符
+
+$R$ 电阻、$r$ 半径、$\mathcal R$ Riemann 张量，Ricci 张量、$\mathscr{R}$ 转动矩阵
+
+\paragraph{固定记号（非变量，恒用正体）} 微分 $\mathrm{d}$、自然对数的底 $\mathrm{e}$、虚数单位 $\mathrm{i}$——
+均不随公式默认斜体规则变化。
+
+\subsection{希腊字母（含变体）}
+
+正体大写：$\Gamma\,\Delta\,\Theta\,\Lambda\,\Xi\,\Pi\,\Sigma\,\Upsilon\,\Phi\,\Psi\,\Omega$
+
+斜体小写：$\alpha\,\beta\,\gamma\,\delta\,\epsilon\,\zeta\,\eta\,\theta\,\iota\,\kappa\,\lambda\,\mu\,\nu\,\xi\,\pi\,\rho\,\sigma\,\tau\,\upsilon\,\phi\,\chi\,\psi\,\omega$
+
+变体：$\varepsilon$（介电量）$\vartheta$（参数）$\varkappa$（比例系数）$\varpi$（面密度）
+$\varrho$（态密度函数）$\varsigma$（泊利矩阵）$\varphi$（相位角）$\digamma$（临时中间变量）
+
+备用希腊字母（Unicode 直接输入，本包后备链承接，笔记「备用希腊字母」一节所列码位；
+runtime 只管数学模式，故只保留公式侧演示，不再有正文对照）：
+$ͱ\,Ϗ\,ϐ\,Ϙ\,ϙ\,Ϟ\,ϟ\,Ϡ\,ϡ$。
+
+\subsection{其他书写体系（本包核心验收对象）}
+
+runtime 架构决策「正文/prose 环境永远不管」（见文件头范围声明）——以下各小节只保留公式侧
+演示，不再像 v0 时期那样附带正文裸文本对照（那些字符在正文里现在会缺字，这是预期边界，
+非缺陷）。
+
+\paragraph{西里尔字母} $т\;Ж$（笔记未指定含义，纯展示字符覆盖）。
+
+\paragraph{切罗基文} $Ꭲ$（周期）$Ᏸ$（角加速度）$Ꮣ$（空间尺度、特征长度等）
+$Ꮄ$（变分）$Ꭶ$（结构因子）。
+
+\paragraph{Vai 文字} $ꗓ$。
+
+\paragraph{Coptic} $Ϣ\;ϥ\;Ϩ\;ϩ$。
+
+\paragraph{拉丁扩展/IPA} $ꞙ\;ʌ$。数学模式下均由本包四层回退处理，正常渲染（与 v0
+「静态 charmap 不扫 IPA 区段」的已知差异是不同架构下的独立现象，覆盖驱动不预设扫描
+区段，见 REPORT.md Phase 3 章节）；场方程见 \S\ref{sec:field-eq}。
+
+\section{概率论：衬线粗体}
+
+期望 $\mathbf{E}$、方差 $\mathbf{Var}$、标准差 $\mathbf{S}$、协方差 $\mathbf{Cov}$、
+损失函数 $\mathbf{L}$、概率 $\mathbf{P}$、概率密度 $\mathbf{p}$，斜体变量化：概率密度
+$\mathbfit{p}$。
+
+\section{代数结构与集合}
+
+无结构集合 $\symsf{A}$；群 $\symsfit{G,\ SO(3),\ SU(2),\ R}$；环 $\symbfsfit{R}$；
+李群 $\symbffrak{G}$，李代数 $\symbffrak{gl}$；域 $\symbfscr{F}$；空间 $\symbfcal{H}$；
+特定集合 $\mathbb{R}\,\mathbb{N}\,\mathbb{Z}\,\mathbb{C}$。
+
+\section{常数：粗无衬线正体}
+
+光速 $v_{\mathbfsf{c}}$、玻尔兹曼常数 $k_{\mathbfsf{B}}$、普朗克常数 $\hbar$、
+精细结构常数 $\alpha_{\mathbfsf{0}}$。
+
+\section{修饰符}
+
+\paragraph{撇号：另一个变量} $x'$，$t'$
+
+\paragraph{上方圈：虚时格林函数} $\mathring{t} = \mathrm{i}\,t$，
+$\hat{\mathring{\mathscr U}}[\mathscr w] = \mathrm{e}^{-\mathrm{i}\,\mathscr w\,\hat{\mathcal H}}$
+
+\paragraph{上方帽：算符} $\hat{\mathcal H}$、$\hat{\mathcal O}$ 表算符；微分算子作算符讲时须加帽
+$\hat\partial$；不加帽的 $\partial_x U$ 是"对 $x$ 求偏导所得的量"（属变量，非算符）。
+
+\paragraph{上方点：单变量导数} $\dot y$ 是 $y$ 对其自变量求导所得的量（变量、非算符），
+广义速度 $\dot{\mathscr q}$。
+
+\paragraph{复数与复共轭} 实数扩充为复数：$\tilde U$；取复共轭：$U^{*}$；
+矩阵的复共轭转置：$\hat{\mathcal O}^{\dagger}$。
+
+\paragraph{左上/左下角 \texttt{\#}：跑动指标与求和}
+带左上角 \texttt{\#} 的字母（如 ${}^{\texttt{\#}}\!j$、${}^{\texttt{\#}}\!\mu$）表跑动指标——
+遍历 $\mathbb{N}$ 取值的绑定变量；带上下线时为坐标轴跑标（第 ${}^{\texttt{\#}}\!j$ 轴），
+无线时为纯 $\mathbb{N}$ 求和跑标（$\sum_{{}^{\texttt{\#}}\!j}$）。把 \texttt{\#} 挪到左下角
+（${}_{\texttt{\#}}\!j$）则额外触发爱因斯坦求和：
+$a_{\overline{{}_{\texttt{\#}}i}}b_{\underline{{}_{\texttt{\#}}i}}$。
+
+\section{张量抽象指标记号}
+
+张量 $T_{\underline{\mathrm{a,b}}}$，缩并 $T_{\underline{\mathrm{ab}}}\,v_{\overline{\mathrm{b}}}$，
+分量 $(v_{\overline{\mathrm{a}}})_{\underline{3}}$，协变导数 $\nabla_{\underline{\mathrm{a}}}$，
+Christoffel 记号 $\Gamma_{\overline{\mathrm{k}}\,\underline{\mathrm{ij}}}$。
+
+具体分量"提取"（严格分量套花括号）：
+$(T_{\underline{\mathrm{a,b}}})_{\{\overline{{}^{\texttt{\#}}\!i,{}^{\texttt{\#}}\!j}\}}$。
+
+\section{函数记号}
+
+通用函数（正体大写带方括号，Mathematica 风格）：$\mathrm{Sin}[x]$、$\mathrm{Ln}[x]$、
+$\mathrm{J}[x]$。
+
+拉格朗日方程（变量=函数[变量]，含运动记号与张量抽象指标的综合场景）：
+\begin{equation}
+\frac{\mathrm{d}}{\mathrm{d}t}\left(\frac{\partial\mathcal{L}[\mathscr{q},\dot{\mathscr{q}}_{[t]},t]}{\partial\dot{\mathscr{q}}_{[t]}}\right)=\frac{\partial\mathcal{L}[\mathscr{q},\dot{\mathscr{q}}_{[t]},t]}{\partial\mathscr{q}}
+\end{equation}
+
+场方程（含后备字符混入正规公式，验证与 amsmath 环境协作）：
+\label{sec:field-eq}
+\begin{equation}
+    \mathcal{R}_{\overline{\mu,\nu}}-\frac{1}{2}\mathcal{R}\zeta_{\overline{\mu,\nu}}+ʌ\,\zeta_{\overline{\mu,\nu}}=8\pi k_{\mathbfsf{G}}\mathscr{W}_{\overline{\mu,\nu}}
+\end{equation}
+
+傅里叶变换（变量代入协议 $f[\text{``}t\text{"}\leftarrow t]$ 简写版）：
+\begin{equation}
+\hat F[f[t]][\nu] = \int_{-\infty}^{+\infty} f[t]\,\mathrm{e}^{-2\pi\mathrm{i}\nu t}\,\mathrm{d}t
+\end{equation}
+
+\section{括号约定}
+
+优先级括号 $\left(a+b\right)$；有序对 $\left(a,b\right)$；函数 $f\left[x\right]$；
+矩阵 $\left[a~b\right]$；集合 $\{a,b\}$；条件集合 $\{a\mid a>0\}$；平均值
+$\langle a\rangle$；狄拉克记号 $\langle a\mid b\rangle$；行列式 $\Vert x\Vert$。
+
+双括号单位提取：$⟦x⟧=\mathrm{m}$，长度的单位是米；
+$⟦\mathrm{distance\ between\ A\ and\ B}⟧=l$；
+计数：$\texttt{\#}⟦\mathrm{photons\ on\ detector}⟧=1000$。
+
+\section{混排：多语言正文与公式混合}
+
+各种语言：English, 中文, 日本語, \textrussian{Русский}（西里尔文字走 polyglossia，
+与本包无关）。
+
+$\sum_{i=1}^{n}\text{项}_{i}=ヘ\land$
+
+$好的，素早い茶色の\text{\textrussian{Русский}}\;ʌ\land$
+
+行内混排：$\text{好}$、$\nu_{\mathrm{e\text{-}e}}$、虚时 $\mathring{t}=\mathrm{i}\,t$。
+
+\end{document}

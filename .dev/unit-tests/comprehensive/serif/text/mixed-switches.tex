@@ -1,0 +1,64 @@
+% serif/text/mixed-switches —— 正文 Cambria，公式 LM Math；\unimathsetup 的本包开关跟 unicode-math 自己的键写在一起、
+% 正文中途切换。原 bfit/b5（mathbfit= 与 partial= / mathbf= 同一次调用，中途切换）、bfit/b3（切回 sym 回到公式字体码位）。
+% partial= 只在 \setmathfont 之前有效（unicode-math 自己的规则），所以这一次 \unimathsetup 写在 \setmathfont 前面。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text, partial=upright}
+\setmathfont{Latin Modern Math}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{C}{Cambria}{正文 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ncabbrs{兜底}
+\newcommand\modecheck[1]{\directlua{cellcheck.assert(xenomath.active_mathbfit_mode == "#1",
+  "active mathbfit mode is #1 (got " .. tostring(xenomath.active_mathbfit_mode) .. ")")}}
+
+\begin{document}
+\textbf{serif/text/mixed-switches}：正文 Cambria，公式 LM Math；导言区
+\verb|\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text, partial=upright}|。
+
+\rawpart
+\resulthead
+\modecheck{text}
+\begin{seriftable}[A. 导言区的设置（四个命令 text，\texttt{partial=upright}）]
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/C-I/0061}{L0/C/0061}{L0/C-B/0061}{L0/C-BI/0061}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/C-I/03B1}{L0/C/03B1}{L0/C-B/03B1}{L0/C-BI/03B1}
+\serifrow{partial}{∂}{L0/LMM/2202}{L0/C-I/2202}{L0/C/2202}{L0/C-B/2202}{L0/C-BI/2202}
+\serifrow{plus}{+}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+
+\unimathsetup{mathit=sym, mathrm=sym, mathbf=sym, mathbfit=sym}
+\modecheck{sym}
+\medskip
+\begin{seriftable}[B. 正文中途全部切回 sym]
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\end{seriftable}
+
+\unimathsetup{mathbfit=text}
+\modecheck{text}
+\medskip
+\begin{seriftable}[C. 只把 \texttt{mathbfit} 切回 text]
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/C-BI/0061}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/C-BI/03B1}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 本包的开关（\verb|mathit=|、\verb|mathbfit=| 等）跟 unicode-math 自己的键（\verb|partial=upright|）写在同一次
+  \verb|\unimathsetup| 里互不影响：表 A 四列都是正文 Cambria 的字面，裸打的 $\partial$ 是正体 U+2202（\verb|partial=upright|
+  照样转给了 unicode-math；原 \verb|bfit/b5|）。
+\item text 下运算符 $+$ 不归这几个命令管，留在公式字体（原 \verb|bfit/b3|）。
+\item 正文中途全部切回 sym（表 B）：跟 \verb|serif/sym/lm| 的对应格相同，回到公式字体的数学字母码位。
+\item 只把 \verb|mathbfit| 切回 text（表 C）：只有 \verb|\mathbfit| 一列回到 Cambria 粗斜，其余三列仍是 sym。
+\item 每次切换后本包记的 \verb|\mathbfit| 模式都跟着变（文首之后的三项模式检查）。
+\end{enumerate}
+\end{document}

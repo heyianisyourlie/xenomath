@@ -1,0 +1,88 @@
+% serif/sym/range-prefix-intable —— 公式字体 LM Math，带前缀的表内码位（2026-11-16 Phase 4c 批 2a 第二轮，用户定 ①②）：
+%   - range=up/{"2135} 交 Cambria：带前缀的表内码位在**前缀对应的样式里生效，包括第 0 级**——
+%     \mathrm / \symup / \symrm 的 ℵ 用 Cambria；其余样式不受 up/ 影响（仍 LM Math）。
+%   - range=bfup/{"03B1,"1D6C3} 交 Libertinus Serif：基础码位与粗正码位等价——
+%     "03B1（基础 α）经别名命中 \mathbf{α}（1D6C2），"1D6C3（粗正 β）直接命中 \mathbf{β}，
+%     两者都落 Libertinus Serif Bold；含前缀 bfup/ 的码位子集不再把 t.classes.bf 当全字母表通配。
+%   - range=it/{"1D6FC,"03B3} 交 Libertinus Serif：基础码位与斜体码位等价——
+%     "1D6FC（斜体 α）与 "03B3（基础 γ，别名到 1D6FE）都只让裸打 / \mathit / \symit 落 Libertinus Serif Italic；
+%     \mathrm / \mathbf / \mathbfit 不受影响。
+%   - range=bfit/{"03B5,"1D739} 交 Libertinus Serif：基础码位与粗斜码位等价——
+%     "1D739（粗斜 δ）直接命中 δ，"03B5（基础 ε，别名到 1D73A）命中 ε，\mathbfit / \symbfit 落 Libertinus Serif Bold Italic。
+%   - range=bfit/{"2202,"221E} 交 Cambria（委托方补，第二轮讨论第 5 条）：表内非字母 ∂ / ∞ 只在 \mathbfit / \symbfit 换进 Cambria
+%     （∂ 有粗斜专用码位 U+1D74F，走基础 / 样式码位互认；∞ 没有粗斜码位，走 \mathbfit 新补的表内前缀入口），
+%     其余样式不受影响。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=up/{"2135}]{Cambria}
+\setmathfont[range=bfup/{"03B1,"1D6C3}]{Libertinus Serif}
+\setmathfont[range=it/{"1D6FC,"03B3}]{Libertinus Serif}
+\setmathfont[range=bfit/{"03B5,"1D739}]{Libertinus Serif}
+\setmathfont[range=bfit/{"2202,"221E}]{Cambria}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 合成粗斜}
+\ccabbr{LS}{LibertinusSerif-Regular}{Libertinus Serif 正}
+\ccabbr{LS-I}{LibertinusSerif-Italic}{Libertinus Serif 斜}
+\ccabbr{LS-B}{LibertinusSerif-Bold}{Libertinus Serif 粗}
+\ccabbr{LS-BI}{LibertinusSerif-BoldItalic}{Libertinus Serif 粗斜}
+\ccabbr{C}{Cambria}{Cambria 正}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LS}{Libertinus Serif}
+\ccrawface{LS-I}{Libertinus Serif Italic}
+\ccrawface{LS-B}{Libertinus Serif Bold}
+\ccrawface{LS-BI}{Libertinus Serif Bold Italic}
+\ccrawface{C}{Cambria}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{aleph/ℵ, alpha/α, beta/β, gamma/γ, delta/δ, epsilon/ε, partial/∂, infinity/∞, a/a, period/.}
+
+\begin{document}
+\textbf{serif/sym/range-prefix-intable}：公式字体 LM Math，测试带前缀的表内码位：
+\verb|up/{"2135}|（Cambria）、\verb|bfup/{"03B1,"1D6C3}|、\verb|it/{"1D6FC,"03B3}|、\verb|bfit/{"03B5,"1D739}|（Libertinus Serif）。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/LMM+sl}{L0/C/2135}{L1/LMM+bd}{L1/LMM+sb}
+\serifrow{alpha}{α}{L1/LS-I}{L1/LS-I}{L0/LMM/03B1}{L1/LS-B}{L0/LMM/1D736}
+\serifrow{beta}{β}{L0/LMM/1D6FD}{L0/LMM/1D6FD}{L0/LMM/03B2}{L1/LS-B}{L0/LMM/1D737}
+\serifrow{gamma}{γ}{L1/LS-I}{L1/LS-I}{L0/LMM/03B3}{L0/LMM/1D6C4}{L0/LMM/1D738}
+\serifrow{delta}{δ}{L0/LMM/1D6FF}{L0/LMM/1D6FF}{L0/LMM/03B4}{L0/LMM/1D6C5}{L1/LS-BI}
+\serifrow{epsilon}{ε}{L0/LMM/1D700}{L0/LMM/1D700}{L0/LMM/03B5}{L0/LMM/1D6C6}{L1/LS-BI}
+\serifrow{partial}{∂}{L0/LMM/1D715}{L0/LMM/1D715}{L0/LMM/2202}{L0/LMM/1D6DB}{L0/C/1D74F}
+\serifrow{infinity}{∞}{L0/LMM/221E}{L0/LMM/221E}{L0/LMM/221E}{L0/LMM/221E}{L0/C/221E}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+\medskip
+\begin{symtable}[附：\texttt{\textbackslash sym...} 写法]
+\symrow{aleph}{ℵ}{L1/LMM+sl}{L0/C/2135}{L0/C/2135}{L1/LMM+bd}{L1/LMM+bd}{L1/LMM+sb}
+\symrow{alpha}{α}{L1/LS-I}{L0/LMM/03B1}{L0/LMM/03B1}{L1/LS-B}{L1/LS-B}{L0/LMM/1D736}
+\symrow{beta}{β}{L0/LMM/1D6FD}{L0/LMM/03B2}{L0/LMM/03B2}{L1/LS-B}{L1/LS-B}{L0/LMM/1D737}
+\symrow{gamma}{γ}{L1/LS-I}{L0/LMM/03B3}{L0/LMM/03B3}{L0/LMM/1D6C4}{L0/LMM/1D6C4}{L0/LMM/1D738}
+\symrow{delta}{δ}{L0/LMM/1D6FF}{L0/LMM/03B4}{L0/LMM/03B4}{L0/LMM/1D6C5}{L0/LMM/1D6C5}{L1/LS-BI}
+\symrow{epsilon}{ε}{L0/LMM/1D700}{L0/LMM/03B5}{L0/LMM/03B5}{L0/LMM/1D6C6}{L0/LMM/1D6C6}{L1/LS-BI}
+\symrow{partial}{∂}{L0/LMM/1D715}{L0/LMM/2202}{L0/LMM/2202}{L0/LMM/1D6DB}{L0/LMM/1D6DB}{L0/C/1D74F}
+\symrow{infinity}{∞}{L0/LMM/221E}{L0/LMM/221E}{L0/LMM/221E}{L0/LMM/221E}{L0/LMM/221E}{L0/C/221E}
+\end{symtable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|up/{"2135}|（表内 ℵ）：前缀生效**包括第 0 级**——\verb|\mathrm| / \verb|\symup| / \verb|\symrm| 的 ℵ 落 Cambria；裸打、\verb|\mathit|、\verb|\mathbf|、\verb|\mathbfit| 不受影响。
+\item \verb|bfup/{"03B1,"1D6C3}|：基础码位 \verb|"03B1| 与粗正码位 \verb|"1D6C2| 等价（第二轮第 2 条决定），\verb|\mathbf| / \verb|\symbf| / \verb|\symbfup| 的 α 落 Libertinus Serif Bold；\verb|"1D6C3| 直接命中 β。含前缀子集不再误抢未指定的 γ / δ / ε。
+\item \verb|it/{"1D6FC,"03B3}|：\verb|"1D6FC|（斜体 α）与 \verb|"03B3|（基础 γ，别名到 \verb|"1D6FE|）都只让裸打 / \verb|\mathit| / \verb|\symit| 落 Libertinus Serif Italic；\verb|\mathrm| / \verb|\mathbf| / \verb|\mathbfit| 留 LM Math。
+\item \verb|bfit/{"03B5,"1D739}|：\verb|"1D739|（粗斜 δ）与 \verb|"03B5|（基础 ε，别名到 \verb|"1D73A|）等价，\verb|\mathbfit| / \verb|\symbfit| 落 Libertinus Serif Bold Italic；其余样式留 LM Math。
+\item \verb|bfit/{"2202,"221E}|（表内非字母 ∂ / ∞，交 Cambria）：只有 \verb|\mathbfit| / \verb|\symbfit| 的 ∂ / ∞ 换进 Cambria，其余样式留 LM Math
+  （∂ 用 Cambria 自带的粗斜码位 U+1D74F；∞ 没有粗斜码位，用 Cambria 的 ∞）。
+\item 带前缀码位只在对应样式生效；基础码位与样式码位两种写法等价（第二轮第 2 条决定）。
+\end{enumerate}
+\end{document}

@@ -1,0 +1,33 @@
+% range-script-priority-{default,true-design,registry-chain} 共用配置（2026-11-16 Phase 4c 批 1）：
+% 公式 LM Math，关掉表外档位后备（\setcompanion[fallback]{None}）与最终兜底，
+% 依次注册 Noto Sans Mono（有西里尔，真粗无斜）、Cambria（有西里尔，真斜/真粗/真粗斜全），
+% 再将 "0400-"04FF 交给只有正体的 Sylfaen（有 Ж，缺 Ѣ U+0462）。
+% 本文件不能单独编译。
+\setmathfont{Latin Modern Math}
+\setcompanion[fallback]{None}
+\registerfont[final-fallback]{None}
+\registerfont[serif]{Noto Sans Mono}
+\registerfont{Cambria}
+\setmathfont[range="0400-"04FF]{Sylfaen}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{SYL}{Sylfaen}{range 字体：Sylfaen（只有正体）}
+\ccabbr[slant]{SYL+sl}{Sylfaen}{Sylfaen 合成斜}
+\ccabbr[bold]{SYL+bd}{Sylfaen}{Sylfaen 合成粗}
+\ccabbr[slant,bold]{SYL+sb}{Sylfaen}{Sylfaen 合成粗斜}
+\ccabbr{NSM}{NotoSansMono-Regular}{注册 1：Noto Sans Mono 正}
+\ccabbr[slant]{NSM+sl}{NotoSansMono-Regular}{Noto Sans Mono 合成斜}
+\ccabbr{NSM-B}{NotoSansMono-Bold}{Noto Sans Mono 粗}
+\ccabbr[slant]{NSM-B+sl}{NotoSansMono-Bold}{Noto Sans Mono 粗 + 合成斜}
+\ccabbr{C}{Cambria}{注册 2：Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{SYL}{Sylfaen}
+\ccrawface{NSM}{Noto Sans Mono}
+\ccrawface{C}{Cambria}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, Zhe/Ж, Yat/Ѣ}

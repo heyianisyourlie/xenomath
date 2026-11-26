@@ -1,0 +1,54 @@
+% serif/sym/native-iso —— native-style（2026-11-05）+ math-style=ISO（normal-style=ISO、bold-style=ISO）：公式字体 LM Math。
+% 看点：补回来的字跟着 unicode-math 的样式设置走——拉丁字母在 \mathbf 里是粗斜，\mathbf{ж} 就补粗斜（默认模式的
+% \mathbf 永远粗正，这里不是）；大写希腊裸打是上游的斜体码位。selfcheck.py 另做跟纯 unicode-math 的逐格核对。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[math-style=ISO]{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\unimathsetup{mathrm=sym, mathit=sym, mathbf=sym}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR}{LMRoman10-Regular}{衬线搭档 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/native-iso}：\verb|native-style| + \verb|math-style=ISO|，公式字体 Latin Modern Math，\verb|\mathit|、
+\verb|\mathrm|、\verb|\mathbf| 都切 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D482}{L0/LMM/1D482}
+\serifrow{A}{A}{L0/LMM/1D434}{L0/LMM/1D434}{L0/LMM/0041}{L0/LMM/1D468}{L0/LMM/1D468}
+\serifrow{1}{1}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/1D7CF}{L0/LMM/0031}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D736}{L0/LMM/1D736}
+\serifrow{Omega}{Ω}{L0/LMM/1D6FA}{L0/LMM/1D6FA}{L0/LMM/03A9}{L0/LMM/1D734}{L0/LMM/1D734}
+\serifrow{digamma}{ϝ}{L2/NC}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC}
+\serifrow{aleph}{ℵ}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-BI}{L2/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-BI}{L2/NC-BI}
+\serifrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{seriftable}
+\medskip
+\begin{seriftable}[附：小写]
+\serifrow{zhe}{ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-BI}{L2/NC-BI}
+\serifrow{cherokee-sm}{ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-BI}{L2/NC-BI}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item unicode-math 出了字的格子全照上游：\verb|bold-style=ISO| 下 \verb|\mathbf| 的拉丁、希腊都是粗斜码位，大写希腊裸打是斜体码位。
+\item \textbf{补回来的字跟着样式设置走}：拉丁字母在 \verb|\mathbf| 里是粗斜，所以 \verb|\mathbf|$\{Ж\}$、\verb|\mathbf|$\{ж\}$、切罗基补粗斜
+  （NewCM 粗斜）——跟 native.tex（\verb|bold-style=TeX|，补粗正）对照。默认模式的 \verb|\mathbf| 永远粗正，这里不是。
+\item $ϝ$ 照上游补普通字重正体，\verb|\mathbf|$\{ϝ\}$ 补粗（上游给的是粗体 digamma 码位，ISO 下也是正的）。
+\end{enumerate}
+\end{document}

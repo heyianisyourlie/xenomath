@@ -1,0 +1,46 @@
+% sans/sym/bodyfont-change —— 同 lm（公式字体 LM Math），但正文字体换成 Cambria、正文 sans 字体换成 Calibri：
+% sym 只看公式字体，结果应跟 lm 逐格相同。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setsansfont{Calibri}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{sans 搭档 LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{LMS-B}{LMSans10-Bold}{LM Sans 粗}
+\ccabbr{LMS-BI}{LMSans10-BoldOblique}{LM Sans 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ccrawface{LMS-I}{lmsans10-oblique.otf}
+\ccrawface{LMS-B}{lmsans10-bold.otf}
+\ccrawface{LMS-BI}{lmsans10-boldoblique.otf}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{sans/sym/bodyfont-change}：公式字体 Latin Modern Math，正文字体 Cambria、正文 sans 字体 Calibri，
+四个 sans 命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/LMM/1D5BA}{L0/LMM/1D622}{L0/LMM/1D5EE}{L0/LMM/1D656}
+\sansrow{A}{A}{L0/LMM/1D5A0}{L0/LMM/1D608}{L0/LMM/1D5D4}{L0/LMM/1D63C}
+\sansrow{1}{1}{L0/LMM/1D7E3}{L1/LMS-I}{L0/LMM/1D7ED}{L1/LMS-BI}
+\sansrow{alpha}{α}{L2/NCS}{L2/NCS-I}{L0/LMM/1D770}{L0/LMM/1D7AA}
+\sansrow{Omega}{Ω}{L1/LMS}{L1/LMS-I}{L0/LMM/1D76E}{L0/LMM/1D7A8}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 跟 lm 逐格相同：sym 只看公式字体和它的 sans 搭档，正文字体（Cambria）、正文 sans 字体（Calibri）都不参与。
+  Calibri 有 $\alpha$、Ж，但这里照旧落兜底 NewCM Sans。
+\item 要让正文 sans 字体参与，切 text（见 sans/text/ 各份）。
+\end{enumerate}
+\end{document}

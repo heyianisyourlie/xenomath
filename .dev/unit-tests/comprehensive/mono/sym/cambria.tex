@@ -1,0 +1,37 @@
+% mono/sym/cambria —— \mathtt sym，公式字体 Cambria Math（等宽字母是自家设计，配对表外：没有第 1 级）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\input{../_mono-common}
+
+\ccabbr{CAM}{CambriaMath}{公式字体 Cambria Math}
+\ccrawface{CAM}{Cambria Math}
+\nctabbrs{兜底}
+
+\begin{document}
+\textbf{mono/sym/cambria}：公式字体 Cambria Math（等宽搭档配对表外）。
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/CAM/1D68A}{L0/CAM/1D68A}
+\monorow{A}{A}{L0/CAM/1D670}{L0/CAM/1D670}
+\monorow{1}{1}{L0/CAM/1D7F7}{L0/CAM/1D7F7}
+\monorow{alpha}{α}{L2/NCT}{L2/NCT}
+\monorow{Omega}{Ω}{L2/NCT}{L2/NCT}
+\monorow{digamma}{ϝ}{L2/NCT}{L2/NCT}
+\monorow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}
+\monorow{Zhe}{Ж}{L2/NCT}{L2/NCT}
+\monorow{Cherokee}{Ꭰ}{L2/MISSING}{L2/MISSING}
+\monorow{period}{.}{--/CAM}{--/CAM}
+\end{monotable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item Cambria Math 的等宽字母找不到来源字体（跟各候选比最近的也差 1.4\% 以上），不在配对表里：\textbf{没有第 1 级}，公式字体没有的字
+  直接去第 2 级（等宽只有正体一种样式，表外档位后备只补样式，用不上）。
+\item 拉丁和数字仍是 Cambria Math 自己的等宽码位；补的字来自 NewCM Mono，风格不一样，需要的用户 \verb|\registerfont[mono]{...}| 注册更合适的。
+\end{enumerate}
+\end{document}

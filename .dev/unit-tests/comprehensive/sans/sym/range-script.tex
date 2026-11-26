@@ -1,0 +1,149 @@
+% sans/sym/range-script —— 公式字体 LM Math，sans 单样式前缀（sfup/ sfit/ bfsfup/ bfsfit/）与组前缀 sf/
+% 生效（2026-11-16 Phase 4c 批 2b）：
+%   - sfup/{"0416} 交 Cambria：只 \mathsf 系列（sans 正体）的 Ж 以 Cambria 为锚，只建 sans 正体那一套角色；
+%   - sf/{"0411} 交 Times New Roman = 四个单样式前缀一起写（unicode-math 自己不认 sf/，本包在钩子里拆开）：
+%     Б 的四个 sans 样式各用 TNR 的对应字面；
+%   - bfsfup/{"0412} 交 Libertinus Serif、sfit/{"0413} 交 Cambria：各只管一个样式、只建那一套角色；
+%   - 同一样式先后写两个 sfup/：后写的赢（Д 用 Times New Roman）；
+%   - sfup/{"13A0} 交 Cambria：Cambria 没有切罗基 Ꭰ，照常回退到注册进 sans 链的 Noto Sans Cherokee；
+%   - sfup/{"03B1} 交 TeX Gyre Heros：前缀里只写码位时锚只管那个字（α 用 Heros，Ω 仍按公式字体那一套）；
+%   - 附一行"不带前缀的衬线 range 不影响 \mathsf"：range="0430-"044F 交 Times New Roman，裸打 ж 走 TNR Italic，
+%     \mathsf{ж} 仍是 sans 兜底 NewCM Sans。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\registerfont[sans]{Noto Sans Cherokee}
+\setmathfont[range=sfup/{"0416}]{Cambria}
+\setmathfont[range=sf/{"0411}]{Times New Roman}
+\setmathfont[range=bfsfup/{"0412}]{Libertinus Serif}
+\setmathfont[range=sfit/{"0413}]{Cambria}
+\setmathfont[range=sfup/{"0414}]{Cambria}
+\setmathfont[range=sfup/{"0414}]{Times New Roman}
+\setmathfont[range=sfup/{"13A0}]{Cambria}
+\setmathfont[range=sfup/{"03B1}]{TeX Gyre Heros}
+\setmathfont[range="0430-"044F]{Times New Roman}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{公式字体的 sans 搭档 LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{C}{Cambria}{range 字体 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{TNR}{TimesNewRomanPSMT}{Times New Roman 正}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{Times New Roman 斜}
+\ccabbr{TNR-B}{TimesNewRomanPS-BoldMT}{Times New Roman 粗}
+\ccabbr{TNR-BI}{TimesNewRomanPS-BoldItalicMT}{Times New Roman 粗斜}
+\ccabbr{LS-B}{LibertinusSerif-Bold}{Libertinus Serif 粗}
+\ccabbr{HRS}{TeXGyreHeros-Regular}{range 字体 TeX Gyre Heros 正}
+\ccabbr{NSC}{NotoSansCherokee-Regular}{注册进 sans 链的 Noto Sans Cherokee 正}
+\ccabbr[slant]{NSC+sl}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成斜}
+\ccabbr[bold]{NSC+bd}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗}
+\ccabbr[slant,bold]{NSC+sb}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{TNR}{Times New Roman}
+\ccrawface{LS-B}{LibertinusSerif-Bold.otf}
+\ccrawface{HRS}{texgyreheros-regular.otf}
+\ccrawface{NSC}{Noto Sans Cherokee}
+\ncsabbrs{兜底}
+
+\renewcommand\sansrawrows{a/a, A/A, 1/1, alpha/α, Omega/Ω, Zhe/Ж, Be/Б, Ve/В, Ge/Г, De/Д,
+  Cherokee/Ꭰ, zhe/ж, period/.}
+
+\begin{document}
+\textbf{sans/sym/range-script}：公式字体 LM Math，\verb|range=sfup/{"0416}| 交 Cambria、
+\verb|range=sf/{"0411}| 交 Times New Roman（组前缀，四个 sans 样式一起）、
+\verb|range=bfsfup/{"0412}| 交 Libertinus Serif、\verb|range=sfit/{"0413}| 交 Cambria、
+\verb|range=sfup/{"13A0}| 交 Cambria（缺字）、\verb|range=sfup/{"03B1}| 交 TeX Gyre Heros。
+% range 记录 + 角色的断言：sf/ 拆成四个单样式前缀、各前缀只建自己那一套角色、只有码位的前缀不算"声明整条样式"。
+\directlua{
+  local r = {}
+  local function has_cp(t, pfx, target)
+    local p = t.prefixed_ranges and t.prefixed_ranges[pfx]
+    if not p then return false end
+    for _, iv in ipairs(p.cps or {}) do
+      if target >= iv[1] and target <= iv[2] then return true end
+    end
+    return false
+  end
+  local only_cps = true
+  for _, t in pairs(xenomath.range_anchors) do
+    for _, p in pairs(t.prefixed_ranges or {}) do
+      if p.names then only_cps = false end
+    end
+    if has_cp(t, "sfup", 0x0416) then r.zh = t end
+    if has_cp(t, "sfup", 0x13A0) then r.cherokee = t end
+    if has_cp(t, "sfup", 0x03B1) then r.alpha = t end
+    if has_cp(t, "sfit", 0x0413) then r.ge = t end
+    if has_cp(t, "bfsfup", 0x0412) then r.ve = t end
+    if has_cp(t, "sfup", 0x0411) then r.be = t end
+    if has_cp(t, "sfup", 0x0414) then r.de = t end
+  end
+  cellcheck.assert(r.zh ~= nil, "range=sfup/{Zhe} is recorded under the sfup prefix")
+  cellcheck.assert(r.be ~= nil and has_cp(r.be, "sfit", 0x0411) and has_cp(r.be, "bfsfup", 0x0411)
+    and has_cp(r.be, "bfsfit", 0x0411), "range=sf/{Be} is expanded into the four single-style prefixes")
+  cellcheck.assert(only_cps == true, "all prefixed subsets here contain code points only (no alphabet name)")
+  cellcheck.assert(r.zh and r.zh.range_letters == false and r.zh.companion == nil,
+    "a prefixed-only range sets no serif role (range_letters false, no rm companion)")
+  cellcheck.assert(r.zh and r.zh.sf_c_up ~= nil and r.zh.sf_c_it == nil and r.zh.sf_c_bf == nil
+    and r.zh.sf_c_bi == nil, "sfup/ builds the sans upright role only")
+  cellcheck.role("sfup/ upright role is the range font itself", r.zh and r.zh.sf_c_up, "Cambria")
+  cellcheck.assert(r.ge and r.ge.sf_c_it ~= nil and r.ge.sf_c_fs ~= nil and r.ge.sf_c_up == nil
+    and r.ge.sf_c_bf == nil, "sfit/ builds the italic roles only")
+  cellcheck.role("sfit/ italic role is the range font itself", r.ge and r.ge.sf_c_it, "Cambria")
+  cellcheck.assert(r.ve and r.ve.sf_c_bf ~= nil and r.ve.sf_c_fb ~= nil and r.ve.sf_c_up == nil,
+    "bfsfup/ builds the bold roles only")
+  cellcheck.role("bfsfup/ bold role is the range font itself", r.ve and r.ve.sf_c_bf, "Libertinus Serif")
+  cellcheck.assert(r.de and r.de.fam > r.zh.fam, "the later sfup/ declaration is a newer family (it wins)")}
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/LMM/1D5BA}{L0/LMM/1D622}{L0/LMM/1D5EE}{L0/LMM/1D656}
+\sansrow{A}{A}{L0/LMM/1D5A0}{L0/LMM/1D608}{L0/LMM/1D5D4}{L0/LMM/1D63C}
+\sansrow{alpha}{α}{L1/HRS}{L2/NCS-I}{L0/LMM/1D770}{L0/LMM/1D7AA}
+\sansrow{Omega}{Ω}{L1/LMS}{L1/LMS-I}{L0/LMM/1D76E}{L0/LMM/1D7A8}
+\sansrow{Zhe}{Ж}{L0/C/0416}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Be}{Б}{L0/TNR/0411}{L1/TNR-I}{L1/TNR-B}{L1/TNR-BI}
+\sansrow{Ve}{В}{L2/NCS}{L2/NCS-I}{L1/LS-B}{L2/NCS-BI}
+\sansrow{Ge}{Г}{L2/NCS}{L1/C-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{De}{Д}{L0/TNR/0414}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NSC}{L2/NSC+sl}{L2/NSC+bd}{L2/NSC+sb}
+\sansrow{zhe}{ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\medskip
+\begin{tabular}{l c c c c}\hline
+字符 & \texttt{\textbackslash symsfup} & \texttt{\textbackslash symsfit}
+    & \texttt{\textbackslash symbfsfup} & \texttt{\textbackslash symbfsfit}\\\hline
+\texttt{Zhe} & \ccell{\symsfup}{Ж}{L0/C/0416} & \ccell{\symsfit}{Ж}{L2/NCS-I}
+  & \ccell{\symbfsfup}{Ж}{L2/NCS-B} & \ccell{\symbfsfit}{Ж}{L2/NCS-BI}\\[2pt]
+\texttt{Be} & \ccell{\symsfup}{Б}{L0/TNR/0411} & \ccell{\symsfit}{Б}{L1/TNR-I}
+  & \ccell{\symbfsfup}{Б}{L1/TNR-B} & \ccell{\symbfsfit}{Б}{L1/TNR-BI}\\[2pt]
+\texttt{De} & \ccell{\symsfup}{Д}{L0/TNR/0414} & \ccell{\symsfit}{Д}{L2/NCS-I}
+  & \ccell{\symbfsfup}{Д}{L2/NCS-B} & \ccell{\symbfsfit}{Д}{L2/NCS-BI}\\[2pt]
+\hline\end{tabular}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|sfup/|（$Ж$）只管 sans 正体：\verb|\mathsf| 与 \verb|\symsfup| 以 Cambria 为锚，$Ж$ 在 Cambria 里直接命中；
+  \verb|\mathsfit| / \verb|\mathbfsf| / \verb|\mathbfsfit| 与四个衬线命令都不受影响（落兜底 NewCM Sans 对应字面）。
+  文首断言确认这个 range 只建了 sans 正体那一套角色、也没建任何衬线角色。
+\item \verb|sf/|（$Б$）等于四个单样式前缀一起写：四个 sans 样式各用 Times New Roman 的对应字面（正 / 斜 / 粗 / 粗斜）。
+  unicode-math 自己不认 \verb|sf/|（报 range-not-bf-sf），本包在 \verb|\__um_setmathfont:nn| 里先拆成
+  \verb|sfup/| \verb|sfit/| \verb|bfsfup/| \verb|bfsfit/| 再交给它，runtime 也按四个前缀记。
+\item \verb|bfsfup/|（$В$）与 \verb|sfit/|（$Г$）各只管一个样式、只建那一套角色；同一样式写两次时后写的赢（$Д$ 用
+  Times New Roman，先写的 Cambria 让位）。
+\item 前缀里只写码位、没写字母表名时，这个字体**不是**这条样式的锚（2026-11-16 批 2b 决定 5）：\verb|sfup/{"03B1}|
+  只管 $α$（用 TeX Gyre Heros），$Ω$ 仍按公式字体那一套（LM Sans）补，不是 Heros。以前 unicode-math 照样把 sfup
+  放进字母表列表，于是这个字体成了所有 \verb|\mathsf| 缺字的锚（$Ω$ 会被它抢走）。
+\item X 缺字照常回退：\verb|sfup/{"13A0}| 交 Cambria，Cambria 没有 $Ꭰ$，落到注册进 sans 链的 Noto Sans Cherokee
+  （第 2 级），不借衬线字体。
+\item 不带前缀的 range 只管衬线四种样式：\verb|range="0430-"044F| 交 Times New Roman 让裸打的 $ж$ 用 TNR Italic，
+  \verb|\mathsf| 的 $ж$ 仍是 sans 兜底 NewCM Sans。
+\end{enumerate}
+\end{document}

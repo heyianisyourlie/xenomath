@@ -1,0 +1,16 @@
+% E7：宏包共存——caption。期望：正常编译 + 一条 U+13A2 重指日志；图注格式正常。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\usepackage{caption}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x13A2] = "NewCM10-BookItalic"}}
+\begin{document}
+\begin{figure}
+  \centering
+  \fbox{占位图}
+  \caption{公式 $Ꭲ = 1$ 出现在图注中}
+\end{figure}
+\end{document}

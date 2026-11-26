@@ -1,0 +1,62 @@
+% xenomath example: this file keeps xenomath's style
+%
+% One of two files with the same body: xenomath-style.tex and
+% native-style.tex differ only in the package option and the title.
+% Compile both and compare the same rows. Every sample is shown with its
+% input.
+%
+% Fonts: all from the TeX distribution (Latin Modern, Libertinus, STIX).
+% Compile with: lualatex xenomath-style.tex
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{tabularx}
+\usepackage{xenomath}
+\setmainfont{Libertinus Serif}
+\setmathfont{Latin Modern Math}
+
+% The code labels print characters that Latin Modern Mono does not have.
+% This fallback is only for the labels; it has nothing to do with xenomath.
+\directlua{luaotfload.add_fallback("exlabels", {
+  "latinmodern-math.otf:mode=node;"
+})}
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=exlabels}]
+
+\title{The package's own style (no \texttt{native-style})}
+\date{}
+
+\begin{document}
+\maketitle
+\sloppy
+
+\section*{The same formulas under two styles}
+
+\texttt{xenomath-style.tex} and \texttt{native-style.tex} have the same body;
+\texttt{native-style.tex} adds \texttt{native-style} to the \verb|\usepackage|
+line, nothing else. The title says which file you are reading.
+Compare these rows:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}llX@{}}
+\hline
+Input & Result & What to compare \\
+\hline
+\texttt{Γ}               & $Γ$               & upright or italic? \\
+\texttt{\textbackslash{}mathbf\{α\}}      & $\mathbf{α}$      & which font, and upright or italic? \\
+\texttt{\textbackslash{}mathsf\{α\}}      & $\mathsf{α}$      & the same font in both files, or another? \\
+\texttt{\textbackslash{}mathit\{1\}}      & $\mathit{1}$      & which italic face sets the digit? \\
+\texttt{\textbackslash{}mathscr\{A\}}     & $\mathscr{A}$     & which script design? \\
+\hline
+\end{tabularx}
+\end{center}
+
+\noindent
+Without \texttt{native-style} the package's defaults apply: bare capital Greek
+is italic; \verb|\mathbf| is always bold upright; \verb|\mathsf| always upright
+sans; \verb|\mathit{1}| is an italic digit borrowed from the math font's
+companion; and \verb|\mathscr| gets a default font. With \texttt{native-style}
+all of that is dropped: the package keeps unicode-math's choices, while the
+fallback engine is still there for characters unicode-math cannot typeset. See
+\S1.4 and \S5.2 of \texttt{doc/manual.md}.
+
+\end{document}

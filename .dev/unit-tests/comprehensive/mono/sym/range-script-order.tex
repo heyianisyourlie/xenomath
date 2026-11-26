@@ -1,0 +1,82 @@
+% mono/sym/range-script-order —— 等宽里「整条 range=tt」与「只写码位的 tt/ 前缀」的先后（2026-11-17 第二轮
+% bug 2 的等宽版）：同一条样式里，覆盖这个字的声明谁后写（族号大）谁赢——第 0 级换族与第 1 级找锚都按这个比。
+%   - range=tt 交 TeX Gyre Termes Math（早）→ range=tt/{"0430} 交 Consolas（中）→ range=tt 交 Fira Math（晚）
+%     → tt/{"0410} 交 Consolas（最新）
+%   - \mathtt{а}：前缀 Consolas 早于整条 Fira Math，整条赢 → а 不以 Consolas 为锚，走 Fira Math 一家的等宽搭档
+%     Fira Mono；
+%   - \mathtt{А}：前缀 Consolas 比整条 Fira Math 更晚 → 用 Consolas；
+%   - 其余字由后写的整条 range=tt（Fira Math）决定。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=tt]{TeX Gyre Termes Math}
+\setmathfont[range=tt/{"0430}]{Consolas}
+\setmathfont[range=tt]{Fira Math}
+\setmathfont[range=tt/{"0410}]{Consolas}
+\input{../_mono-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{CON}{Consolas}{range 前缀字体 Consolas}
+\ccabbr{FRAM}{FiraMath-Regular}{range 字体 Fira Math}
+\ccabbr{FMONO}{FiraMono-Regular}{Fira Math 的等宽搭档 Fira Mono}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{CON}{Consolas}
+\ccrawface{FRAM}{firamath-regular.otf}
+\ccrawface{FMONO}{firamono-regular.otf}
+\nctabbrs{兜底}
+
+\renewcommand\monorawrows{a/a, A/A, 1/1, A-cyr/А, a-cyr/а, Omega/Ω, Cherokee/Ꭰ, period/.}
+
+\begin{document}
+\textbf{mono/sym/range-script-order}：公式字体 LM Math，先后 \verb|range=tt|（Termes Math）、
+\verb|tt/{"0430}|（Consolas）、\verb|range=tt|（Fira Math）、\verb|tt/{"0410}|（Consolas）。
+% 记录断言：先后顺序按族号
+\directlua{
+  local function has_cp(t, target)
+    local p = t.prefixed_ranges and t.prefixed_ranges.tt
+    if not p then return false end
+    for _, iv in ipairs(p.cps or {}) do
+      if target >= iv[1] and target <= iv[2] then return true end
+    end
+    return false
+  end
+  local whole, pa, pA
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Fira Math" and t.classes and t.classes.tt and not (t.prefixed_ranges and t.prefixed_ranges.tt) then
+      whole = t
+    end
+    if t.raw == "Consolas" and has_cp(t, 0x0430) then pa = t end
+    if t.raw == "Consolas" and has_cp(t, 0x0410) then pA = t end
+  end
+  cellcheck.assert(whole ~= nil, "the later whole range=tt (Fira Math) is a whole-style declaration")
+  cellcheck.assert(pa and pA and pA.fam > pa.fam, "the two Consolas prefixes are recorded in declaration order")
+  cellcheck.assert(whole and pa and whole.fam > pa.fam and pA.fam > whole.fam,
+    "a-older-than-whole but A-newer-than-whole prefix (both compared by family number)")}
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/FRAM/1D68A}{L0/FRAM/1D68A}
+\monorow{A}{A}{L0/FRAM/1D670}{L0/FRAM/1D670}
+\monorow{1}{1}{L1/FMONO}{L1/FMONO}
+\monorow{A-cyr}{А}{L0/CON/0410}{L0/CON/0410}
+\monorow{a-cyr}{а}{L1/FMONO}{L1/FMONO}
+\monorow{Omega}{Ω}{L1/FMONO}{L1/FMONO}
+\monorow{Cherokee}{Ꭰ}{L2/MISSING}{L2/MISSING}
+\monorow{period}{.}{--/LMM}{--/LMM}
+\end{monotable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 等宽只有一种样式，所以「整条 \verb|range=tt|」与「只写码位的 \verb|tt/{"0410}|」谁后写谁赢：$А$ 的前缀比
+  后写的整条 \verb|range=tt|（Fira Math）更晚，用 Consolas（第 0 级）；$а$ 的前缀比那条整条声明更早，整条赢，
+  所以 $а$ 不以 Consolas 为锚，而是走 Fira Math 一家的等宽搭档 Fira Mono（第 1 级）。
+\item 其余字（拉丁、数字、希腊）由最后那条整条 \verb|range=tt| 决定：拉丁第 0 级用 Fira Math 自己的
+  数学等宽码位；Fira Math 没有数学等宽数字（上游给普通数字码位，那是它的非等宽数字），数字和希腊由它的搭档 Fira Mono 补
+  （2026-11-21 task-021 起；以前数字直接用 Fira Math 的普通数字）；切罗基两边都没有，\textbf{缺字}。
+\item 文首断言核对三个记录的族号：整条 Fira Math 比 $а$ 的 Consolas 前缀晚、比 $А$ 的 Consolas 前缀早。
+\end{enumerate}
+\end{document}

@@ -1,0 +1,60 @@
+% mono/sym/range-tt —— 公式字体 LM Math，range 把等宽字母表交给 TeX Gyre Termes Math
+% （2026-11-10 Phase 4b 批 3c）。Termes Math 的等宽字母摘自 TeX Gyre Cursor。
+% 3c 之前本包对 range=tt 只认第 0 级（"字在 range 族里、族里有"），第 1 级仍用公式主字体 LM Math 的等宽搭档
+% LM Mono：\mathtt{α} → NewCM Mono，不是 Termes 一家的 Cursor。现在 range 字体声明了 tt 就以它一家为锚
+% （按样式找：等宽字母表只有拉丁 + 数字，\mathtt{α} 的 α 按裸打落在 family 0）。
+% 期望值：拉丁 / 数字 = Termes Math 的等宽码位（第 0 级，跟 3c 之前一样）；希腊 = Cursor（第 1 级）；
+% Cursor 也没有的（ϝ ℵ Ж 切罗基）= 等宽兜底 NewCM Mono，都没有 = 缺字。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=tt]{TeX Gyre Termes Math}
+\input{../_mono-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{TRM}{TeXGyreTermesMath-Regular}{range 字体 Termes Math}
+\ccabbr{CUR}{TeXGyreCursor-Regular}{Termes 的等宽搭档 TeX Gyre Cursor}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{TRM}{texgyretermes-math.otf}
+\ccrawface{CUR}{texgyrecursor-regular.otf}
+\nctabbrs{兜底}
+
+\begin{document}
+\textbf{mono/sym/range-tt}：公式字体 LM Math，\verb|\setmathfont[range=tt]{TeX Gyre Termes Math}|。
+% range 记录 + 角色的断言：tt 记下来了，等宽第 1 级的角色建在 Cursor 上（不是 family 0 的 LM Mono）
+\directlua{
+  local t
+  for fam, r in pairs(xenomath.range_anchors) do
+    if r.classes and r.classes.tt then t = r end
+  end
+  cellcheck.assert(t ~= nil, "the range font declaring tt is recorded")
+  cellcheck.role("range font mono companion (Cursor)", t and t.mono_c_up, "TeX Gyre Cursor")}
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/TRM/1D68A}{L0/TRM/1D68A}
+\monorow{A}{A}{L0/TRM/1D670}{L0/TRM/1D670}
+\monorow{1}{1}{L0/TRM/1D7F7}{L0/TRM/1D7F7}
+\monorow{alpha}{α}{L1/CUR}{L1/CUR}
+\monorow{Omega}{Ω}{L1/CUR}{L1/CUR}
+\monorow{digamma}{ϝ}{L2/NCT}{L2/NCT}
+\monorow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}
+\monorow{Zhe}{Ж}{L2/NCT}{L2/NCT}
+\monorow{Cherokee}{Ꭰ}{L2/MISSING}{L2/MISSING}
+\monorow{period}{.}{--/LMM}{--/LMM}
+\end{monotable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 拉丁字母、数字：第 0 级直接用 Termes Math 自己的数学等宽码位（跟 3c 之前一样）。
+\item 希腊（$α$、$Ω$）：Termes 一家的等宽成员 TeX Gyre Cursor，第 1 级。3c 之前是公式主字体 LM Math 的搭档
+  LM Mono，再退表外 NewCM Mono——用户指定的字体被丢掉了。
+\item Cursor 也没有的（$ϝ$、西里尔 $Ж$）去等宽兜底 NewCM Mono；$ℵ$、切罗基三处都没有，\textbf{缺字}（不借
+  衬线 / sans 字体顶替）。
+\item 等宽只有正体一种样式，没有合成斜 / 粗那几步；第 2 级跟 family 0 一样。
+\end{enumerate}
+\end{document}

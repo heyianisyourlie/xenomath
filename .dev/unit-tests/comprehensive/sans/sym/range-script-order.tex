@@ -1,0 +1,117 @@
+% sans/sym/range-script-order —— 同一个 sans 样式里「整条样式声明」与「只写码位的前缀」的先后（2026-11-17
+% 第二轮 bug 2），以及组前缀 sf/ 与不带前缀项混写时的拆分（bug 1）：
+%   - bug 1：range={sf/{"0416},"0436} 交 Times New Roman——只有 0416 进四个 sans 前缀，0436 是不带前缀项（只管
+%     衬线）：裸打 ж 用 TNR Italic，\mathsf{ж} 不受影响（落 sans 兜底）；文首断言核对记录本身。
+%   - bug 2 后写的前缀赢：先 range=bfsfup 交 Libertinus Math、后 bfsfup/{"0412} 交 TeX Gyre Heros（Heros 没有
+%     西里尔）→ \mathbfsf{В} 以 Heros 为锚，Heros 缺字照常回退到 sans 兜底。
+%   - bug 2 后写的整条赢：先 sfit/{"0413} 交 TeX Gyre Heros、后 range=sfit 交 Libertinus Math →
+%     \mathsfit{Г} 以 Libertinus Math 为锚（它一家 → 搭档 Libertinus Sans）。
+%   - 同上，表内码位：先 bfsfit/{"03B1} 交 Heros、后 range=bfsfit 交 Libertinus Math → \mathbfsfit{α} 由
+%     unicode-math 自己分到 Libertinus Math，第 0 级不换族。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range={sf/{"0416},"0436}]{Times New Roman}
+\setmathfont[range=sfit/{"0413}]{TeX Gyre Heros}
+\setmathfont[range=sfit]{Libertinus Math}
+\setmathfont[range=bfsfit/{"03B1}]{TeX Gyre Heros}
+\setmathfont[range=bfsfit]{Libertinus Math}
+\setmathfont[range=bfsfup]{Libertinus Math}
+\setmathfont[range=bfsfup/{"0412}]{TeX Gyre Heros}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{公式字体的 sans 搭档 LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{TNR}{TimesNewRomanPSMT}{Times New Roman 正}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{Times New Roman 斜}
+\ccabbr{LIBM}{LibertinusMath-Regular}{range 字体 Libertinus Math}
+\ccabbr{LSB}{LibertinusSans-Regular}{Libertinus Math 的 sans 搭档 Libertinus Sans 正}
+\ccabbr{LSB-I}{LibertinusSans-Italic}{Libertinus Sans 斜}
+\ccabbr{LSB-B}{LibertinusSans-Bold}{Libertinus Sans 粗}
+\ccabbr{LSB-BI}{LibertinusSans-BoldItalic}{Libertinus Sans 粗斜}
+\ccabbr[bold]{LSB-IF}{LibertinusSans-Italic}{Libertinus Sans 斜 + 合成粗（没有粗斜字面）}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{TNR}{Times New Roman}
+\ccrawface{LIBM}{libertinusmath-regular.otf}
+\ccrawface{LSB}{libertinussans-regular.otf}
+\ncsabbrs{兜底}
+
+\renewcommand\sansrawrows{a/a, A/A, alpha/α, Omega/Ω, Zhe/Ж, zhe/ж, Ge/Г, Ve/В, period/.}
+
+\begin{document}
+\textbf{sans/sym/range-script-order}：公式字体 LM Math；\verb|range={sf/{"0416},"0436}| 交 Times New Roman，
+\verb|sfit/{"0413}| 交 TeX Gyre Heros 后再 \verb|range=sfit| 交 Libertinus Math，
+\verb|bfsfit/{"03B1}| 交 TeX Gyre Heros 后再 \verb|range=bfsfit| 交 Libertinus Math，
+\verb|range=bfsfup| 交 Libertinus Math 后再 \verb|bfsfup/{"0412}| 交 TeX Gyre Heros。
+% 记录断言：bug 1 的拆分、bug 2 的先后（后写的族号大）
+\directlua{
+  local function has_cp(t, pfx, target)
+    local p = t.prefixed_ranges and t.prefixed_ranges[pfx]
+    if not p then return false end
+    for _, iv in ipairs(p.cps or {}) do
+      if target >= iv[1] and target <= iv[2] then return true end
+    end
+    return false
+  end
+  local function plain_covers(t, target)
+    for _, iv in ipairs(t.range_cps or {}) do
+      if target >= iv[1] and target <= iv[2] then return true end
+    end
+    return false
+  end
+  local tnr, whole_sfit, prefix_sfit, whole_bfup, prefix_bfup, whole_bfit
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Times New Roman" then tnr = t end
+    if t.raw == "Libertinus Math" and t.classes and t.classes.sf_it then whole_sfit = t end
+    if t.raw == "Libertinus Math" and t.classes and t.classes.sf_bfup then whole_bfup = t end
+    if t.raw == "Libertinus Math" and t.classes and t.classes.sf_bfit then whole_bfit = t end
+    if t.raw == "TeX Gyre Heros" and has_cp(t, "sfit", 0x0413) then prefix_sfit = t end
+    if t.raw == "TeX Gyre Heros" and has_cp(t, "bfsfup", 0x0412) then prefix_bfup = t end
+  end
+  cellcheck.assert(tnr ~= nil, "the sf/ + plain mixed range is recorded")
+  cellcheck.assert(tnr and has_cp(tnr, "sfup", 0x0416) and has_cp(tnr, "bfsfit", 0x0416),
+    "only the sf/ item is expanded into the four sans prefixes")
+  cellcheck.assert(tnr and not has_cp(tnr, "sfup", 0x0436) and plain_covers(tnr, 0x0436),
+    "the item after sf/ stays an unprefixed (serif) entry")
+  cellcheck.assert(whole_sfit and prefix_sfit and whole_sfit.fam > prefix_sfit.fam,
+    "the later whole-style sfit declaration is a newer family than the sfit/ prefix")
+  cellcheck.assert(whole_bfup and prefix_bfup and prefix_bfup.fam > whole_bfup.fam,
+    "the later bfsfup/ prefix is a newer family than the whole-style bfsfup declaration")
+  cellcheck.assert(whole_bfit ~= nil, "the whole-style bfsfit declaration is recorded")}
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/LMM/1D5BA}{L0/LIBM/1D622}{L0/LIBM/1D5EE}{L0/LIBM/1D656}
+\sansrow{A}{A}{L0/LMM/1D5A0}{L0/LIBM/1D608}{L0/LIBM/1D5D4}{L0/LIBM/1D63C}
+\sansrow{alpha}{α}{L2/NCS}{L1/LSB-I}{L0/LIBM/1D770}{L0/LIBM/1D7AA}
+\sansrow{Omega}{Ω}{L1/LMS}{L1/LSB-I}{L0/LIBM/1D76E}{L0/LIBM/1D7A8}
+\sansrow{Zhe}{Ж}{L0/TNR/0416}{L1/LSB-I}{L1/LSB-B}{L1/LSB-IF}
+\sansrow{Ge}{Г}{L2/NCS}{L1/LSB-I}{L1/LSB-B}{L1/LSB-IF}
+\sansrow{Ve}{В}{L2/NCS}{L1/LSB-I}{L2/NCS-B}{L1/LSB-IF}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\medskip
+\textbf{附：不带前缀项只管衬线（bug 1 的那一项）}\par\smallskip
+\begin{tabular}{l c c c}\hline
+字符 & 裸打 & \texttt{\textbackslash mathsf} & \texttt{\textbackslash mathit}\\\hline
+\texttt{zhe} & \ccell{}{ж}{L1/TNR-I} & \ccell{\mathsf}{ж}{L2/NCS} & \ccell{\mathit}{ж}{L1/TNR-I}\\[2pt]
+\hline\end{tabular}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item bug 1：\verb|range={sf/{"0416},"0436}| 里只有 \verb|sf/{"0416}| 进四个 sans 前缀，后面的 \verb|"0436| 仍是
+  不带前缀项——裸打 $ж$ 走 TNR Italic（衬线），\verb|\mathsf| 的 $ж$ 不受它影响（落 sans 兜底 NewCM Sans）。
+  文首断言直接核对记录：带前缀的只有 0416，0436 在不带前缀项里。
+\item bug 2（后写的前缀赢）：\verb|bfsfup| 的整条声明先交 Libertinus Math、后来的 \verb|bfsfup/{"0412}| 交
+  TeX Gyre Heros，所以 \verb|\mathbfsf| 的 $В$ 以 Heros 为锚；Heros 没有西里尔，照常回退到 sans 兜底 NewCM Sans。
+\item bug 2（后写的整条赢）：\verb|sfit/{"0413}| 先交 Heros、后来的 \verb|range=sfit| 交 Libertinus Math，所以
+  \verb|\mathsfit| 的 $Г$ 以 Libertinus Math 为锚，由它的 sans 搭档 Libertinus Sans Italic 补（不是落兜底）。
+\item 同上，表内码位：\verb|bfsfit/{"03B1}| 先交 Heros、后来的 \verb|range=bfsfit| 交 Libertinus Math，
+  \verb|\mathbfsfit| 的 $α$ 由 unicode-math 自己分到 Libertinus Math 的族，第 0 级不换族（前缀被更晚的整条声明盖住）。
+\end{enumerate}
+\end{document}

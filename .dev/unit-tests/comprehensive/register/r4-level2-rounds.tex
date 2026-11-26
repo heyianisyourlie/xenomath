@@ -1,0 +1,58 @@
+% register/r4-level2-rounds —— \mathbfit 第 2 级按质量分轮扫注册字体，不按注册顺序。公式 LM Math（搭档 LM Roman 没有西里尔 / 切罗基，第 1 级
+% 落空），关掉最终兜底。注册顺序：Noto Sans Mono（真粗、无斜 → 第 3 轮）、Noto Sans Cherokee（只有正体 → 第 4 轮）、
+% Cambria（真粗斜 → 第 1 轮）。原 bfit/b7。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\registerfont[final-fallback]{None}
+\registerfont[serif]{Noto Sans Mono}
+\registerfont[serif]{Noto Sans Cherokee}
+\registerfont{Cambria}
+\def\cclibdir{../_lib}
+\input{../serif/_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccabbr{C}{Cambria}{Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr{NSC}{NotoSansCherokee-Regular}{注册 Noto Sans Cherokee}
+\ccabbr[slant]{NSC+sl}{NotoSansCherokee-Regular}{注册 Noto Sans Cherokee 合成斜}
+\ccabbr[bold]{NSC+bd}{NotoSansCherokee-Regular}{注册 Noto Sans Cherokee 合成粗}
+\ccabbr[slant,bold]{NSC+sb}{NotoSansCherokee-Regular}{注册 Noto Sans Cherokee 合成粗斜}
+\ccabbr{NSM}{NotoSansMono-Regular}{注册 Noto Sans Mono}
+\ccabbr{NSM-B}{NotoSansMono-Bold}{Noto Sans Mono 粗}
+\ccrawface{NSM}{Noto Sans Mono}
+\ccrawface{NSC}{Noto Sans Cherokee}
+\ccrawface{C}{Cambria}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{register/r4-level2-rounds}：公式 LM Math，关掉最终兜底，依次注册 Noto Sans Mono、Noto Sans Cherokee、Cambria；四个命令都是 sym。
+\directlua{
+  local rounds = {}
+  for _, r in ipairs(xenomath.bfit_l2) do
+    local best = "none"
+    for i = 1, 4 do if r.tiers[i] then best = tostring(i) break end end
+    rounds[\string#rounds + 1] = best
+  end
+  cellcheck.assert(table.concat(rounds, ",") == "3,4,1",
+    "best round per registered font = 3,4,1 (got " .. table.concat(rounds, ",") .. ")")}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{Zhe}{Ж}{L2/C-I}{L2/C-I}{L2/NSM}{L2/NSM-B}{L2/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NSC+sl}{L2/NSC+sl}{L2/NSC}{L2/NSC+bd}{L2/NSC+sb}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 斜体类的两列（裸打、\verb|\mathit|、\verb|\mathbfit|）在第 2 级\textbf{按质量分轮}扫注册字体：西里尔的斜体落 Cambria 真斜、
+  \verb|\mathbfit| 落 Cambria 真粗斜（第 1 轮），哪怕 Cambria 最后才注册；切罗基只有 Noto Sans Cherokee 有，它只有正体，落到
+  最后一轮（合成斜 / 合成粗斜）（原 \verb|bfit/b7|，各字体的最佳轮次见文首检查）。
+\item 正体、粗体两列按\textbf{注册顺序}：西里尔的 \verb|\mathrm| 落最先注册的 Noto Sans Mono，\verb|\mathbf| 落它的真粗字面。
+\end{enumerate}
+\end{document}

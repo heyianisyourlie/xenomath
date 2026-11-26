@@ -1,0 +1,81 @@
+% sans/text/heros-scaled —— sans 四件套 text，\setsansfont{TeX Gyre Heros}[Scale=0.95]（Y 缩放 0.95 与 Termes Math 的 1/0.92 相乘 ≈ 1.032609），公式字体 LM Math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setsansfont{TeX Gyre Heros}[Scale=0.95]
+\unimathsetup{mathsf=text, mathsfit=text, mathbfsf=text, mathbfsfit=text}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{HRS}{TeXGyreHeros-Regular}{正文 sans 字体 TeX Gyre Heros 正（Scale=0.95）}
+\ccabbr{HRS-I}{TeXGyreHeros-Italic}{TeX Gyre Heros 斜（Scale=0.95）}
+\ccabbr{HRS-B}{TeXGyreHeros-Bold}{TeX Gyre Heros 粗（Scale=0.95）}
+\ccabbr{HRS-BI}{TeXGyreHeros-BoldItalic}{TeX Gyre Heros 粗斜（Scale=0.95）}
+\ccabbr{TMM}{TeXGyreTermesMath-Regular}{text sans 搭档 Termes Math（0.95/0.92）}
+\ccrawface{HRS}{texgyreheros-regular.otf}
+\ccrawface{HRS-I}{texgyreheros-italic.otf}
+\ccrawface{HRS-B}{texgyreheros-bold.otf}
+\ccrawface{HRS-BI}{texgyreheros-bolditalic.otf}
+\ccrawface{TMM}{texgyretermes-math.otf}
+\ncsabbrs{兜底}
+% 断言：Y 实际字号 9.5 pt，text 搭档 Termes Math 缩放 = 0.95 / 0.92 ≈ 1.032609（10 pt 正文下三档字号
+% 10.3261 / 7.2283 / 5.1630 pt；与 Y 字号比仍 ≈ 1/0.92 ≈ 1.087，即借来的 ϰ ϴ 字形与 Y 字号等高 1:1）。
+\directlua{local done
+luatexbase.add_to_callback("pre_shipout_filter", function()
+  if done then return true end
+  done = true
+  local yfam = xenomath.sans_y.y_up
+  local yf = yfam and font.getfont(node.family_font(yfam, 0))
+  local ysize = yf and yf.size / 65536
+  cellcheck.assert(ysize and math.abs(ysize - 9.5) < 0.01,
+    "Y upright size: " .. tostring(ysize) .. "pt (expected 9.5)")
+  local fam = xenomath.sans_roles.text.c_up
+  local f0 = fam and font.getfont(node.family_font(fam, 0))
+  local ps = f0 and f0.psname
+  cellcheck.assert(ps == "TeXGyreTermesMath-Regular",
+    "text companion of Heros: " .. tostring(ps) .. " (expected TeXGyreTermesMath-Regular)")
+  local want = {9.5 / 0.92, 6.65 / 0.92, 4.75 / 0.92}
+  for sz = 0, 2 do
+    local f = fam and font.getfont(node.family_font(fam, sz))
+    local got = f and f.size / 65536
+    cellcheck.assert(got and math.abs(got - want[sz + 1]) < 0.01,
+      "companion size " .. sz .. ": " .. tostring(got) .. "pt (expected " .. tostring(want[sz + 1]) .. ")")
+  end
+  local ratio = (f0 and ysize) and (f0.size / yf.size) or 0
+  cellcheck.assert(math.abs(ratio - 1 / 0.92) < 0.001,
+    "companion/Y size ratio: " .. tostring(ratio) .. " (expected " .. tostring(1 / 0.92) .. ")")
+  return true
+end, "heros-scaled")}
+
+\begin{document}
+\textbf{sans/text/heros-scaled}：正文 sans 字体 TeX Gyre Heros（\verb|Scale=0.95|），公式字体 Latin Modern Math，四个 sans 命令都是 text。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/HRS/0061}{L0/HRS-I/0061}{L0/HRS-B/0061}{L0/HRS-BI/0061}
+\sansrow{A}{A}{L0/HRS/0041}{L0/HRS-I/0041}{L0/HRS-B/0041}{L0/HRS-BI/0041}
+\sansrow{1}{1}{L0/HRS/0031}{L0/HRS-I/0031}{L0/HRS-B/0031}{L0/HRS-BI/0031}
+\sansrow{alpha}{α}{L0/HRS/03B1}{L0/HRS-I/03B1}{L0/HRS-B/03B1}{L0/HRS-BI/03B1}
+\sansrow{Omega}{Ω}{L0/HRS/03A9}{L0/HRS-I/03A9}{L0/HRS-B/03A9}{L0/HRS-BI/03A9}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\medskip
+\begin{sanstable}[附：Heros 缺的粗 sans 希腊（$ϰ$ $ϴ$）与 sans 链查不到的 $ℵ$]
+\sansrow{varkappa}{ϰ}{L2/NCS}{L2/NCS-I}{L1/TMM}{L1/TMM}
+\sansrow{Theta-sym}{ϴ}{L2/NCS}{L2/NCS-I}{L1/TMM}{L1/TMM}
+\sansrow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\end{sanstable}
+\legendpart
+另查（不在表里）：Y 自身带 \verb|Scale=0.95|（实际 9.5 pt），text 搭档 Termes Math 缩放 $0.95/0.92 \approx 1.0326$，
+三档字号 10.33 / 7.23 / 5.16 pt（乘 0.92 后与 Y 的 9.5 / 6.65 / 4.75 pt 对齐）。
+\conclusionhead
+\begin{enumerate}
+\item 与 \verb|sans/text/heros| 逐格同源，区别在于正文 sans 字体 \verb|Y| 自己带有 \verb|Scale=0.95|。
+\item \verb|resolve_sans_text_anchor| 量出 \verb|Y| 的缩放比 0.95 后乘进 $1/0.92$，借来的 Termes Math 粗 sans / 粗斜 sans $ϰ$ $ϴ$
+  跟随缩小 0.95，与 Heros 自己的 9.5 pt 字号严格 1:1 对齐。
+\end{enumerate}
+\end{document}

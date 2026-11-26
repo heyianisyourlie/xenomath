@@ -1,0 +1,47 @@
+% register/c5-companion-sf-text —— 正文 sans 字体的搭档：\setcompanion[target=sf, route=text]{Calibri}（2026-11-08 Phase 4a 条目 4）。
+% 四个 sans 命令都 text，正文 sans 字体 Y = LM Sans（默认；内建表本会给它的数学搭档 LM Math，见 sans/text/lmsans）。
+% 搭档给的是正文字体：按它的字面 + 基础字母补（同表外后备那条路）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\unimathsetup{mathsf=text, mathsfit=text, mathbfsf=text, mathbfsfit=text}
+\setcompanion[target=sf, route=text]{Calibri}
+\def\cclibdir{../_lib}
+\input{../sans/_sans-common}
+
+\ccabbr{LMS}{LMSans10-Regular}{正文 sans LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{LMS-B}{LMSans10-Bold}{LM Sans 粗}
+\ccabbr{LMS-BI}{LMSans10-BoldOblique}{LM Sans 粗斜}
+\ccabbr{CAL}{Calibri}{用户指定的 text sans 搭档 Calibri 正}
+\ccabbr{CAL-I}{Calibri-Italic}{Calibri 斜}
+\ccabbr{CAL-B}{Calibri-Bold}{Calibri 粗}
+\ccabbr{CAL-BI}{Calibri-BoldItalic}{Calibri 粗斜}
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ccrawface{CAL}{Calibri}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{register/c5-companion-sf-text}：正文 sans LM Sans，四个 sans 命令都是 text，\verb|\setcompanion[target=sf, route=text]{Calibri}|。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/LMS/0061}{L0/LMS-I/0061}{L0/LMS-B/0061}{L0/LMS-BI/0061}
+\sansrow{alpha}{α}{L1/CAL}{L1/CAL-I}{L1/CAL-B}{L1/CAL-BI}
+\sansrow{Omega}{Ω}{L0/LMS/03A9}{L0/LMS-I/03A9}{L0/LMS-B/03A9}{L0/LMS-BI/03A9}
+\sansrow{Zhe}{Ж}{L1/CAL}{L1/CAL-I}{L1/CAL-B}{L1/CAL-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 层 0 是正文 sans LM Sans 的四个字面：拉丁、$\Omega$（LM Sans 有大写希腊）都在第 0 级。
+\item 对照 sans/text/lmsans：内建表给 LM Sans 的搭档是数学字体 LM Math，只能提供 sans 码位（\verb|\mathsf|$\{α\}$ 这类 Unicode 没有的格子
+  补不出来）；这里用户指定正文字体 Calibri，按它的字面补：小写希腊、西里尔四列都由 Calibri 对应字面补（第 1 级）。
+\item 切罗基 Calibri 没有，去兜底 NewCM Sans。
+\item 不写 \verb|route=text| 的 \verb|\setcompanion[target=sf]| 管的是 sym 那个位置（见 c4），两者互不影响。
+\end{enumerate}
+\end{document}

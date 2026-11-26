@@ -1,0 +1,80 @@
+% serif/sym/range-whole-textfont —— 不带子集的整条样式（range=it / range=bfit）交**正文字体**
+% （2026-11-18 Phase 4c 批 3b，现象与用户决定见 .dev/plans/implementing/phase4c-per-char-font.md 批 3b）：
+%   - range=it 交 Libertinus Serif：裸打 / \mathit / \symit 的 a A α Ω 用 Libertinus **Italic** 真字面。
+%     unicode-math 对缺数学字母区的正文字体把斜体字母表映射到 X 的普通码位，以前第 0 级直接成功
+%     （= X 正体），本表钉住"斜的就是斜的"（普通码位、字面不斜 → 踢出第 0 级走斜体链）；
+%     \mathrm 不受影响（公式字体正体）、\mathbf 走粗正链（公式字体粗码位）；
+%   - range=bfit 交 Libertinus Serif：\mathbfit / \symbfit 用 **Bold Italic** 真字面，同理以前是 X 正体；
+%   - 数字 1 照旧（\mathit{1} 走数字斜体规则、\mathbfit{1} 走粗斜链，都不归整条样式管）。
+%   码位写法与无斜体字面的 X 见 range-whole-textfont-codepoint / -noitalic 两份（同一文档里多个正文字体
+%   会互相抢 α 的落点，拆开测）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=it]{Libertinus Serif}
+\setmathfont[range=bfit]{Libertinus Serif}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LS}{LibertinusSerif-Regular}{range 落点 Libertinus Serif 正}
+\ccabbr{LS-I}{LibertinusSerif-Italic}{Libertinus Serif 斜}
+\ccabbr{LS-B}{LibertinusSerif-Bold}{Libertinus Serif 粗}
+\ccabbr{LS-BI}{LibertinusSerif-BoldItalic}{Libertinus Serif 粗斜}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜（数字 \textbackslash mathit 链）}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜（数字 \textbackslash mathbfit 链）}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LS}{Libertinus Serif}
+\ccrawface{LS-I}{Libertinus Serif Italic}
+\ccrawface{LS-B}{Libertinus Serif Bold}
+\ccrawface{LS-BI}{Libertinus Serif Bold Italic}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, A/A, 1/1, alpha/α, Omega/Ω}
+
+\begin{document}
+\textbf{serif/sym/range-whole-textfont}：公式字体 LM Math，整条样式 \texttt{range=it} 与 \texttt{range=bfit}
+分别交正文字体 Libertinus Serif；测"斜的就是斜的、粗斜就是粗斜"（裸打 / \texttt{\textbackslash mathit} /
+\texttt{\textbackslash symit} 走斜体真字面，\texttt{\textbackslash mathbfit} / \texttt{\textbackslash symbfit}
+走粗斜真字面），\texttt{\textbackslash mathrm} 不受影响。
+\directlua{
+  local it, bfit
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Libertinus Serif" then
+      if t.classes and t.classes.it then it = t end
+      if t.classes and t.classes.bfit then bfit = t end
+    end
+  end
+  cellcheck.assert(it ~= nil and bfit ~= nil, "two range records: it and bfit declared")
+  cellcheck.assert(it.it_own_real ~= nil, "range=it font got its own real italic role")
+  cellcheck.assert(bfit.bfit_own_bi ~= nil, "range=bfit font got its own real bold-italic role")
+}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L1/LS-I}{L1/LS-I}{L0/LMM/0061}{L0/LMM/1D41A}{L1/LS-BI}
+\serifrow{A}{A}{L1/LS-I}{L1/LS-I}{L0/LMM/0041}{L0/LMM/1D400}{L1/LS-BI}
+\serifrow{alpha}{α}{L1/LS-I}{L1/LS-I}{L0/LMM/03B1}{L0/LMM/1D6C2}{L1/LS-BI}
+\serifrow{Omega}{Ω}{L1/LS-I}{L1/LS-I}{L0/LMM/03A9}{L0/LMM/1D6C0}{L1/LS-BI}
+\serifrow{one}{1}{L0/LMM/0031}{L1/LMR-I}{L0/LMM/0031}{L0/LMM/1D7CF}{L1/LMR-BI}
+\end{seriftable}
+
+\par\medskip
+\begin{symtable}[\textbackslash sym... 写法（同一配置）]
+\symrow{a}{a}{L1/LS-I}{L0/LMM/0061}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D41A}{L1/LS-BI}
+\symrow{alpha}{α}{L1/LS-I}{L0/LMM/03B1}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D6C2}{L1/LS-BI}
+\end{symtable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|range=it| 交正文字体 Libertinus Serif：裸打 / \verb|\mathit| / \verb|\symit| 的 a A $\alpha$ $\Omega$
+  全部用 Libertinus \textbf{Italic} 真字面（第 0 级落在 X 的普通码位、字面不斜 → 踢出走斜体链，链首选 X 同家族真斜）。
+\item \verb|range=bfit| 交 Libertinus Serif：\verb|\mathbfit| / \verb|\symbfit| 用 \textbf{Bold Italic} 真字面
+  （同判据：普通码位、字面不粗斜 → 踢出走粗斜链）。
+\item \verb|\mathrm| 不受影响（公式字体正体）、\verb|\mathbf| 走粗正链；数字 1 照旧走自己的规则。
+\end{enumerate}
+\end{document}

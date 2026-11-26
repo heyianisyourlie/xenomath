@@ -1,0 +1,19 @@
+% C7 正文路线粗体 / 粗斜的字号也跟着用户正文字体的 Scale=（2026-11-22 task-026 引擎冷审第八轮，Antigravity 报、委托方修；c3 的续篇）：
+% \setmainfont[Scale=0.5]{Cambria} + mathbf=text, mathbfit=text。fontspec 按家族找不到 Cambria 的 Bold，本包按全名补找 Cambria Bold /
+% Bold Italic 重新加载，以前不带 Scale=，\mathbf / \mathbfit 的字比同一公式里的 \mathbfit{ℵ}（合成粗斜，已带缩放）大一倍。
+% 判据（按出现顺序）：\mathbf{a}、\mathbf{ж} 落 Cambria-Bold，\mathbfit{a} 落 Cambria-BoldItalic，\mathbfit{ℵ} 是 Cambria 合成斜；四个字都是 5pt；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont[Scale=0.5]{Cambria}
+\setmathfont{Latin Modern Math}
+\unimathsetup{mathbf=text, mathbfit=text}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_sequence{{0x61, "Cambria-Bold"}, {0x436, "Cambria-Bold"}, {0x61, "Cambria-BoldItalic"}, {0x2135, "Cambria/0.2"}}
+  robust_size{[0x61] = 5, [0x436] = 5, [0x2135] = 5}}
+\begin{document}
+\pagestyle{empty}
+$\mathbf{a}\;\mathbf{ж}\;\mathbfit{a}\;\mathbfit{ℵ}$
+\end{document}

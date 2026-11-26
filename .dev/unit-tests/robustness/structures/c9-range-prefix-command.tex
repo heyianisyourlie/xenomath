@@ -1,0 +1,19 @@
+% C9 range= 的样式前缀子集里写符号命令（2026-11-23 task-027 引擎冷审第九轮，Antigravity 报、用户定"本包把命令换成码位"）：
+% unicode-math 把前缀后面的内容当字母表名 / 码位解析，写 \partial、\sqrt 它自己就报错（Missing \endcsname；\sqrt 致命停机），
+% 跟文字名、sf/ 合用时同样。本包像 \alpha 一样，把前缀子集里 unicode-math 符号表中的命令换成码位再交给它。
+% 判据（按出现顺序）：裸打 ∂（数学斜体码位 U+1D715）、α（U+1D6FC）落 Cambria Math；\mathsf{A} 落 Cambria Math；√ 不在 it/ 样式里、留 LM Math；
+% 编译无错、0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=it/{\partial, Greek}]{Cambria Math}
+\setmathfont[range=sf/{"0041,\sqrt}]{Cambria Math}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_sequence{{0x1D715, "CambriaMath"}, {0x1D6FC, "CambriaMath"}, {0x1D5A0, "CambriaMath"}, {0x221A, "LatinModernMath-Regular"}}}
+\begin{document}
+\pagestyle{empty}
+$\partial\quad\alpha\quad\mathsf{A}\quad\sqrt{2}$
+\end{document}

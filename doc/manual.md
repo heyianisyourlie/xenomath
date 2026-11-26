@@ -516,7 +516,7 @@ produces one clear error rather than a page of fontspec errors.
 |---|---|---|---|
 | `italic` | auto-detect | force the font's real italic face for the italic style | yes |
 | `upright` | off | never italicise: the upright face serves the upright and italic styles alike (for symbol fonts); bold is unaffected | yes |
-| `fakeslant=<number>` | `0.2` | use a slanted copy with this skew instead of looking for a real italic | yes |
+| `fakeslant=<number>` | `0.2` | use a slanted copy with this skew instead of looking for a real italic (a real bold-italic face is still used for bold italic) | yes |
 | `path=<dir>/` | — | load the font file from this directory (trailing slash required) | no |
 | `italicfont=<file>` | auto-detect | explicit file for the italic face | no |
 | `boldfont=<file>` | auto-detect | explicit file for the bold face | no |
@@ -634,7 +634,8 @@ How it behaves:
   the sans text route follow your sans font's own `Scale=` together with the
   built-in correction listed in §4.5.
 - **Fonts given with `range=`** keep their built-in companion; `\setcompanion`
-  does not apply to them.
+  does not change it. The style backup does apply to them: a range font with no
+  known companion uses it, and `\setcompanion[fallback]` changes or removes it.
 - **Preamble only.** Using `\setcompanion` after `\begin{document}` is an error.
   The last setting for a slot wins.
 
@@ -671,11 +672,15 @@ Instead of adding a command of its own, xenomath extends unicode-math's
 - **Styles come from X's family.** X's own faces (X Italic, X Bold, …) take the
   place that the math font's family normally holds, then X's companion, then a
   slant or bold synthesised on X. After that come your registered fonts and the
-  final fallback, in the order set by `fallback-priority`.
+  final fallback, in the order set by `fallback-priority`. If X has no known
+  companion, the style backup (§4.3; New Computer Modern by default) takes the
+  companion's place: characters X has get its real italic or bold before
+  anything is synthesised on X.
 - **Italic stays italic.** Given a text font with no mathematical alphabets
   (Libertinus Serif, Segoe UI, …), plain unicode-math sets the letters upright.
-  xenomath gives them X's italic (bold italic for `\mathbfit`), or a synthesised
-  slant when X has no italic. If X has the mathematical italic/bold code points
+  xenomath gives them X's italic (bold italic for `\mathbfit`); when X has no
+  italic, the style backup's real italic or a synthesised slant, as described
+  above. If X has the mathematical italic/bold code points
   itself (Cambria Math does), those are used instead.
 - **The last one wins.** When several ranges cover the same character in the
   same style, the range written last is used.
@@ -747,8 +752,8 @@ to them.
 
 A range font is level 1 for the characters it covers. If it lacks a character,
 the search continues with its companion, your registered fonts and the final
-fallback, as usual. A range font keeps its built-in companion; `\setcompanion`
-does not apply to it (§4.3).
+fallback, as usual. A range font keeps its built-in companion (`\setcompanion`
+does not change it) and, when it has none, uses the style backup (§4.3).
 
 ### 4.5 Built-in companion fonts
 

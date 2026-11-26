@@ -1,0 +1,38 @@
+% invariant/a1-alphabets（原 v1-stress/a-charset/a1-layer0）—— unicode-math 全套字母表照常在第 0 级：没有字落到注册的
+% 后备字体（Noto / NewCM）；回归族号碰撞。2026-11-20 Phase 5 批 1 判据由"debug 日志零重指条目"改成自动检查：
+%   - \mathcal = 经典 cmsy（本包默认）、\mathscr = STIX（本包默认），不算后备；
+%   - 裸大写希腊 = LM Roman 斜（字母就该斜，取公式字体家族的正文斜体）；
+%   - \symsfit{SO(3)}、\symsfit{SU(2)} 里的数字没有数学 sans 斜码位，落 LM Sans 斜（sans 搭档，旧判据写的时候还没有这一级）。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_avoids{"Noto", "NewCM"}
+  robust_lands{[0x41] = "cmsy10", [0x1D4B6] = "STIX-Regular", [0x393] = "LMRoman10-Italic", [0x3A9] = "LMRoman10-Italic",
+    [0x32] = "LMSans10-Oblique", [0x33] = "LMSans10-Oblique"}}
+\begin{document}
+$\mathbb{R}\,\mathbb{N}\,\mathbb{Z}\,\mathbb{C}$
+
+$\mathcal{ABCDEFGHIJKLMNOPQRSTUVWXYZ}$
+
+$\mathscr{ABCDEFGHIJKLMNOPQRSTUVWXYZ}$
+$\mathscr{abcdefghijklmnopqrstuvwxyz}$
+
+$\mathfrak{g}\,\mathfrak{su}$
+
+$\mathbf{E}\,\mathbf{Var}\,\mathbf{P}\,\mathbf{S}\,\mathbf{Cov}\,\mathbf{L}\,\mathbf{p}$
+$\symbfit{p}$
+
+$\symsfup{ABC}\,\symsfit{G,\ SO(3),\ SU(2),\ R}\,\symbfsfit{R}$
+
+$\symbffrak{G}\,\symbffrak{gl}\,\symbfscr{F}\,\symbfcal{H}$
+
+$v_{\mathbfsf{c}}\,k_{\mathbfsf{B}}\,\alpha_{\mathbfsf{0}}$
+
+$\alpha\,\beta\,\gamma\,\delta\,\epsilon\,\zeta\,\eta\,\theta\,\iota\,\kappa\,\lambda\,\mu\,\nu\,\xi\,\pi\,\rho\,\sigma\,\tau\,\upsilon\,\phi\,\chi\,\psi\,\omega$
+
+$\Gamma\,\Delta\,\Theta\,\Lambda\,\Xi\,\Pi\,\Sigma\,\Upsilon\,\Phi\,\Psi\,\Omega$
+
+$\varepsilon\,\vartheta\,\varkappa\,\varpi\,\varrho\,\varsigma\,\varphi$
+\end{document}

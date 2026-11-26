@@ -1,0 +1,45 @@
+% register/r11-bold-tiers —— default 下 \mathbf 的第 2 级也按档轮：先所有注册字体的真粗，再合成粗（2026-11-09，Phase 4a 条目 5）。
+% 公式 LM Math（一家都没有西里尔），先注册 Lucida Console（只有一个字重：没有斜体、没有粗体，只能合成），再注册 Cambria（真斜、
+% 真粗、真粗斜都有）。以前 \mathbf 的注册字体按注册顺序谁先有用谁，\mathbf{Ж} 落 Lucida Console 合成粗。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\registerfont[serif]{Lucida Console}
+\registerfont[serif]{Cambria}
+\def\cclibdir{../_lib}
+\input{../serif/_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LUC}{LucidaConsole}{注册 1：Lucida Console 正}
+\ccabbr[slant]{LUC+sl}{LucidaConsole}{Lucida Console 合成斜}
+\ccabbr[bold]{LUC+bd}{LucidaConsole}{Lucida Console 合成粗}
+\ccabbr[slant,bold]{LUC+sb}{LucidaConsole}{Lucida Console 合成粗斜}
+\ccabbr{C}{Cambria}{注册 2：Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LUC}{Lucida Console}
+\ccrawface{C}{Cambria}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{register/r11-bold-tiers}：\verb|fallback-priority=default|，公式 LM Math，依次注册 Lucida Console、Cambria；四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{Zhe}{Ж}{L2/C-I}{L2/C-I}{L2/LUC}{L2/C-B}{L2/C-BI}
+\serifrow{zhe}{ж}{L2/C-I}{L2/C-I}{L2/LUC}{L2/C-B}{L2/C-BI}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 西里尔 LM 一家都没有，全靠注册字体。注册字体按档轮：先在所有注册字体里找真设计，再找合成的——Lucida Console 排在前面但没有斜体、
+  粗体，让给 Cambria：斜体 Cambria 真斜、\textbf{粗体 Cambria 真粗}、粗斜 Cambria 真粗斜。
+\item \verb|\mathbf| 这一格 2026-11-09 起才对（Phase 4a 条目 5）：以前 \verb|\mathbf| 的注册字体不分真粗、合成粗，按注册顺序谁先有用谁，
+  落 Lucida Console 合成粗；斜体、粗斜早就按档轮。原则 3"同系列合成粗优于跨系列真粗"只管公式字体一家对外人，注册字体之间都是外人。
+\item \verb|\mathrm| 只有一档（正体），没有真 / 合成之分，按注册顺序：Lucida Console。
+\end{enumerate}
+\end{document}

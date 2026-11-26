@@ -1,0 +1,33 @@
+% register/r9-priority-true-design —— 包选项 fallback-priority=true-design（2026-11-08，跟 r8 / r10 同一套配置，见 _priority-common）。
+% true-design = 不分层：从公式字体一家到注册字体（到最终兜底，这里关掉了）全放一个池子按档轮——先所有字体的真设计，再合成的；
+% 同一轮里公式字体一家排最前。2026-11-09 起管所有多档命令（Phase 4a 条目 5）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage[fallback-priority=true-design]{xenomath}
+\input{_priority-common}
+
+\begin{document}
+\textbf{register/r9-priority-true-design}：\verb|fallback-priority=true-design|，公式 LM Math，关掉最终兜底，依次注册
+Noto Sans Mono、Noto Sans Cherokee、Cambria、Times New Roman；四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{Omega}{Ω}{L1/LMR-I}{L1/LMR-I}{L0/LMM/03A9}{L0/LMM/1D6C0}{L1/LMR-BI}
+\serifrow{aleph}{ℵ}{L2/TNR-I}{L2/TNR-I}{L0/LMM/2135}{L2/NSM-B}{L2/TNR-BI}
+\serifrow{digamma}{ϝ}{L2/C-I}{L2/C-I}{L2/NSM}{L2/NSM-B}{L2/C-BI}
+\serifrow{Zhe}{Ж}{L2/C-I}{L2/C-I}{L2/NSM}{L2/NSM-B}{L2/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NSC+sl}{L2/NSC+sl}{L2/NSC}{L2/NSC+bd}{L2/NSC+sb}
+\end{seriftable}
+\textitappendix{L2/TNR-I}{L2/C-I}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \textbf{跟 r8（default）只差 $\aleph$ 一行}：公式字体一家给不出真设计的 $\aleph$（LM Math 只能合成），真设计那一轮里注册字体有就用：
+  斜体 Times New Roman 真斜、粗体 Noto Sans Mono 真粗、粗斜 Times New Roman 真粗斜（2026-11-09 起粗、粗斜也按这个选项排）。
+  default 下这三格都是 LM Math 自己合成（第 1 级整个在前）。
+\item $\Omega$ 搭档真斜排在这一轮最前，照旧；$ϝ$、西里尔、切罗基第 1 级没有，同 r8。
+\item text 路线 \verb|\mathit|（附表）同理：$\aleph$ 用 Times New Roman 真斜，不先用 LM Math 合成斜。\verb|\mathrm| 只有一档，跟 r8 相同。
+\end{enumerate}
+\end{document}

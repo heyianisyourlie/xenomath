@@ -1,0 +1,172 @@
+% xenomath example: choosing the font for given characters with range=
+%
+% Each line of the preamble hands one set of characters to another font:
+% a script name in two spellings, a style with a script subset, code points,
+% and a sans-serif subset. Every sample is shown with its input.
+%
+% Fonts: all from the TeX distribution (Latin Modern, Libertinus, DejaVu,
+% STIX Two Text, Fira Sans) except Noto Sans Cherokee and Noto Sans Linear A,
+% which may have to be installed (https://fonts.google.com/noto).
+% Compile with: lualatex main.tex
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}       % must come before the first \setmathfont
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+
+% The code labels print characters that Latin Modern Mono does not have.
+% This fallback is only for the labels; it has nothing to do with xenomath.
+\directlua{luaotfload.add_fallback("exlabels", {
+  "DejaVuSerif.ttf:mode=node;",
+  "NotoSansCherokee.ttf:mode=node;",
+  "NotoSansLinearA-Regular.ttf:mode=node;"
+})}
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=exlabels}]
+
+% A script name with a capital initial: both cases, all serif styles.
+\setmathfont[range=Cyrillic]{Libertinus Serif}
+% All capitals only. Written later, so it wins for the capitals.
+\setmathfont[range=CYRILLIC]{DejaVu Serif}
+% Lowercase only. The font has a single upright face and no known companion.
+\setmathfont[range=cherokee]{Noto Sans Cherokee}
+% One style only (the italic style, which is what a bare letter uses).
+\setmathfont[range=it/Greek]{STIX Two Text}
+% Code points, outside unicode-math's symbol table.
+\setmathfont[range="10600-"1060F]{Noto Sans Linear A}
+% The four sans styles, lowercase Cyrillic only.
+\setmathfont[range=sf/cyrillic]{Fira Sans}
+
+\begin{document}
+
+\section*{Script names and their three spellings}
+
+A range given as a script name covers that script's letters. The spelling
+decides the case: \texttt{Cyrillic} is both cases,
+\texttt{cyrillic} the lowercase letters only, \texttt{CYRILLIC} the capitals
+only (titlecase letters count as capitals).
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\hline
+Input & Result \\
+\hline
+\verb|ж|             & $ж$ \\
+\verb|Ж|             & $Ж$ \\
+\verb|\mathit{ж}|    & $\mathit{ж}$ \\
+\verb|\mathbf{Ж}|    & $\mathbf{Ж}$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent
+The lowercase $ж$ is Libertinus Serif Italic and the capital $Ж$ DejaVu Serif
+Italic: the first line gave the whole script to Libertinus, the second line
+then moved the capitals to DejaVu. This is also the ``last one wins'' rule at
+work. $ж$ is italic because a bare letter asks for italic, and Libertinus has
+a real italic face; nothing is synthesised.
+
+\texttt{range=cherokee} is the lowercase spelling. Only the small letters are
+covered:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\hline
+Input & Result \\
+\hline
+\verb|\mathrm{ꭰ}| & $\mathrm{ꭰ}$ \\
+\verb|ꭰ|          & $ꭰ$ \\
+\verb|\mathrm{Ꭰ}| & $\mathrm{Ꭰ}$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent
+The upright small letter comes from Noto Sans Cherokee. That font has a single
+upright face and is not in the built-in companion table, so for the bare
+(italic) $ꭰ$ the style backup takes the companion's place and gives New
+Computer Modern's real italic; a slanted copy of Noto Sans Cherokee would come
+only after that (with \verb|\setcompanion[fallback]{None}|, it is what you get).
+The capital is not covered by the lowercase name and goes to the final
+fallback. A caseless script such as \texttt{vai} or \texttt{hebrew} means all
+its letters in every spelling.
+
+\section*{One style: \texttt{it/Greek}}
+
+A style prefix restricts a range to one way of setting the characters.
+\texttt{it/} is the italic style, which bare letters and \verb|\mathit| use:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\hline
+Input & Result \\
+\hline
+\verb|α|             & $α$ \\
+\verb|\mathit{α}|    & $\mathit{α}$ \\
+\verb|\mathrm{α}|    & $\mathrm{α}$ \\
+\verb|\mathbf{α}|    & $\mathbf{α}$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent
+The first two are STIX Two Text Italic, the real italic of a text font. The
+upright and bold samples are not covered by \texttt{it/}, so they stay in
+Latin Modern Math. The log contains unicode-math warnings about
+\texttt{alphabet "it/..."} having no configuration settings; they are expected
+and harmless (see §4.4.5 of \texttt{doc/manual.md}).
+
+\section*{Code points}
+
+Code points work even when unicode-math's symbol table does not know the
+characters at all. Linear A is the example:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\hline
+Input & Result \\
+\hline
+\verb|𐘀| & $𐘀$ \\
+\verb|𐘁| & $𐘁$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent
+Both come from Noto Sans Linear A. That font has no italic face, so the italic
+asked for by a bare letter is a slanted copy of its upright, as the italic
+rule requires.
+
+\section*{A sans-serif subset}
+
+\texttt{sf/} means the four sans styles; \texttt{sf/cyrillic} adds the
+lowercase-only spelling:
+
+\begin{center}
+\begin{tabular}{@{}ll@{}}
+\hline
+Input & Result \\
+\hline
+\verb|\mathsf{ж}| & $\mathsf{ж}$ \\
+\verb|\mathsf{Ж}| & $\mathsf{Ж}$ \\
+\hline
+\end{tabular}
+\end{center}
+
+\noindent
+Fira Sans has lowercase Cyrillic, so $\mathsf{ж}$ is Fira Sans. The capital is
+not covered by the lowercase name: $\mathsf{Ж}$ continues through the sans
+chain and ends in New Computer Modern Sans. A character range without a prefix
+serves the serif commands only; the sans commands follow it only when the
+range says \texttt{sf/}, \texttt{sfup/} and so on.
+
+\medskip
+\noindent
+Two rules to remember. A range font is level 1 for the characters it covers,
+and if it lacks one of them the search goes on to its companion, your
+registered fonts and the final fallback. And a range given to a text font
+keeps the letters italic: xenomath uses the font's real italic; when it has
+none, the companion's or the style backup's real italic, and only then a
+slanted copy (see §4.4.1 of \texttt{doc/manual.md}).
+
+\end{document}

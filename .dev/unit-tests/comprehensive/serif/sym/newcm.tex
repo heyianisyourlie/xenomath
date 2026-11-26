@@ -1,0 +1,49 @@
+% serif/sym/newcm —— 公式字体 New Computer Modern Math（配对表内：衬线搭档 New Computer Modern，跟兜底是同一家）。
+% 斜体字面必须是 10 pt 的 NewCM10-BookItalic：按名字加载会取到 8 pt 光学尺寸的 NewCM08-Italic（原 anchor/a9 的字形部分；
+% "用户自己加载不受影响"那两项在 faces/）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{New Computer Modern Math}
+\input{../_serif-common}
+
+\ccabbr{NCM}{NewCMMath-Book}{公式字体 NewCM Math}
+\ccabbr[slant]{NCM+sl}{NewCMMath-Book}{NewCM Math 自己合成斜}
+\ccabbr{NCM-B}{NewCMMath-Bold}{NewCM Math 自带的粗体字面}
+\ccabbr[slant,bold]{NCM+sb}{NewCMMath-Book}{NewCM Math 自己合成粗斜}
+\ccrawface{NCM}{New Computer Modern Math}
+\ccrawface{NCM-B}{NewCMMath-Bold.otf}
+\ncabbrs{衬线搭档（兼兜底）}
+
+\begin{document}
+\textbf{serif/sym/newcm}：公式字体 New Computer Modern Math，四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/NCM/1D44E}{L0/NCM/1D44E}{L0/NCM/0061}{L0/NCM/1D41A}{L0/NCM/1D482}
+\serifrow{A}{A}{L0/NCM/1D434}{L0/NCM/1D434}{L0/NCM/0041}{L0/NCM/1D400}{L0/NCM/1D468}
+\serifrow{1}{1}{L0/NCM/0031}{L1/NC-I}{L0/NCM/0031}{L0/NCM/1D7CF}{L1/NC-BI}
+\serifrow{alpha}{α}{L0/NCM/1D6FC}{L0/NCM/1D6FC}{L0/NCM/03B1}{L0/NCM/1D6C2}{L0/NCM/1D736}
+\serifrow{Omega}{Ω}{L1/NC-I}{L1/NC-I}{L0/NCM/03A9}{L0/NCM/1D6C0}{L1/NC-BI}
+\serifrow{digamma}{ϝ}{L1/NC-I}{L1/NC-I}{L0/NCM/03DD}{L0/NCM/1D7CB}{L1/NC-BI}
+\serifrow{aleph}{ℵ}{L1/NCM+sl}{L1/NCM+sl}{L0/NCM/2135}{L1/NCM-B}{L1/NCM+sb}
+\serifrow{Zhe}{Ж}{L1/NC-I}{L1/NC-I}{L1/NC}{L1/NC-B}{L1/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L1/NC-I}{L1/NC-I}{L1/NC}{L1/NC-B}{L1/NC-BI}
+\serifrow{period}{.}{--/NCM}{--/NCM}{--/NCM}{--/NCM}{--/NCM}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 拉丁字母、小写希腊、$ϝ$ 的 \verb|\mathrm| / \verb|\mathbf| 都在第 0 级，跟前几份一样。
+\item 搭档补的斜体全是 10 pt 的 NewCM10-BookItalic（数字的 \verb|\mathit|、大写希腊、$ϝ$、西里尔、切罗基）：按名字
+  加载 New Computer Modern 会取到 8 pt 光学尺寸的 NewCM08-Italic，本包建搭档时钉住 10 pt（原 \verb|anchor/a9|）。
+\item New Computer Modern Math 自带一个粗体字面（NewCMMath-Bold）。\verb|\mathbf| 下的 $\aleph$ 公式字体没有粗体码位，
+  第 0 级不收；搭档 New Computer Modern 没有 $\aleph$，于是用公式字体自家的真粗字面（第 1 级，排在合成粗前面）。
+  \verb|\mathbfit| 没有对应的"自家真粗斜"，仍是合成粗斜。
+\item 公式字体没有西里尔、切罗基，搭档 New Computer Modern 都有，五列全由搭档补（第 1 级，包括 \verb|\mathrm|）。
+  搭档和兜底是同一家，本表里看不出第 2 级。
+\item 标点五个命令都不管，留在公式字体。
+\end{enumerate}
+\end{document}

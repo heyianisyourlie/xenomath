@@ -1,0 +1,68 @@
+% serif/text/range-script —— 正文路线（mathit=text, mathrm=text, mathbf=text, mathbfit=text）不受表外 range 管
+% （2026-11-16 Phase 4c 批 1，批 2a 补带前缀项）：
+%   - 正文字体 LM Roman，公式字体 LM Math，range="0400-"04FF 交给 Cambria，range=it/{"0401} 交给 Times New Roman。
+%   - 裸打列不受 text 开关影响，因此裸打 Ж 走 Cambria（Cambria Italic），裸打 Ё 走带前缀 it/ 的 Times New Roman Italic；
+%   - \mathit / \mathrm / \mathbf / \mathbfit 四个 text 路线命令不受 range 管，跟没写 range 一样落兜底 NewCM；
+%   - 附表 \sym... 命令永远走 sym，因此仍走 range（Ж 走 Cambria，Ё 的 \symit 走 TNR Italic、其余走 Cambria）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range="0400-"04FF]{Cambria}
+\setmathfont[range=it/{"0401}]{Times New Roman}
+\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text}
+\input{../_serif-common}
+
+\ccabbr{LMR}{LMRoman10-Regular}{正文 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 合成粗斜}
+\ccabbr{C}{Cambria}{range 字体 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{带前缀 it/ range 字体 TNR 斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{TNR-I}{Times New Roman Italic}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/text/range-script}：正文字体 LM Roman，公式字体 LM Math，\verb|\setmathfont[range="0400-"04FF]{Cambria}| 与
+\verb|\setmathfont[range=it/{"0401}]{Times New Roman}|，四个命令全部切 text（\verb|mathit=text, mathrm=text, mathbf=text, mathbfit=text|）。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMR-I/0061}{L0/LMR/0061}{L0/LMR-B/0061}{L0/LMR-BI/0061}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L1/LMM/1D6FC}{L1/LMM/03B1}{L1/LMM/1D6C2}{L1/LMM/1D736}
+\serifrow{Omega}{Ω}{L1/LMR-I}{L0/LMR-I/03A9}{L0/LMR/03A9}{L0/LMR-B/03A9}{L0/LMR-BI/03A9}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/LMM+sl}{L1/LMM}{L1/LMM+bd}{L1/LMM+sb}
+\serifrow{Zhe}{Ж}{L1/C-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{zhe}{ж}{L1/C-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{Io}{Ё}{L1/TNR-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+\medskip
+\begin{symtable}[附：\texttt{\textbackslash sym...} 写法（永远走 sym，因此仍受 range 管）]
+\symrow{Zhe}{Ж}{L1/C-I}{L0/C/0416}{L0/C/0416}{L1/C-B}{L1/C-B}{L1/C-BI}
+\symrow{zhe}{ж}{L1/C-I}{L0/C/0436}{L0/C/0436}{L1/C-B}{L1/C-B}{L1/C-BI}
+\symrow{Io}{Ё}{L1/TNR-I}{L0/C/0401}{L0/C/0401}{L1/C-B}{L1/C-B}{L1/C-BI}
+\end{symtable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item text 路线的四个命令（\verb|\mathit| / \verb|\mathrm| / \verb|\mathbf| / \verb|\mathbfit|）完全不受 \verb|range="0400-"04FF| 与
+  \verb|range=it/{"0401}| 影响，$Ж$ / $ж$ / $Ё$ 落兜底 NewCM 对应字面，与未写 range 的 \verb|serif/text/lmroman| 完全一致。
+\item 裸打列不受 text 开关控制（永远走 sym），因此裸打 $Ж$ / $ж$ 命中 Cambria range（Cambria Italic），裸打 $Ё$ 命中后写的 \verb|it/{"0401}|（TNR Italic）。
+\item \verb|\symit| / \verb|\symup| / \verb|\symrm| / \verb|\symbf| / \verb|\symbfup| / \verb|\symbfit| 永远 sym，同样按前缀生效（$Ё$ 的 \verb|\symit| 走 TNR Italic、其余走 Cambria）。
+\end{enumerate}
+\end{document}

@@ -1,0 +1,68 @@
+% serif/sym/native —— native-style（Phase 4a 条目 3，2026-11-05）：裸打 + 四个 serif 命令 sym，公式字体 LM Math。
+% 开关打开后上游四个开关默认 text，这里显式切回 sym。selfcheck.py 另把本文件加 \ccvanilla 编一遍（不加载本包 = 纯
+% unicode-math），纯 unicode-math 出了字的格子必须完全相同。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\unimathsetup{mathrm=sym, mathit=sym, mathbf=sym}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR}{LMRoman10-Regular}{衬线搭档 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ccrawface{LMR-I}{lmroman10-italic.otf}
+\ccrawface{LMR-B}{lmroman10-bold.otf}
+\ccrawface{LMR-BI}{lmroman10-bolditalic.otf}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/native}：\verb|native-style|，公式字体 Latin Modern Math，\verb|\mathit|、\verb|\mathrm|、\verb|\mathbf|
+都切 sym（\verb|\mathbfit| 本来就是），\verb|math-style=TeX|（默认）。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{A}{A}{L0/LMM/1D434}{L0/LMM/1D434}{L0/LMM/0041}{L0/LMM/1D400}{L0/LMM/1D468}
+\serifrow{1}{1}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/1D7CF}{L0/LMM/0031}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D736}{L0/LMM/1D736}
+\serifrow{Omega}{Ω}{L0/LMM/03A9}{L0/LMM/1D6FA}{L0/LMM/03A9}{L0/LMM/1D6C0}{L0/LMM/1D734}
+\serifrow{digamma}{ϝ}{L2/NC}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC}
+\serifrow{aleph}{ℵ}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{seriftable}
+\medskip
+\begin{seriftable}[附：小写、别的文字的数字、unicode-math 认识但没有样式码位的字]
+\serifrow{zhe}{ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{cherokee-sm}{ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{arabic-3}{٣}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\serifrow{vartheta}{ϑ}{L0/LMM/1D717}{L0/LMM/1D717}{L0/LMM/03D1}{L0/LMM/1D751}{L0/LMM/1D751}
+\serifrow{nabla}{∇}{L0/LMM/2207}{L0/LMM/1D6FB}{L0/LMM/2207}{L0/LMM/1D6C1}{L0/LMM/1D735}
+\serifrow{beth}{ℶ}{L0/LMM/2136}{L0/LMM/2136}{L0/LMM/2136}{L0/LMM/2136}{L0/LMM/2136}
+\serifrow{coptic-a}{ⲁ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \textbf{unicode-math 出了字的格子全照上游}（selfcheck 另跟纯 unicode-math 逐格比过）：大写希腊裸打正体
+  （\verb|normal-style=TeX|）、\verb|\mathit{1}|、\verb|\mathbfit{1}| 是普通字重正体 1、\verb|\mathbf|$\{α\}$、\verb|\mathbf|$\{ϑ\}$ 是粗斜码位
+  （\verb|bold-style=TeX| 下小写希腊粗斜）、$\aleph$、$\beth$ 各命令都是公式字体的普通字重。默认模式下这些都被本包改过
+  （serif/sym/lm）。
+\item \textbf{上游认识、但缺字}：$ϝ$ LM Math 没有，按上游给它的样子补——普通字重正体（NewCM）；\verb|\mathbf|$\{ϝ\}$ 上游换成了粗体
+  digamma 码位（LM Math 没有），补成粗体（NewCM 粗）。
+\item \textbf{上游不认识的字母}（西里尔、切罗基、科普特，大小写）：当拉丁字母补——裸打、\verb|\mathit| 斜，\verb|\mathrm| 正，
+  \verb|\mathbf| 粗正，\verb|\mathbfit| 粗斜（\verb|math-style=TeX| 下拉丁字母的样式），字体按三级找（这里都落兜底 NewCM）。
+\item 阿拉伯-印度数字三（U+0663）哪个字体都没有（含兜底），缺字；数字的样式另见 native-digits。
+\item 标点各命令都留在公式字体。
+\end{enumerate}
+\end{document}

@@ -82,9 +82,22 @@ None of this touches your text: only formulas are affected.
 
 ## Examples
 
-`examples/` contains standalone documents; each compiles with `lualatex main.tex`
-from its own directory. See the first paragraph of each file for the fonts it
-needs.
+Each directory under `examples/` holds standalone documents that explain
+themselves; compile them with `lualatex` from their own directory. The first
+lines of each file list the fonts it needs. All of them use fonts from the TeX
+distribution, except where noted.
+
+| Directory | Shows |
+|---|---|
+| `minimal/` | the smallest setup: nothing configured, the default final fallback at work |
+| `before-after/` | the same formulas without and with xenomath (two files) |
+| `styles/` | every style command on the same characters, with where each glyph comes from |
+| `fallback-levels/` | the three levels, `\registerfont` and its chain keys; needs Windows fonts (Cambria Math, Gadugi) and Noto Sans Vai |
+| `per-character-fonts/` | `range=`: script names, style prefixes, code points; needs two Noto fonts |
+| `text-route/` | the `sym` and `text` routes, `\setmathrm`, `\setcompanion` |
+| `package-options/` | `fallback-priority` (three files) and `native-style` (two files) side by side |
+| `custom-mathscr/` | replacing the default `\mathscr` and `\mathcal` |
+| `bundled-overleaf/` | a self-contained project with its own fonts, ready for Overleaf |
 
 ## Documentation
 

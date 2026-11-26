@@ -1,0 +1,71 @@
+% serif/text/cambria-path —— 正文字体 X = Cambria，按文件 + Path= 加载并显式给出粗 / 斜 / 粗斜文件；公式字体 LM Math。原 bfit/b10（text 路线用
+% fontspec 为正文建好的字面，选项都在）、anchor/a3（按层 0 实际字体的家族名查配对表 -> 搭档 Cambria Math）、bfit/b3。
+% 四个命令都切 text（\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text}）；裸打列不受开关影响。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{cambria.ttc}[Path=C:/Windows/Fonts/, BoldFont=cambriab.ttf,
+  ItalicFont=cambriai.ttf, BoldItalicFont=cambriaz.ttf]
+\setmathfont{Latin Modern Math}
+\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text}
+\input{../_serif-common}
+
+\ccabbr{C}{Cambria}{Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr[slant]{C+sl}{Cambria}{Cambria 合成斜}
+\ccabbr[bold]{C+bd}{Cambria}{Cambria 合成粗}
+\ccabbr[slant,bold]{C+sb}{Cambria}{Cambria 合成粗斜}
+\ccabbr{CM}{CambriaMath}{Cambria Math}
+\ccabbr{LMM}{LatinModernMath-Regular}{Latin Modern Math}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{Latin Modern Math 合成斜}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{C-I}{Cambria Italic}
+\ccrawface{C-B}{Cambria Bold}
+\ccrawface{CM}{Cambria Math}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/text/cambria-path}：正文字体 Cambria（按文件 + \verb|Path=| 加载），公式字体 LM Math，四个命令都是 text。
+\directlua{
+  local I = xenomath
+  local R = I.bfit_roles.text
+  cellcheck.face("X real bold italic", R.x_bi, "Cambria-BoldItalic", false, false)
+  cellcheck.face("X real bold + fake slant", R.x_bfs, "Cambria-Bold", true, false)
+  cellcheck.face("X fake slant + fake bold", R.x_fsfb, "Cambria", true, true)
+  cellcheck.face("mathbf text primary real bold", I.mathrm_profiles.text.bf_primary_realbold, "Cambria-Bold", false, false)
+  cellcheck.face("mathit text primary fake slant", I.mathit_primary_fakeslant_fam, "Cambria", true, false)
+  cellcheck.role("text mathrm companion", I.mathrm_profiles.text.companion, "Cambria Math")
+  cellcheck.role("text mathbf companion (fake bold)", I.mathrm_profiles.text.bf_companion_fakebold, "Cambria Math")
+  cellcheck.role("text mathit sibling plain", I.mathit_sibling_plain_fam, "Cambria Math")}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/C-I/0061}{L0/C/0061}{L0/C-B/0061}{L0/C-BI/0061}
+\serifrow{A}{A}{L0/LMM/1D434}{L0/C-I/0041}{L0/C/0041}{L0/C-B/0041}{L0/C-BI/0041}
+\serifrow{1}{1}{L0/LMM/0031}{L0/C-I/0031}{L0/C/0031}{L0/C-B/0031}{L0/C-BI/0031}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/C-I/03B1}{L0/C/03B1}{L0/C-B/03B1}{L0/C-BI/03B1}
+\serifrow{Omega}{Ω}{L1/LMR-I}{L0/C-I/03A9}{L0/C/03A9}{L0/C-B/03A9}{L0/C-BI/03A9}
+\serifrow{digamma}{ϝ}{L2/NC-I}{L0/C-I/03DD}{L0/C/03DD}{L0/C-B/03DD}{L0/C-BI/03DD}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/C+sl}{L0/C/2135}{L1/C+bd}{L1/C+sb}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L0/C-I/0416}{L0/C/0416}{L0/C-B/0416}{L0/C-BI/0416}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 正文 Cambria 按文件 + \verb|Path=| 加载、显式给了粗 / 斜 / 粗斜文件：text 路线用 fontspec 为正文建好的这几个字面，
+  所以四列都是 Cambria 的真字面（第 0 级），不会退成按名字重载的普通 Cambria（原 \verb|bfit/b10|；字面检查见文首）。
+\item 按层 0 实际字体的家族名查配对表，Cambria 的数学搭档是 Cambria Math（原 \verb|anchor/a3|；角色检查见文首）。
+\item Cambria 有希腊、$ϝ$、西里尔，四列都在第 0 级；$\aleph$ 只有正体，斜 / 粗 / 粗斜由 Cambria 自己合成（第 1 级）；切罗基两家
+  都没有，落兜底（第 2 级）。
+\item 裸打列是公式字体 LM Math（sym 规则，跟 \verb|serif/sym/lm| 一样）；标点不管，留在公式字体。
+\end{enumerate}
+\end{document}

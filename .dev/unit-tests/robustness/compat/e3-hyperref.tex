@@ -1,0 +1,17 @@
+% E3：宏包共存——hyperref（惯例最后加载）。期望：正常编译 + 一条 U+13A2 重指日志。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x13A2] = "NewCM10-BookItalic"}}
+\usepackage{hyperref}
+\begin{document}
+\hypertarget{anchor}{}
+公式 $Ꭲ = 1$ 见 \ref{eq:x}。
+\begin{equation}\label{eq:x}
+  Ꭲ + 1 = 2
+\end{equation}
+\href{https://example.invalid/}{链接}不涉及后备字符，仅验证 hyperref 自身正常工作。
+\end{document}

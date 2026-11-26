@@ -1,0 +1,21 @@
+% register/r16-final-sans-keeps-newcm-math —— 只关 / 换 sans 的最终兜底不连带关掉衬线链的 NewCM Math 第二档
+% （2026-11-21 task-021 引擎冷审第三轮，Antigravity 报、委托方修）。README："[final-fallback, sans]{X} replace one side"。
+% 正文 Arial、公式 Cambria Math、mathrm=text（同 serif/text/arial）：\mathrm{\aleph} / \mathrm{\hbar} 由 NewCM Math 补，以前这里缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Arial}
+\setmathfont{Cambria Math}
+\unimathsetup{mathrm=text}
+\registerfont[final-fallback, sans]{None}
+\directlua{dofile("../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x2135, "NewCMMath-Book", "mathrm aleph from NewCM Math after only the sans final fallback is cleared (was missing)"},
+  {0x210F, "NewCMMath-Book", "mathrm hbar from NewCM Math"},
+}}
+\begin{document}
+\pagestyle{empty}
+\(\mathrm{\aleph}\,\mathrm{\hbar}\)
+\end{document}

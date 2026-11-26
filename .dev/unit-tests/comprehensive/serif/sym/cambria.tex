@@ -1,0 +1,74 @@
+% serif/sym/cambria —— 裸打 + 四个 serif 命令 sym，公式字体 Cambria Math（配对表内：衬线搭档 Cambria）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\input{../_serif-common}
+
+\ccabbr{CM}{CambriaMath}{公式字体 Cambria Math}
+\ccabbr{C}{Cambria}{衬线搭档 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr[slant]{CM+sl}{CambriaMath}{Cambria Math 自己合成斜}
+\ccabbr[bold]{CM+bd}{CambriaMath}{Cambria Math 自己合成粗}
+\ccabbr[slant,bold]{CM+sb}{CambriaMath}{Cambria Math 自己合成粗斜}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{C}{Cambria}
+\ccrawface{C-I}{Cambria Italic}
+\ccrawface{C-B}{Cambria Bold}
+\ccrawface{C-BI}{Cambria Bold Italic}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/cambria}：公式字体 Cambria Math，正文字体不设（LM Roman），\verb|\mathit|、\verb|\mathrm|、
+\verb|\mathbf|、\verb|\mathbfit| 都是 sym（默认）。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/CM/1D44E}{L0/CM/1D44E}{L0/CM/0061}{L0/CM/1D41A}{L0/CM/1D482}
+\serifrow{A}{A}{L0/CM/1D434}{L0/CM/1D434}{L0/CM/0041}{L0/CM/1D400}{L0/CM/1D468}
+\serifrow{1}{1}{L0/CM/0031}{L1/C-I}{L0/CM/0031}{L0/CM/1D7CF}{L1/C-BI}
+\serifrow{alpha}{α}{L0/CM/1D6FC}{L0/CM/1D6FC}{L0/CM/03B1}{L0/CM/1D6C2}{L0/CM/1D736}
+\serifrow{Omega}{Ω}{L1/C-I}{L1/C-I}{L0/CM/03A9}{L0/CM/1D6C0}{L1/C-BI}
+\serifrow{digamma}{ϝ}{L1/C-I}{L1/C-I}{L0/CM/03DD}{L0/CM/1D7CB}{L1/C-BI}
+\serifrow{aleph}{ℵ}{L1/CM+sl}{L1/CM+sl}{L0/CM/2135}{L1/CM+bd}{L1/CM+sb}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L0/CM/0416}{L1/C-B}{L1/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/CM}{--/CM}{--/CM}{--/CM}{--/CM}
+\end{seriftable}
+
+\medskip
+\begin{seriftable}[附：特殊字符（Phase 4b 批 5b）]
+\serifrow{dotlessi}{ı}{L0/CM/1D6A4}{L0/CM/1D6A4}{L0/CM/0131}{L1/C-B}{L1/C-BI}
+\serifrow{dotlessj}{ȷ}{L0/CM/1D6A5}{L0/CM/1D6A5}{L0/CM/0237}{L1/C-B}{L1/C-BI}
+\serifrow{imath}{\imath}{L0/CM/1D6A4}{L0/CM/1D6A4}{L0/CM/0131}{L1/C-B}{L1/C-BI}
+\serifrow{eth}{ð}{L1/C-I}{L1/C-I}{L0/CM/00F0}{L1/C-B}{L1/C-BI}
+\serifrow{angstrom}{Å}{L1/CM+sl}{L1/CM+sl}{L0/CM/212B}{L1/CM+bd}{L1/CM+sb}
+\serifrow{hslash}{ℏ}{L0/CM/210F}{L0/CM/210F}{L0/CM/210F}{L1/CM+bd}{L1/CM+bd}
+\serifrow{partial}{∂}{L0/CM/1D715}{L0/CM/1D715}{L0/CM/2202}{L0/CM/1D6DB}{L0/CM/1D74F}
+\serifrow{nabla}{∇}{L0/CM/2207}{L0/CM/1D6FB}{L0/CM/2207}{L0/CM/1D6C1}{L0/CM/1D735}
+\serifrow{epsilon}{ϵ}{L0/CM/1D716}{L0/CM/1D716}{L0/CM/03F5}{L0/CM/1D6DC}{L0/CM/1D750}
+\serifrow{phi}{ϕ}{L0/CM/1D719}{L0/CM/1D719}{L0/CM/03D5}{L0/CM/1D6DF}{L0/CM/1D753}
+\serifrow{backepsilon}{϶}{L0/CM/03F6}{L0/CM/03F6}{L0/CM/03F6}{L0/CM/03F6}{L0/CM/03F6}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 拉丁字母、小写希腊五列都在第 0 级（Cambria Math 的数学字母码位齐全），跟 \verb|serif/sym/lm| 一样；
+  \verb|\mathbf| 下的 $\alpha$ 用粗正码位 U+1D6C2。
+\item 数字的 \verb|\mathit|、\verb|\mathbfit| 和大写希腊的裸打、\verb|\mathit|、\verb|\mathbfit| 由衬线搭档 Cambria 的真斜 /
+  真粗斜补（第 1 级）。Cambria 的粗斜字面 fontspec 按家族名找不到（\verb|cambria.ttc| 的怪癖），本包按全名找到，这里
+  能拿到真粗斜（原 \verb|bfit/b2|）。
+\item 希腊古体 $ϝ$：Cambria Math 有正体，也有粗体码位（U+1D7CB），\verb|\mathrm|、\verb|\mathbf| 在第 0 级；斜体、
+  粗斜由 Cambria 补。
+\item 西里尔：Cambria Math 只有正体。\verb|\mathbf| 不收公式字体的普通字重，取 Cambria 真粗（第 1 级）；斜体、粗斜同样由
+  Cambria 补。
+\item $\aleph$：Cambria 没有，Cambria Math 自己合成斜 / 粗 / 粗斜（第 1 级）。
+\item 切罗基两家都没有，落兜底 New Computer Modern（第 2 级）。
+\item 标点五个命令都不管，留在 Cambria Math。
+\item 特殊字符附表：$\imath$ / ı / ȷ 在 \verb|\mathbf| / \verb|\mathbfit| 还原成 U+0131 / U+0237 落 Cambria 粗 / 粗斜；ð、$\mathrm{\mathring{A}}$（Å）在裸打 / \verb|\mathit| / \verb|\mathbf| / \verb|\mathbfit| 踢出第 0 级；$\hbar$ 固有斜体不再加斜、\verb|\mathbf| / \verb|\mathbfit| 仅加粗；$\partial$ / $\nabla$ / $\epsilon$ / $\phi$ / $\backepsilon$（符号类不踢出第 0 级）均符合预期。
+\end{enumerate}
+\end{document}

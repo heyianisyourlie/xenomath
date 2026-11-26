@@ -1,0 +1,64 @@
+% serif/sym/range-script-upright —— 公式字体 LM Math，只有正体文件的西里尔字体 Sylfaen 接管 "0400-"04FF
+% （2026-11-16 Phase 4c 批 1）：
+%   - Sylfaen 是表外正文字体、只有正体文件（没有斜体 / 粗体），搭档为表外档位后备 New Computer Modern。
+%   - Ж（Sylfaen 有）：\mathrm{Ж} 用 Sylfaen 正体；裸打 / \mathit / \mathbf / \mathbfit 由档位后备 NewCM 补真斜 / 真粗 / 真粗斜。
+%   - Ѣ（U+0462，在 "0400-"04FF 内但 Sylfaen 缺）：backup_gate 拦下 NewCM 后备，直接落注册字体 Cambria。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\registerfont{Cambria}
+\setmathfont[range="0400-"04FF]{Sylfaen}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{SYL}{Sylfaen}{range 字体：Sylfaen（只有正体）}
+\ccabbr[slant]{SYL+sl}{Sylfaen}{Sylfaen 合成斜}
+\ccabbr[bold]{SYL+bd}{Sylfaen}{Sylfaen 合成粗}
+\ccabbr[slant,bold]{SYL+sb}{Sylfaen}{Sylfaen 合成粗斜}
+\ccabbr{C}{Cambria}{注册字体：Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{SYL}{Sylfaen}
+\ccrawface{C}{Cambria}
+\ncabbrs{兜底 / 表外后备}
+
+\renewcommand\serifrawrows{a/a, alpha/α, Zhe/Ж, zhe/ж, Yat/Ѣ, Cherokee/Ꭰ, period/.}
+
+\begin{document}
+\textbf{serif/sym/range-script-upright}：公式字体 LM Math，注册 Cambria，\verb|\setmathfont[range="0400-"04FF]{Sylfaen}|（只有正体文件）。四个命令都是 sym。
+\directlua{
+  local r
+  for fam, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Sylfaen" then r = t end
+  end
+  cellcheck.assert(r ~= nil and r.range_letters == true, "Sylfaen Cyrillic range marked as containing letters")
+  cellcheck.assert(r and r.it_own_real == nil and r.bf_own_realbold == nil and r.bfit_own_bi == nil,
+    "no real italic/bold roles built for upright-only Sylfaen")
+  cellcheck.assert(r and r.it_own_fakeslant ~= nil and r.bf_own_fakebold ~= nil and r.bfit_own_fsfb ~= nil,
+    "synthetic slant/bold roles built for Sylfaen")}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\serifrow{Zhe}{Ж}{L1/NC-I}{L1/NC-I}{L0/SYL/0416}{L1/NC-B}{L1/NC-BI}
+\serifrow{zhe}{ж}{L1/NC-I}{L1/NC-I}{L0/SYL/0436}{L1/NC-B}{L1/NC-BI}
+\serifrow{Yat}{Ѣ}{L2/C-I}{L2/C-I}{L2/C}{L2/C-B}{L2/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|Sylfaen| 只有正体文件且不在配对表内，表外后备为 New Computer Modern：对 \verb|Sylfaen| 自己有的 $Ж$ / $ж$，\verb|\mathrm| 用 \verb|Sylfaen| 正体，
+  斜 / 粗 / 粗斜由档位后备 \verb|NewCM| 补真设计（第 1 级）。
+\item 同样在 \verb|"0400-"04FF| 内的 $Ѣ$（U+0462）\verb|Sylfaen| 缺字：档位后备门禁拦截 \verb|NewCM|，落到第 2 级注册字体 \verb|Cambria|。
+\item 不在 range 内的切罗基 $Ꭰ$ 仍由兜底 \verb|NewCM| 补（注册的 Cambria 没有切罗基）。
+\end{enumerate}
+\end{document}

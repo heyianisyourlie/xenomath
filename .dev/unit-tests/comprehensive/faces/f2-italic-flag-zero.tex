@@ -1,0 +1,38 @@
+% faces/f2 (formerly bfit/b13): real italic faces whose metadata says "not slanted" (2026-11-01 fix).
+% New Computer Modern ships faces whose italic angle field is 0 although the glyphs are slanted
+% (measured outlines; .dev/tests/sans-companion/README.md): NewCMSans10-BoldOblique and NewCM08-Italic.
+% The package used to judge "real italic" by the italic angle alone, so such a face was rejected
+% and replaced by a synthetic slant. Now a face also counts as italic when its style name or
+% PostScript name says Italic / Oblique.
+% Setup: main font NewComputerModern Sans (fontspec picks NewCMSans10-BoldOblique for bold italic),
+% formula font New Computer Modern Math, \mathbfit switched to text.
+%   roles:  X real bold italic = NewCMSans10-BoldOblique, no synthetic slant / bold
+%   glyphs: text \mathbfit{a} -> NewCMSans10-BoldOblique
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{NewComputerModern Sans}
+\setmathfont{New Computer Modern Math}
+\unimathsetup{mathbfit=text}
+\directlua{dofile("../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x0061, "NewCMSans10-BoldOblique", "text mathbfit a (X real bold italic, angle field 0)"},
+}}
+\begin{document}
+\directlua{
+  local function face(fam)
+    local id = type(fam) == "number" and node.family_font(fam, 0)
+    local f = id and font.getfont(id)
+    local feat = f and f.specification and f.specification.features and f.specification.features.normal or {}
+    return f and f.psname, (feat.slant or 0) ~= 0, (feat.embolden or 0) ~= 0
+  end
+  local function expect(label, fam, ps, slant, bold)
+    local gps, gs, gb = face(fam)
+    anchor_expect(gps == ps and gs == slant and gb == bold, string.format(
+      "\csstring\%s: fam=\csstring\%s ps=\csstring\%s slant=\csstring\%s bold=\csstring\%s (expected \csstring\%s \csstring\%s \csstring\%s)",
+      label, tostring(fam), tostring(gps), tostring(gs), tostring(gb), ps, tostring(slant), tostring(bold)))
+  end
+  expect("X real bold italic", xenomath.bfit_roles.text.x_bi, "NewCMSans10-BoldOblique", false, false)}
+\(\mathbfit{a}\)
+\end{document}

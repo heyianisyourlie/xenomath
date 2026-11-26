@@ -1,0 +1,58 @@
+% serif/sym/sym-commands —— \symit / \symup / \symrm / \symbf / \symbfup / \symbfit 写法（默认 LM 配置），跟 serif/sym/lm 的
+% \mathit / \mathrm / \mathbf / \mathbfit 逐格对照；另测插桩字符跟相邻裸字符不串样式。原 v1-stress/c-mixed/c3。
+% \symbfup 列 2026-11-08 加（以前没打样式标记，Ж、Ꭰ 补成斜体、ℵ 合成斜）；表的定义挪到 ../_serif-common。
+% 四个开关切 text 时 \sym... 照旧走公式字体那一套，见 ../text/sym-commands。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR}{LMRoman10-Regular}{衬线搭档 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/sym-commands}：默认 LM 配置（同 \verb|serif/sym/lm|），用 \verb|\sym...| 写法。
+
+\rawpart
+\resulthead
+\begin{symtable}
+\symrow{a}{a}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D41A}{L0/LMM/1D482}
+\symrow{A}{A}{L0/LMM/1D434}{L0/LMM/0041}{L0/LMM/0041}{L0/LMM/1D400}{L0/LMM/1D400}{L0/LMM/1D468}
+\symrow{1}{1}{L1/LMR-I}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/1D7CF}{L0/LMM/1D7CF}{L1/LMR-BI}
+\symrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\symrow{Omega}{Ω}{L1/LMR-I}{L0/LMM/03A9}{L0/LMM/03A9}{L0/LMM/1D6C0}{L0/LMM/1D6C0}{L1/LMR-BI}
+\symrow{digamma}{ϝ}{L2/NC-I}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\symrow{aleph}{ℵ}{L1/LMM+sl}{L0/LMM/2135}{L0/LMM/2135}{L1/LMM+bd}{L1/LMM+bd}{L1/LMM+sb}
+\symrow{Zhe}{Ж}{L2/NC-I}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\symrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC-B}{L2/NC-BI}
+\symrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{symtable}
+\medskip
+\textbf{同一公式里相邻}（一个公式里有两个切罗基字母，只检查第三列说的那一个，另一个不计入）\par\smallskip
+\begin{tabular}{l c l}\hline
+写法 & 结果 & 检查的是\\\hline
+\texttt{\textbackslash mathbfit\{}$Ꭰ$\texttt{\}+}$Ꭰ$ & \ccell[\mathbfit{Ꭰ}+]{}{Ꭰ}{L2/NC-I} & 后面裸打的那个\\[2pt]
+\texttt{\textbackslash mathbfit\{}$Ꭰ$\texttt{\}+}$Ꭰ$ & \ccell[][+Ꭰ]{\mathbfit}{Ꭰ}{L2/NC-BI} & 前面 \verb|\mathbfit| 里的那个\\[2pt]
+\verb|\symbf{a}|$Ꭰ$ & \ccell[\symbf{a}]{}{Ꭰ}{L2/NC-I} & 后面裸打的那个\\[2pt]
+\texttt{\textbackslash mathbfup\{}$Ж$\texttt{\}} & \ccell{\mathbfup}{Ж}{L2/NC-B} & \verb|\mathbfup| 写法（跟 \verb|\symbfup| 同一个切换）\\
+\hline
+\end{tabular}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 跟 \verb|serif/sym/lm| 逐格对应：\verb|\symit| = 裸打 / \verb|\mathit|（数字仍按例外走搭档真斜），\verb|\symup|、\verb|\symrm| = \verb|\mathrm|，\verb|\symbf| = \verb|\mathbf|，\verb|\symbfit| = \verb|\mathbfit|。\verb|\sym...| 写法跟对应的 \verb|\math...| 命令走同一套规则。
+\item \verb|\symbfup|（\verb|\mathbfup|）跟 \verb|\symbf| 逐格相同：严格粗正。2026-11-08 以前本包没给它打样式标记，内容当裸打：
+  西里尔、切罗基补成斜体（NewCM 斜），$\aleph$ 是 LM Math 合成斜。
+\item 本包靠给 unicode-math 内部的样式切换打标记识别 \verb|\sym...|；拉丁、小写希腊这类上游自己换码位的字照常在第 0 级，标记不干扰（原 \verb|v1-stress/c-mixed/c3| 的回归点）。
+\item 同一公式里，带样式的字和相邻的裸打字各走各的：\verb|\mathbfit| 里的切罗基是粗斜，旁边裸打的是斜体，前面有 \verb|\symbf{a}| 也不影响后面的裸字。
+\end{enumerate}
+\end{document}

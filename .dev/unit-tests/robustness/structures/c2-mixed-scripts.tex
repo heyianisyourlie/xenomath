@@ -1,0 +1,22 @@
+% C2 四语混排（\spchar 已彻底退役，不再测）+ \verb 与数学相邻。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x28C] = "NotoSerif-Italic", [0x420] = "NotoSerif-Regular", [0x438] = "NotoSerif-Regular"}}
+\begin{document}
+正文四语混排（无 \texttt{\textbackslash spchar}：西里尔文字走 polyglossia \texttt{\textbackslash
+textrussian}，这与本包无关，是消费文档自己的语言/字体设置）:
+English, 中文, 日本語, \textrussian{Русский}
+
+数学模式下同样字符（本包四层回退处理）: $ʌ$
+
+中文下标: $\sum_{i=1}^{n}\text{项}_{i}$
+
+text 嵌数学嵌 text: $\nu_{\mathrm{e\text{-}e}}$
+
+\texttt{\textbackslash verb} 与数学相邻（历史上曾在 demo 触发环境差异）:
+\verb|\text{}| 命令后紧跟公式 $x^2 + y^2 = z^2$，公式后紧跟 \verb|\mathrm{}|。
+\end{document}

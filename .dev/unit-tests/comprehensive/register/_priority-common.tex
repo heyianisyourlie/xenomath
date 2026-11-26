@@ -1,0 +1,50 @@
+% register/ 的 fallback-priority 对照（r8 / r9 / r10 / native-priority-registry-chain，2026-11-08）共用的配置：各份加载本包
+% （选项各不同）之后 \input。公式 LM Math（搭档 LM Roman），关掉最终兜底，依次注册 Noto Sans Mono（真粗、无斜）、
+% Noto Sans Cherokee（只有正体）、Cambria（真斜：有西里尔、ϝ，没有 ℵ）、Times New Roman（真斜：有 ℵ）。
+% 本文件不能单独编译。native 文档的纯 unicode-math 那遍没有 \registerfont，跳过注册。
+% 2026-11-09（Phase 4a 条目 5）：这个选项管所有多档命令，\mathbf / \mathbfit 列在三份里也按各自的取值排；另加 text \mathit 附表。
+\setmathfont{Latin Modern Math}
+\ifdefined\registerfont
+  \registerfont[final-fallback]{None}
+  \registerfont[serif]{Noto Sans Mono}
+  \registerfont[serif]{Noto Sans Cherokee}
+  \registerfont{Cambria}
+  \registerfont{Times New Roman}
+\fi
+\def\cclibdir{../_lib}
+\input{../serif/_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR-I}{LMRoman10-Italic}{公式字体的搭档 LM Roman 斜}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ccabbr{NSM}{NotoSansMono-Regular}{注册 1：Noto Sans Mono}
+\ccabbr[slant]{NSM+sl}{NotoSansMono-Regular}{Noto Sans Mono 合成斜}
+\ccabbr{NSM-B}{NotoSansMono-Bold}{Noto Sans Mono 粗}
+\ccabbr[slant]{NSM-B+sl}{NotoSansMono-Bold}{Noto Sans Mono 粗 + 合成斜}
+\ccabbr{NSC}{NotoSansCherokee-Regular}{注册 2：Noto Sans Cherokee}
+\ccabbr[slant]{NSC+sl}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成斜}
+\ccabbr[bold]{NSC+bd}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗}
+\ccabbr[slant,bold]{NSC+sb}{NotoSansCherokee-Regular}{Noto Sans Cherokee 合成粗斜}
+\ccabbr{C}{Cambria}{注册 3：Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr{TNR}{TimesNewRomanPSMT}{注册 4：Times New Roman 正}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{Times New Roman 斜}
+\ccabbr{TNR-B}{TimesNewRomanPS-BoldMT}{Times New Roman 粗}
+\ccabbr{TNR-BI}{TimesNewRomanPS-BoldItalicMT}{Times New Roman 粗斜}
+% text 路线 \mathit 附表（2026-11-09）：切 mathit=text（正文 LM Roman，它的数学搭档 LM Math），看 ℵ、Ж 两格。切了之后本文档后面
+% 都是 text，放在结果表最后。\textitappendix{<ℵ 格>}{<Ж 格>}
+\newcommand\textitappendix[2]{\par\medskip\unimathsetup{mathit=text}%
+  \textbf{附：text 路线 \texttt{\textbackslash mathit}}（\texttt{mathit=text}，正文 LM Roman；正文路线一家 = LM Roman + LM Math）\par\smallskip
+  \begin{tabular}{l c c}\hline & $\aleph$ & $Ж$\\\hline
+  \texttt{\textbackslash mathit} & \ccell{\mathit}{ℵ}{#1} & \ccell{\mathit}{Ж}{#2}\\\hline\end{tabular}\par}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR-I}{lmroman10-italic.otf}
+\ccrawface{NSM}{Noto Sans Mono}
+\ccrawface{NSC}{Noto Sans Cherokee}
+\ccrawface{C-I}{Cambria Italic}
+\ccrawface{TNR-I}{Times New Roman Italic}

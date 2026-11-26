@@ -1,0 +1,43 @@
+% sans/text/iso —— text 下 \mathsf / \mathbfsf 不看 sans-style=（2026-11-03 用户定"严格贴合语义"）。
+% 正文 sans 字体默认 LM Sans，公式字体 LM Math，math-style=ISO（sans-style=italic）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[math-style=ISO]{unicode-math}
+\usepackage{xenomath}
+\unimathsetup{mathsf=text, mathsfit=text, mathbfsf=text, mathbfsfit=text}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{正文 sans 字体 LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{LMS-B}{LMSans10-Bold}{LM Sans 粗}
+\ccabbr{LMS-BI}{LMSans10-BoldOblique}{LM Sans 粗斜}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ccrawface{LMS-I}{lmsans10-oblique.otf}
+\ccrawface{LMS-B}{lmsans10-bold.otf}
+\ccrawface{LMS-BI}{lmsans10-boldoblique.otf}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{sans/text/iso}：正文 sans 字体 Latin Modern Sans（默认），公式字体 Latin Modern Math，
+\verb|math-style=ISO|（即 \verb|sans-style=italic|），四个 sans 命令都是 text。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/LMS}{L0/LMS-I}{L0/LMS-B}{L0/LMS-BI}
+\sansrow{A}{A}{L0/LMS}{L0/LMS-I}{L0/LMS-B}{L0/LMS-BI}
+\sansrow{1}{1}{L0/LMS}{L0/LMS-I}{L0/LMS-B}{L0/LMS-BI}
+\sansrow{alpha}{α}{L2/NCS}{L2/NCS-I}{L1/LMM/1D770}{L1/LMM/1D7AA}
+\sansrow{Omega}{Ω}{L0/LMS}{L0/LMS-I}{L0/LMS-B}{L0/LMS-BI}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 跟 lmsans 逐格相同：text 下 \verb|\mathsf| 是 LM Sans 正体、\verb|\mathbfsf| 是粗正体，不随 \verb|sans-style=italic|
+  变斜；要斜用 \verb|\mathsfit| / \verb|\mathbfsfit|。sym 下的同一规则见 sans/sym/iso-literal。
+\end{enumerate}
+\end{document}

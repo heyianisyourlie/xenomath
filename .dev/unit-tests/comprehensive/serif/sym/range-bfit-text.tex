@@ -1,0 +1,66 @@
+% serif/sym/range-bfit-text —— 公式字体 Cambria Math + range=bfit 交给正文字体文件 lmroman10-bolditalic.otf。
+% 原 bfit/b8：\mathbfit 字母的第 0 级是 LM Roman 粗斜字面，它缺的字从它反查到的搭档 LM Math 那一套补（含 LM Math 的
+% 粗斜码位），不找 Cambria；range 字面本身已是粗斜，不建它自己的合成斜角色。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Cambria Math}
+\setmathfont[range=bfit]{lmroman10-bolditalic.otf}
+\input{../_serif-common}
+
+\ccabbr{CM}{CambriaMath}{公式字体 Cambria Math}
+\ccabbr[slant]{CM+sl}{CambriaMath}{Cambria Math 自己合成斜}
+\ccabbr[bold]{CM+bd}{CambriaMath}{Cambria Math 自己合成粗}
+\ccabbr[slant,bold]{CM+sb}{CambriaMath}{Cambria Math 自己合成粗斜}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr{LMM}{LatinModernMath-Regular}{Latin Modern Math}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{LMR-BI}{lmroman10-bolditalic.otf}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C-BI}{Cambria Bold Italic}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/range-bfit-text}：正文 Cambria，公式字体 Cambria Math，\verb|\setmathfont[range=bfit]{lmroman10-bolditalic.otf}|。四个命令都是 sym。
+\directlua{
+  local r
+  for _, t in pairs(xenomath.range_anchors) do if t.classes.bfit then r = t end end
+  cellcheck.assert(r ~= nil, "a range font with class bfit was recorded")
+  cellcheck.role("companion code-point role", r and r.bfit_sib_plain, "Latin Modern Math")
+  cellcheck.assert(r and r.bfit_own_fs == nil and r.bfit_own_fsfb == nil,
+    "no own fake-slant roles for an already bold-italic range face")
+  cellcheck.assert(xenomath.fam_face_info(r and r.bfit_sib_plain).math, "companion is a math font")}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/CM/1D44E}{L0/CM/1D44E}{L0/CM/0061}{L0/CM/1D41A}{L0/LMR-BI/0061}
+\serifrow{A}{A}{L0/CM/1D434}{L0/CM/1D434}{L0/CM/0041}{L0/CM/1D400}{L0/LMR-BI/0041}
+\serifrow{1}{1}{L0/CM/0031}{L1/C-I}{L0/CM/0031}{L0/CM/1D7CF}{L1/C-BI}
+\serifrow{alpha}{α}{L0/CM/1D6FC}{L0/CM/1D6FC}{L0/CM/03B1}{L0/CM/1D6C2}{L1/LMM/1D736}
+\serifrow{Omega}{Ω}{L1/C-I}{L1/C-I}{L0/CM/03A9}{L0/CM/1D6C0}{L0/LMR-BI/03A9}
+\serifrow{digamma}{ϝ}{L1/C-I}{L1/C-I}{L0/CM/03DD}{L0/CM/1D7CB}{L1/C-BI}
+\serifrow{aleph}{ℵ}{L1/CM+sl}{L1/CM+sl}{L0/CM/2135}{L1/CM+bd}{L1/CM+sb}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L0/CM/0416}{L1/C-B}{L1/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/CM}{--/CM}{--/CM}{--/CM}{--/CM}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|range=bfit| 交给 LM Roman 粗斜字面（正文字体）：\verb|\mathbfit| 的拉丁、$\Omega$ 在这个字面第 0 级（用户显式
+  指定的 range 字体，大写希腊不踢出第 0 级）。
+\item \texttt{\textbackslash mathbfit\{}$α$\texttt{\}}：字面没有小写希腊，由它反查到的搭档 LM Math 的粗斜码位补（第 1 级），不找 Cambria（原 \verb|bfit/b8|；
+  角色见文首检查）。数字、$ϝ$、西里尔不在粗斜字母表里，用公式字体那一家 Cambria 粗斜。
+\item \texttt{\textbackslash mathbf\{}$\alpha$\texttt{\}} 是公式字体 Cambria Math 的粗正码位 U+1D6C2：上游按粗斜字母表把它交给了
+  range 字面（换成字面里的普通 $\alpha$），本包认出这是 \verb|\mathbf| 内容，按"粗正"重挑字体——没有 range=bfup 的字体就用
+  公式字体（2026-11-03 起；之前走链落成 Cambria Bold）。
+\item 其余列跟 \verb|serif/sym/cambria| 一样。
+\end{enumerate}
+\end{document}

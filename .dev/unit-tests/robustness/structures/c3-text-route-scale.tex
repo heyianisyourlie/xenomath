@@ -1,0 +1,19 @@
+% C3 正文路线的字号跟着用户正文字体的 Scale=（2026-11-20 task-019 引擎冷审，Antigravity 报、委托方修）：
+% \setmainfont[Scale=0.5]{Cambria} + \unimathsetup{mathit=text}，Cambria 没有斜体字形的字（ℵ）由本包按文件重载正体再合成斜，
+% 以前重载时不带 Scale=，合成斜的字比同一公式里的真斜体大一倍。
+% 判据：a（Cambria Italic 真斜）、ℵ（Cambria 合成斜）都是 5pt（10pt × 0.5）；ℵ 确实是合成斜；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont[Scale=0.5]{Cambria}
+\setmathfont{Latin Modern Math}
+\unimathsetup{mathit=text}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x61] = "Cambria-Italic", [0x2135] = "Cambria/0.2"}
+  robust_size{[0x61] = 5, [0x2135] = 5}}
+\begin{document}
+\pagestyle{empty}
+$\mathit{a}\;\mathit{ℵ}$
+\end{document}

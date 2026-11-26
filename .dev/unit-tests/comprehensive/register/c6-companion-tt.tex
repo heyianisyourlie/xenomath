@@ -1,0 +1,41 @@
+% register/c6-companion-tt —— 公式字体的等宽搭档：\setcompanion[target=tt]{Noto Sans Mono}（2026-11-08 Phase 4a 条目 4）。
+% 公式字体 Cambria Math（等宽配对表外，本来没有第 1 级，见 mono/sym/cambria）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\setcompanion[target=tt]{Noto Sans Mono}
+\def\cclibdir{../_lib}
+\input{../mono/_mono-common}
+
+\ccabbr{CAM}{CambriaMath}{公式字体 Cambria Math}
+\ccabbr{NSM}{NotoSansMono-Regular}{用户指定的等宽搭档 Noto Sans Mono}
+\ccrawface{CAM}{Cambria Math}
+\ccrawface{NSM}{Noto Sans Mono}
+\nctabbrs{兜底}
+
+\begin{document}
+\textbf{register/c6-companion-tt}：公式字体 Cambria Math，\verb|\setcompanion[target=tt]{Noto Sans Mono}|。
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/CAM/1D68A}{L0/CAM/1D68A}
+\monorow{1}{1}{L0/CAM/1D7F7}{L0/CAM/1D7F7}
+\monorow{alpha}{α}{L1/NSM}{L1/NSM}
+\monorow{Omega}{Ω}{L1/NSM}{L1/NSM}
+\monorow{digamma}{ϝ}{L1/NSM}{L1/NSM}
+\monorow{aleph}{ℵ}{L1/NSM}{L1/NSM}
+\monorow{Zhe}{Ж}{L1/NSM}{L1/NSM}
+\monorow{Cherokee}{Ꭰ}{L2/MISSING}{L2/MISSING}
+\end{monotable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 对照 mono/sym/cambria：Cambria Math 的等宽字母没有已知来源字体，本来没有第 1 级，缺的字直接去兜底 NewCM Mono。这里用户指定了
+  Noto Sans Mono：希腊、$ϝ$、$\aleph$、西里尔都由它补（第 1 级），连 NewCM Mono 没有的 $\aleph$ 也有了。
+\item 拉丁和数字仍是 Cambria Math 自己的等宽码位；切罗基 Noto Sans Mono 和兜底都没有，缺字。
+\item 等宽只有 sym 一个位置（text 路线没有第 1 级，\verb|\setcompanion[target=tt, route=text]| 报错）。
+\end{enumerate}
+\end{document}

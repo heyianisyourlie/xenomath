@@ -1,0 +1,114 @@
+% serif/sym/range-text-family —— 公式字体 LM Math，range 按码位交给正文字体 Cambria 与 Libertinus Serif
+% （2026-11-14 Phase 4b 批 3d：正文字体当 range 时，斜 / 粗 / 粗斜先查同家族真字面，排在搭档数学码位之前，再往后才是合成）。
+% Cambria 接收 ϝ ("03DD)、ð ("00F0)、ℵ ("2135)：
+%   - ϝ：Cambria Italic / Bold Italic 有 ϝ，裸打与 \mathit 落 Cambria Italic 真斜（改前为 Cambria 合成斜），
+%     \mathbfit 落 Cambria Bold Italic 真粗斜（改前为 Cambria 粗体码位 U+1D7CB + 合成斜）；
+%     \mathbf 落 Cambria Bold 真粗（2026-11-19 Phase 4c 批 3b 第二轮：只写正体码位时样式码位也算交给 X；以前兜底 NewCM Bold）。
+%   - ð：Cambria Italic / Bold / Bold Italic 都有 ð，裸打与 \mathit 落 Cambria Italic 真斜（批 5b A4+B1 起；
+%     以前因 ð 在 unicode-math 表里是 \mathord 而第 0 级原样放行），\mathbf 落 Cambria Bold 真粗，\mathbfit 落 Cambria Bold Italic 真粗斜。
+%   - ℵ：Cambria 三个斜 / 粗字面都没有 ℵ，各样式仍落 Cambria 合成斜 / 粗 / 粗斜（与 range-codepoint-text 的 ℵ 行一致）。
+% Libertinus Serif 接收 "1D6FC（斜体 α）、"1D6C2（粗正 α）、"1D736（粗斜 α）：
+%   - 验证第 1 条顺序（同家族真字面排在搭档数学码位之前）及带样式码位交给正文字体时的归属（2026-11-15 补）：
+%     裸打 α 与 \mathit{α}（U+1D6FC）先命中 Libertinus Serif Italic 的 α（U+03B1），\mathbf{α}（U+1D6C2）先命中
+%     Libertinus Serif Bold 的 α，\mathbfit{α}（U+1D736）先命中 Libertinus Serif Bold Italic 的 α，
+%     均排在搭档 Libertinus Math 的数学码位之前；未交出的正体码位（\mathrm{α} 的 U+03B1）按"码位交给谁就用谁"留在公式字体 LM Math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range={"03DD,"00F0,"2135}]{Cambria}
+\setmathfont[range={"1D6FC,"1D6C2,"1D736}]{Libertinus Serif}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{C}{Cambria}{range 字体 Cambria 正（有 ϝ、ð、ℵ）}
+\ccabbr[slant]{C+sl}{Cambria}{Cambria 自己合成斜}
+\ccabbr[bold]{C+bd}{Cambria}{Cambria 自己合成粗}
+\ccabbr[slant,bold]{C+sb}{Cambria}{Cambria 自己合成粗斜}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 同家族真斜（有 ϝ、ð，无 ℵ）}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 同家族真粗（有 ϝ、ð，无 ℵ）}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 同家族真粗斜（有 ϝ、ð，无 ℵ）}
+\ccabbr{CM}{CambriaMath}{Cambria 的数学搭档 Cambria Math}
+\ccabbr{LS}{LibertinusSerif-Regular}{range 字体 Libertinus Serif 正}
+\ccabbr{LS-I}{LibertinusSerif-Italic}{Libertinus Serif 同家族真斜}
+\ccabbr{LS-B}{LibertinusSerif-Bold}{Libertinus Serif 同家族真粗}
+\ccabbr{LS-BI}{LibertinusSerif-BoldItalic}{Libertinus Serif 同家族真粗斜}
+\ccabbr{LM}{LibertinusMath-Regular}{Libertinus Serif 的数学搭档 Libertinus Math}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{C-I}{Cambria Italic}
+\ccrawface{C-B}{Cambria Bold}
+\ccrawface{C-BI}{Cambria Bold Italic}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{LS}{LibertinusSerif-Regular.otf}
+\ccrawface{LS-I}{LibertinusSerif-Italic.otf}
+\ccrawface{LS-B}{LibertinusSerif-Bold.otf}
+\ccrawface{LS-BI}{LibertinusSerif-BoldItalic.otf}
+\ccrawface{LM}{LibertinusMath-Regular.otf}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{digamma/ϝ, eth/ð, aleph/ℵ, alpha/α, a/a, Zhe/Ж, period/.}
+
+\begin{document}
+\textbf{serif/sym/range-text-family}：公式字体 LM Math，range 按码位交给正文字体 Cambria（\verb|"03DD,"00F0,"2135|）与
+Libertinus Serif（\verb|"1D6FC,"1D6C2,"1D736|）。四个命令都是 sym。
+% Cambria 与 Libertinus Serif 同家族真字面与混合档角色断言：家族名对、真字面不带合成标记
+\directlua{
+  local rc, rl
+  for fam, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Cambria" then rc = t
+    elseif t.raw == "Libertinus Serif" then rl = t end
+  end
+  cellcheck.assert(rc ~= nil and not xenomath.fam_face_info(rc.fam).math, "Cambria range is a text font")
+  cellcheck.assert(rl ~= nil and not xenomath.fam_face_info(rl.fam).math, "Libertinus Serif range is a text font")
+  cellcheck.role("Cambria own real italic", rc and rc.it_own_real, "Cambria")
+  cellcheck.role("Cambria own real bold", rc and rc.bf_own_realbold, "Cambria")
+  cellcheck.role("Cambria own real bold italic", rc and rc.bfit_own_bi, "Cambria")
+  cellcheck.role("Cambria own real italic + fake bold", rc and rc.bfit_own_itfb, "Cambria")
+  cellcheck.role("Cambria own real bold + fake slant", rc and rc.bfit_own_bfs, "Cambria")
+  cellcheck.face("Cambria own real italic face", rc and rc.it_own_real, "Cambria-Italic", false, false)
+  cellcheck.face("Cambria own real bold face", rc and rc.bf_own_realbold, "Cambria-Bold", false, false)
+  cellcheck.face("Cambria own real bold italic face", rc and rc.bfit_own_bi, "Cambria-BoldItalic", false, false)
+  cellcheck.face("Cambria own real italic + fake bold face", rc and rc.bfit_own_itfb, "Cambria-Italic", false, true)
+  cellcheck.face("Cambria own real bold + fake slant face", rc and rc.bfit_own_bfs, "Cambria-Bold", true, false)
+  cellcheck.role("Libertinus own real italic", rl and rl.it_own_real, "Libertinus Serif")
+  cellcheck.role("Libertinus own real bold", rl and rl.bf_own_realbold, "Libertinus Serif")
+  cellcheck.role("Libertinus own real bold italic", rl and rl.bfit_own_bi, "Libertinus Serif")
+  cellcheck.face("Libertinus own real italic face", rl and rl.it_own_real, "LibertinusSerif-Italic", false, false)
+  cellcheck.face("Libertinus own real bold face", rl and rl.bf_own_realbold, "LibertinusSerif-Bold", false, false)
+  cellcheck.face("Libertinus own real bold italic face", rl and rl.bfit_own_bi, "LibertinusSerif-BoldItalic", false, false)}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{digamma}{ϝ}{L1/C-I}{L1/C-I}{L0/C/03DD}{L1/C-B}{L1/C-BI}
+\serifrow{eth}{ð}{L1/C-I}{L1/C-I}{L0/C/00F0}{L1/C-B}{L1/C-BI}
+\serifrow{aleph}{ℵ}{L1/C+sl}{L1/C+sl}{L0/C/2135}{L1/C+bd}{L1/C+sb}
+\serifrow{alpha}{α}{L1/LS-I}{L1/LS-I}{L0/LMM/03B1}{L1/LS-B}{L1/LS-BI}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 正文字体当 range 时（2026-11-14 Phase 4b 批 3d），斜体、\verb|\mathbf|、\verb|\mathbfit| 三条链先查该正文字体
+  \textbf{同家族的真字面}（Italic / Bold / Bold Italic，以及粗斜的第 2、3 档真斜 + 合成粗、真粗 + 合成斜），
+  排在搭档数学字体的样式码位之前，最后才是合成。
+\item $ϝ$（交 Cambria）：裸打与 \verb|\mathit| 落 \textbf{Cambria Italic 真斜}（改前是 Cambria 合成斜），
+  \verb|\mathbfit| 的 $ϝ$ 落 \textbf{Cambria Bold Italic 真粗斜}（改前是 Cambria 粗体码位 + 合成斜）；\verb|\mathbf| 的 $ϝ$
+  落 \textbf{Cambria Bold 真粗}：粗体码位 U+1D7CB 没写进 range，但正体 ϝ 交给了 Cambria，2026-11-19 Phase 4c 批 3b
+  第二轮起样式码位跟着正体码位算 Cambria 的（以前按码位归属走公式字体 LM Math → 兜底 NewCM Bold）。
+\item $ð$（交 Cambria）：裸打与 \verb|\mathit| 落 \textbf{Cambria Italic 真斜}、\verb|\mathbf| 落 \textbf{Cambria Bold 真粗}、
+  \verb|\mathbfit| 落 \textbf{Cambria Bold Italic 真粗斜}（Batch 5b 决定 A4+B1：普通字母裸打/斜体/粗斜不放行正体 L0）；\verb|\mathrm| 保持 Cambria 正体。
+\item $ℵ$（交 Cambria）：Cambria Italic / Bold / Bold Italic 均无 $ℵ$，各列仍为 Cambria 合成斜 / 粗 / 粗斜，与改前一致。
+\item 带样式码位交给正文字体且同家族真字面优先于搭档数学码位（Libertinus Serif）：$α$ 的斜体码位 U+1D6FC、粗正码位 U+1D6C2、
+  粗斜码位 U+1D736 交给 Libertinus Serif 后，裸打与 \verb|\mathit| 的 $α$ 落 \textbf{Libertinus Serif Italic} 的 U+03B1，
+  \verb|\mathbf| 的 $α$ 落 \textbf{Libertinus Serif Bold} 的 U+03B1，\verb|\mathbfit| 的 $α$ 落
+  \textbf{Libertinus Serif Bold Italic} 的 U+03B1（均排在搭档 Libertinus Math 的数学码位之前）；正体码位 U+03B1 未交，
+  \verb|\mathrm| 的 $α$ 留在 LM Math。
+\end{enumerate}
+\end{document}

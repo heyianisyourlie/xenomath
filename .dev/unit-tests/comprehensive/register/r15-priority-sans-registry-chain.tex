@@ -1,0 +1,24 @@
+% register/r15-priority-sans-registry-chain —— sans 四件套的 fallback-priority=registry-chain（2026-11-09，Phase 4a 条目 5；配置见 _priority-sans-common）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage[fallback-priority=registry-chain]{xenomath}
+\input{_priority-sans-common}
+
+\begin{document}
+\textbf{register/r15-priority-sans-registry-chain}：\verb|fallback-priority=registry-chain|，公式 LM Math，不要 sans 搭档，关掉最终兜底，
+依次注册进 sans 链 Lucida Console、Calibri；四个 sans 命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{1}{1}{L0/LMM/1D7E3}{L1/LMM+sl/1D7E3}{L0/LMM/1D7ED}{L1/LMM+sl/1D7ED}
+\sansrow{Zhe}{Ж}{L2/LUC}{L2/LUC+sl}{L2/LUC+bd}{L2/LUC+sb}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item registry-chain 不分档：公式字体一家在最前（数字同 r13，LM Math 合成），然后注册字体一个一个来，每个字体各档用尽才轮到下一个。
+\item 西里尔：Lucida Console 排第一、有这个字，就用它——合成斜、合成粗、合成粗斜，轮不到后面 Calibri 的真设计（default / true-design 下是 Calibri）。
+\end{enumerate}
+\end{document}

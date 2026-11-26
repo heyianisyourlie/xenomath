@@ -1,0 +1,27 @@
+% serif/sym/range-script-priority-default —— 表外 range + fallback-priority=default（2026-11-16 Phase 4c 批 1）。
+% X（Sylfaen）只有正体且关掉后备，另注册 Noto Sans Mono、Cambria。
+% default：先将 X 一家用尽（合成斜/粗/粗斜），X 缺字时再在注册字体里先找全体真设计。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\input{_range-script-priority-common}
+
+\begin{document}
+\textbf{serif/sym/range-script-priority-default}：\verb|fallback-priority=default|，\verb|range="0400-"04FF| 交 Sylfaen（关后备与兜底），
+依次注册 Noto Sans Mono、Cambria；四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{Zhe}{Ж}{L1/SYL+sl}{L1/SYL+sl}{L0/SYL/0416}{L1/SYL+bd}{L1/SYL+sb}
+\serifrow{Yat}{Ѣ}{L2/C-I}{L2/C-I}{L2/NSM}{L2/NSM-B}{L2/C-BI}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item default 分层：range 字体 Sylfaen 一家先用尽，$Ж$ 的裸打 / \verb|\mathit| / \verb|\mathbf| / \verb|\mathbfit| 均为 Sylfaen 合成（\verb|L1|）。
+\item Sylfaen 缺的 $Ѣ$（U+0462）进注册字体按档轮：真斜 / 真粗斜落 Cambria（\verb|L2|），\verb|\mathrm| 与 \verb|\mathbf|（最先注册且有真粗）落 Noto Sans Mono。
+\end{enumerate}
+\end{document}

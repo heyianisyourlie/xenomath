@@ -1,0 +1,50 @@
+% serif/sym/bodyfont-change —— 同 lm（公式字体 LM Math），但正文字体换成 Cambria、\setmathrm 设成 Arial：
+% sym 只看公式字体和它的衬线搭档，结果应跟 lm 主表逐格相同（期望值直接照抄 lm）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathrm{Arial}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR}{LMRoman10-Regular}{衬线搭档 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ccrawface{LMR-I}{lmroman10-italic.otf}
+\ccrawface{LMR-B}{lmroman10-bold.otf}
+\ccrawface{LMR-BI}{lmroman10-bolditalic.otf}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 自己合成斜}
+\ccabbr[bold]{LMM+bd}{LatinModernMath-Regular}{LM Math 自己合成粗}
+\ccabbr[slant,bold]{LMM+sb}{LatinModernMath-Regular}{LM Math 自己合成粗斜}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/bodyfont-change}：公式字体 Latin Modern Math，正文字体 Cambria，\verb|\setmathrm{Arial}|；四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{A}{A}{L0/LMM/1D434}{L0/LMM/1D434}{L0/LMM/0041}{L0/LMM/1D400}{L0/LMM/1D468}
+\serifrow{1}{1}{L0/LMM/0031}{L1/LMR-I}{L0/LMM/0031}{L0/LMM/1D7CF}{L1/LMR-BI}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D6C2}{L0/LMM/1D736}
+\serifrow{Omega}{Ω}{L1/LMR-I}{L1/LMR-I}{L0/LMM/03A9}{L0/LMM/1D6C0}{L1/LMR-BI}
+\serifrow{digamma}{ϝ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/LMM+sl}{L0/LMM}{L1/LMM+bd}{L1/LMM+sb}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 跟 \verb|serif/sym/lm| 主表逐格相同：sym 只看公式字体和它的衬线搭档 LM Roman，正文字体（Cambria）、
+  \verb|\setmathrm| 设的字体（Arial）都不参与。
+\item 要让正文字体参与，切 text（见 \verb|serif/text/| 各份）。
+\end{enumerate}
+\end{document}

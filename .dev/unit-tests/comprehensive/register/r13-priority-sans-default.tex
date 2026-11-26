@@ -1,0 +1,27 @@
+% register/r13-priority-sans-default —— sans 四件套的 fallback-priority=default（2026-11-09，Phase 4a 条目 5；配置见 _priority-sans-common）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\input{_priority-sans-common}
+
+\begin{document}
+\textbf{register/r13-priority-sans-default}：\verb|fallback-priority=default|，公式 LM Math，不要 sans 搭档，关掉最终兜底，
+依次注册进 sans 链 Lucida Console、Calibri；四个 sans 命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{1}{1}{L0/LMM/1D7E3}{L1/LMM+sl/1D7E3}{L0/LMM/1D7ED}{L1/LMM+sl/1D7ED}
+\sansrow{Zhe}{Ж}{L2/LUC}{L2/CAL-I}{L2/CAL-B}{L2/CAL-BI}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item default 分层：公式字体一家先。没有 sans 搭档，LM Math 自己有 sans 正 / 粗 sans 数字，\verb|\mathsfit{1}|、\verb|\mathbfsfit{1}| 用它们加合成斜
+  （第 1 级），哪怕后面注册的 Calibri 有真斜 / 真粗斜。
+\item 西里尔 LM Math 没有，注册字体按档轮：先找所有注册字体的真设计——Calibri 真斜、\textbf{真粗}、真粗斜；排在前面的 Lucida Console 只能合成，让路。
+  \verb|\mathbfsf| 这格 2026-11-09 起才对（以前 sans 粗体的注册字体按注册顺序，落 Lucida Console 合成粗）。
+\item \verb|\mathsf| 只有一档（sans 正），按注册顺序：Lucida Console。
+\end{enumerate}
+\end{document}

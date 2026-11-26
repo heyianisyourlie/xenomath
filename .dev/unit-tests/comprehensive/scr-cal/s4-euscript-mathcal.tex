@@ -1,0 +1,20 @@
+% scr-cal/s4 —— 用宏包换掉 \mathcal（2026-11-20 task-020 引擎冷审第二轮，Claude / opencode 报，用户定"改代码"）：
+% \usepackage[mathcal]{euscript} 是 \renewcommand\mathcal{\EuScript}，以前本包只认 range= 和 \DeclareMathAlphabet{\mathcal}，
+% \begin{document} 时把 \mathcal 换回经典 cmsy。现在 \mathcal 到 \begin{document} 已不是 unicode-math 原来的（\symcal）就不设默认值。
+% 本表 euscript 写在本包之后；写在之前见 s5，[mathscr] 见 s6。
+% 判据：\mathcal{A} = eusm10（Euler）；\mathscr{A} 仍是本包默认 STIX。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\usepackage[mathcal]{euscript}
+\setmathfont{Latin Modern Math}
+\directlua{dofile("../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x1D49C, "STIX-Regular", "mathscr A keeps the package default (STIX)"},
+  {0x0041, "eusm10", "mathcal A keeps euscript's Euler script (was reset to cmsy)"},
+}}
+\begin{document}
+\pagestyle{empty}
+\(\mathscr{A}\,\mathcal{A}\)
+\end{document}

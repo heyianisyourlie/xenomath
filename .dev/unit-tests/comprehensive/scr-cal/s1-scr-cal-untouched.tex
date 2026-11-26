@@ -1,0 +1,23 @@
+% scr-cal/s1（原 anchor/a7）：\mathscr 默认（STIX，本身就是一次 range 调用）与 \mathcal 默认（经典 cmsy）不受影响：
+% STIX 记录了但不建任何层 1 族；\mathcal 仍是 cmsy。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\directlua{dofile("../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x1D49C, "STIX-Regular", "mathscr A"},
+  {0x0041, "cmsy10", "mathcal A (classical cmsy)"},
+}}
+\begin{document}
+\directlua{
+  local n = 0
+  for fam, t in pairs(xenomath.range_anchors) do
+    for _, role in ipairs({"companion","bf_companion_realbold","bf_own_fakebold","it_sibling_real","it_own_fakeslant"}) do
+      if t[role] then n = n + 1 end
+    end
+  end
+  anchor_expect(n == 0, "no layer-1 families built for the scr range font: " .. n)}
+\(\mathscr{A}\,\mathcal{A}\)
+\end{document}

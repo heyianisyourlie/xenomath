@@ -1,0 +1,69 @@
+% sans/text/lmsans —— sans 四件套 text，不设 \setsansfont（正文 sans 字体 = 默认 Latin Modern Sans），公式字体 LM Math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\unimathsetup{mathsf=text, mathsfit=text, mathbfsf=text, mathbfsfit=text}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{正文 sans 字体 LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{LMS-B}{LMSans10-Bold}{LM Sans 粗}
+\ccabbr{LMS-BI}{LMSans10-BoldOblique}{LM Sans 粗斜}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ccrawface{LMS-I}{lmsans10-oblique.otf}
+\ccrawface{LMS-B}{lmsans10-bold.otf}
+\ccrawface{LMS-BI}{lmsans10-boldoblique.otf}
+\ncsabbrs{兜底}
+\ccabbr{NC-I}{NewCM10-BookItalic}{NewCM 真斜体（sans 不管的符号同裸打，2026-11-15 批 5b）}
+
+\begin{document}
+\textbf{sans/text/lmsans}：正文 sans 字体 Latin Modern Sans（默认，不写 \verb|\setsansfont|），公式字体
+Latin Modern Math，四个 sans 命令都是 text。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/LMS}{L0/LMS-I}{L0/LMS-B}{L0/LMS-BI}
+\sansrow{A}{A}{L0/LMS}{L0/LMS-I}{L0/LMS-B}{L0/LMS-BI}
+\sansrow{1}{1}{L0/LMS}{L0/LMS-I}{L0/LMS-B}{L0/LMS-BI}
+\sansrow{alpha}{α}{L2/NCS}{L2/NCS-I}{L1/LMM/1D770}{L1/LMM/1D7AA}
+\sansrow{Omega}{Ω}{L0/LMS}{L0/LMS-I}{L0/LMS-B}{L0/LMS-BI}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\end{sanstable}
+\medskip
+\begin{sanstable}[附：小写、unicode-math 认识但没有样式码位的字]
+\sansrow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\end{sanstable}
+\medskip
+\begin{sanstable}[附：特殊字符（Phase 4b 批 5b，含批 2 未加的 $\beth$ $\gimel$ $\daleth$）]
+\sansrow{dotlessi}{ı}{L0/LMS/0131}{L0/LMS-I/0131}{L0/LMS-B/0131}{L0/LMS-BI/0131}
+\sansrow{dotlessj}{ȷ}{L0/LMS/0237}{L0/LMS-I/0237}{L0/LMS-B/0237}{L0/LMS-BI/0237}
+\sansrow{imath}{\imath}{L0/LMS/0131}{L0/LMS-I/0131}{L0/LMS-B/0131}{L0/LMS-BI/0131}
+\sansrow{beth}{ℶ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\sansrow{gimel}{ℷ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\sansrow{daleth}{ℸ}{L2/MISSING}{L2/MISSING}{L2/MISSING}{L2/MISSING}
+\sansrow{partial}{∂}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\sansrow{nabla}{∇}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\sansrow{hslash}{ℏ}{--/LMM}{--/LMM}{--/LMM}{--/LMM}
+\sansrow{backepsilon}{϶}{--/NC-I}{--/NC-I}{--/NC-I}{--/NC-I}
+\sansrow{epsilon}{ϵ}{L2/NCS}{L2/NCS-I}{L1/LMM}{L1/LMM}
+\sansrow{phi}{ϕ}{L2/NCS}{L2/NCS-I}{L1/LMM}{L1/LMM}
+\sansrow{eth}{ð}{L0/LMS/00F0}{L0/LMS-I/00F0}{L0/LMS-B/00F0}{L0/LMS-BI/00F0}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item text 下第 0 级是正文 sans 字体自己的四个字面：拉丁字母、数字（斜体数字也有，不像 sym 那样缺码位）、$\Omega$ 都直接用
+  LM Sans 的正 / 斜 / 粗 / 粗斜。对照 sym/lm：那里同样的格子用的是 LM Math 的 sans 码位。
+\item 第 1 级是正文 sans 字体的数学搭档 LM Math，按 sans 码位查：粗 sans、粗 sans 斜有希腊码位，所以
+  \verb|\mathbfsf|、\verb|\mathbfsfit| 的 $\alpha$ 由 LM Math 补；sans 正 / 斜没有希腊码位，$\alpha$ 去第 2 级兜底。
+\item 西里尔、切罗基 LM Sans 和 LM Math 都没有，第 2 级兜底 NewCM Sans。标点不归 sans 命令管，留在公式字体。
+\item 附表里的 $\aleph$、$\beth$、$\gimel$、$\daleth$：LM Sans 没有，数学搭档 LM Math 也没有 sans 码位，兜底 NewCM Sans 也没有，四个命令都\textbf{缺字}
+  （\verb|\mathsf| 本来就在 LM Sans 里缺字，另外三个以前留在 LM Math 的衬线 $\aleph$ 上）。
+\item 特殊字符：\verb|ı| \verb|ȷ| \verb|\imath| \verb|ð| 直接命中第 0 级 LM Sans 四字面；\verb|ϵ| \verb|ϕ| 在 sans 正/斜无码位去第 2 级 NewCM Sans，粗/粗斜命中第 1 级 LM Math；$\partial$、$\nabla$、$\hbar$、$\backepsilon$ 不归 sans 链，留在各自公式/裸打位置。
+\end{enumerate}
+\end{document}

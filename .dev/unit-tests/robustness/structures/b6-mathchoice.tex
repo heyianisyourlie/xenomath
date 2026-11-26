@@ -1,0 +1,18 @@
+% B6 \mathchoice：四个分支里的字跟直接写在公式里一样处理（2026-11-20 task-019 引擎冷审，Antigravity 报、委托方修：
+% 以前遍历公式时跳过 \mathchoice，里面的 Ж 缺字、Γ 不走裸大写希腊的斜体）。mathtools 的 \mathclap / \mathrlap 内容在
+% 盒子里另起公式，本来就正常，一并放这里当对照。
+% 判据：每处 Ж 都落 Noto Serif 斜体（共享导言区注册的第一个字体）、每处 Γ 都落 LM Roman 斜（裸大写希腊斜体）；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\usepackage{mathtools}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x416] = "NotoSerif-Italic", [0x393] = "LMRoman10-Italic"}}
+\begin{document}
+直接：$Ж\;\Gamma$
+
+\verb|\mathchoice|：$\mathchoice{Ж}{Ж}{Ж}{Ж}\;\mathchoice{\Gamma}{\Gamma}{\Gamma}{\Gamma}\;x^{\mathchoice{Ж}{Ж}{Ж}{Ж}}$
+
+\verb|\mathclap| / \verb|\mathrlap|：$\sum_{\mathclap{Ж\in X}} x\;\mathrlap{Ж}$
+\end{document}

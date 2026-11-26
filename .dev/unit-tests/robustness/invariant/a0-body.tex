@@ -1,0 +1,54 @@
+% A0 不变量测试正文（a0-invariant.tex 装 / 不装本包各编译一遍共用）。
+% 刻意零后备字符：只用 ASCII 拉丁/希腊数学、原生符号、原生数学字母表。
+\section{算符/关系/箭头/定界符}
+$a\pm b\mp c$, $x\times y$, $p\div q$, $u\ast v$, $m\circ n$, $k\cdot l$
+
+$a\leq b\geq c\neq d\approx e\equiv f\propto g$
+
+$a\to b\leftarrow c\leftrightarrow d\Rightarrow e\Leftrightarrow f\mapsto g$
+
+$\left(a+b\right)$, $\left[a,b\right]$, $\left\{a,b\right\}$, $\left\langle a,b\right\rangle$, $\left\Vert x\right\Vert$
+
+\section{大算符（inline 与 display）}
+inline: $\sum_{i=1}^n a_i$, $\prod_{i=1}^n b_i$, $\int_0^1 f(x)\,\mathrm dx$, $\oint_C \vec F\cdot\mathrm d\vec l$
+
+\[
+  \sum_{i=1}^n a_i \qquad \prod_{i=1}^n b_i \qquad \int_0^1 f(x)\,\mathrm dx \qquad \oint_C \vec F\cdot\mathrm d\vec l
+\]
+
+\section{重音}
+$\hat a$, $\bar b$, $\vec c$, $\dot d$, $\ddot e$, $\tilde f$, $\mathring g$
+
+\section{分式/根号/矩阵/环境}
+$\dfrac{a}{b}$, $\sqrt{a}$, $\sqrt[3]{a}$
+
+\[
+  \begin{pmatrix} a & b \\ c & d \end{pmatrix}
+  \qquad
+  \begin{cases} a, & x>0 \\ b, & x\leq 0 \end{cases}
+\]
+
+\begin{align}
+  a &= b + c \\
+  d &= e - f
+\end{align}
+
+\section{数学字母表}
+$\mathbb{R}\,\mathbb{N}\,\mathbb{Z}\,\mathbb{C}$
+
+$\mathcal{L}\,\mathcal{H}\,\mathcal{O}$
+
+$\mathscr{F}\,\mathscr{L}\,\mathscr{W}$
+
+$\mathfrak{g}\,\mathfrak{su}$
+
+$\mathbf{E}\,\mathbf{Var}\,\mathbf{P}$
+
+\section{算子名}
+$\sin x + \cos y + \log z + \operatorname{sgn}(w)$
+
+\section{普通文本}
+\emph{Emphasized text} and \textbf{bold text} in a normal paragraph, testing that
+plain prose is unaffected. Second sentence with numbers 123 and punctuation: a, b; c: d!
+
+\footnote{A footnote to confirm footnote-size math is unaffected: $\alpha+\beta=\gamma$.}

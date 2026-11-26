@@ -1,0 +1,117 @@
+% serif/sym/range-script-names —— 文字名简写（2026-11-17 Phase 4c 批 3）：拉丁字母三态 + 西里尔三态 + 混写。
+%   - 拉丁：latin（只小写）-> Sylfaen、LATIN（只大写 + Lt）-> Segoe UI、Latin（全部，含 Lm / Lo）-> Cambria；
+%     三条按顺序声明，前两条只作覆盖范围断言用，渲染上 Latin 与最后的混写项赢；
+%   - 西里尔同理：cyrillic -> Times New Roman、CYRILLIC -> Libertinus Serif、Cyrillic -> Cambria；
+%   - 最后一项 range={Latin,"0410} 交 Segoe UI：名字 + 码位混写，且后写的不带前缀码位盖住前面的 Cyrillic 名
+%     （А U+0410 走 Segoe UI，Ж 仍走 Cambria）。
+%   其余表外文字（希伯来 / 亚美尼亚 / 格鲁吉亚 / 科普特 / 切罗基 / 瓦伊 / 线形文字 A）见 range-script-letters.tex
+%   （NFSS 符号字体槽只有 16 个，一条 \setmathfont[range=...] 占一个，两批拆开才装得下）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=latin]{Sylfaen}
+\setmathfont[range=LATIN]{Segoe UI}
+\setmathfont[range=Latin]{Cambria}
+\setmathfont[range=cyrillic]{Times New Roman}
+\setmathfont[range=CYRILLIC]{Libertinus Serif}
+\setmathfont[range=Cyrillic]{Cambria}
+\setmathfont[range={Latin,"0410}]{Segoe UI}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{C}{Cambria}{Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccabbr{TNR}{TimesNewRomanPSMT}{Times New Roman 正}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{Times New Roman 斜}
+\ccabbr{TNR-B}{TimesNewRomanPS-BoldMT}{Times New Roman 粗}
+\ccabbr{TNR-BI}{TimesNewRomanPS-BoldItalicMT}{Times New Roman 粗斜}
+\ccabbr{LS}{LibertinusSerif-Regular}{Libertinus Serif 正}
+\ccabbr{LS-I}{LibertinusSerif-Italic}{Libertinus Serif 斜}
+\ccabbr{LS-B}{LibertinusSerif-Bold}{Libertinus Serif 粗}
+\ccabbr{LS-BI}{LibertinusSerif-BoldItalic}{Libertinus Serif 粗斜}
+\ccabbr{SEG}{SegoeUI}{Segoe UI 正}
+\ccabbr{SEG-I}{SegoeUI-Italic}{Segoe UI 斜}
+\ccabbr{SEG-B}{SegoeUI-Bold}{Segoe UI 粗}
+\ccabbr{SEG-BI}{SegoeUI-BoldItalic}{Segoe UI 粗斜}
+\ccabbr{LMR}{LMRoman10-Regular}{正文 LM Roman 正（公式字体的衬线搭档）}
+\ccabbr{LMR-I}{LMRoman10-Italic}{正文 LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{正文 LM Roman 粗（正文路线）}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{正文 LM Roman 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ccrawface{LMR-I}{lmroman10-italic.otf}
+\ccrawface{LMR-B}{lmroman10-bold.otf}
+\ccrawface{TNR}{Times New Roman}
+\ccrawface{LS}{Libertinus Serif}
+\ccrawface{SEG}{Segoe UI}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, A/A, ordfem/ª, dz-cap/ǅ, glottal/ʔ, Zhe/Ж, zhe/ж, A-cyr/А, B-cyr/Б, period/.}
+
+\begin{document}
+\textbf{serif/sym/range-script-names}：公式字体 LM Math，测拉丁字母三态（\texttt{latin} / \texttt{LATIN} /
+\texttt{Latin}）、西里尔三态与"名字 + 码位混写、后写覆盖"。
+\directlua{
+  local function cov(t, cp)
+    for _, iv in ipairs(t.range_cps or {}) do
+      if cp >= iv[1] and cp <= iv[2] then return true end
+    end
+    return false
+  end
+  local function find(font, cp, excl)
+    for _, t in pairs(xenomath.range_anchors) do
+      if t.raw == font and cov(t, cp) and (not excl or not cov(t, excl)) then return t end
+    end
+  end
+  local lat  = find("Sylfaen", 0x0061)
+  local LAT  = find("Segoe UI", 0x0041, 0x0410)
+  local Lat  = find("Cambria", 0x0041, 0x0416)
+  local cyr  = find("Times New Roman", 0x0436)
+  local CYR  = find("Libertinus Serif", 0x0424)
+  local Cyr  = find("Cambria", 0x0416)
+  local mix  = find("Segoe UI", 0x0410)
+  cellcheck.assert(lat and LAT and Lat and cyr and CYR and Cyr and mix, "seven range records found")
+  cellcheck.assert(cov(lat, 0x0061) and not cov(lat, 0x0041) and not cov(lat, 0x00AA), "latin covers lower a only")
+  cellcheck.assert(cov(LAT, 0x0041) and cov(LAT, 0x01C5) and not cov(LAT, 0x0061), "LATIN covers A and Lt but not a")
+  cellcheck.assert(not cov(LAT, 0x00AA) and not cov(LAT, 0x0294), "LATIN leaves uncased letters alone")
+  cellcheck.assert(cov(Lat, 0x0061) and cov(Lat, 0x0041) and cov(Lat, 0x00AA) and cov(Lat, 0x0294), "Latin covers both cases and uncased letters")
+  cellcheck.assert(cov(Lat, 0x02B0), "Latin covers the modifier letters too")
+  cellcheck.assert(cov(Lat, 0x1D44E) and cov(Lat, 0x1D400), "Latin covers the serif math codepoints")
+  cellcheck.assert(not cov(Lat, 0x0416), "Latin leaves Cyrillic alone")
+  cellcheck.assert(cov(cyr, 0x0436) and not cov(cyr, 0x0416), "cyrillic covers lower zhe only")
+  cellcheck.assert(cov(CYR, 0x0424) and not cov(CYR, 0x0444), "CYRILLIC covers upper case only")
+  cellcheck.assert(cov(Cyr, 0x0416) and cov(Cyr, 0x0436) and not cov(Cyr, 0x03B1), "Cyrillic covers both cases, not Greek")
+  cellcheck.assert(cov(mix, 0x0061) and cov(mix, 0x0410) and not cov(mix, 0x0416), "mixed Latin + codepoint records both")
+}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L1/SEG-I}{L1/SEG-I}{L0/SEG/0061}{L1/SEG-B}{L1/SEG-BI}
+\serifrow{A}{A}{L1/SEG-I}{L1/SEG-I}{L0/SEG/0041}{L1/SEG-B}{L1/SEG-BI}
+\serifrow{ordfem}{ª}{L1/SEG-I}{L1/SEG-I}{L0/SEG/00AA}{L1/SEG-B}{L1/SEG-BI}
+\serifrow{dz-cap}{ǅ}{L1/SEG-I}{L1/SEG-I}{L0/SEG/01C5}{L1/SEG-B}{L1/SEG-BI}
+\serifrow{glottal}{ʔ}{L1/SEG-I}{L1/SEG-I}{L0/SEG/0294}{L1/SEG-B}{L1/SEG-BI}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L0/C/0416}{L1/C-B}{L1/C-BI}
+\serifrow{zhe}{ж}{L1/C-I}{L1/C-I}{L0/C/0436}{L1/C-B}{L1/C-BI}
+\serifrow{A-cyr}{А}{L1/SEG-I}{L1/SEG-I}{L0/SEG/0410}{L1/SEG-B}{L1/SEG-BI}
+\serifrow{B-cyr}{Б}{L1/C-I}{L1/C-I}{L0/C/0411}{L1/C-B}{L1/C-BI}
+\serifrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 拉丁三态：\verb|latin| 只覆盖小写（Ll）、\verb|LATIN| 只覆盖大写（Lu）与首字母大写形（Lt，ǅ）、
+  \verb|Latin| 覆盖全部字母，不分大小写的字母（ª ʔ ʰ 这类 Lm / Lo）只进 \verb|Latin|——文首断言逐项核对。
+\item 西里尔同样三态；名字只管这种文字的字母（Ж / ж 不会被希腊范围抢走，反过来也一样）。
+\item 名字与码位可以混写：最后一条 \verb|range={Latin,"0410}| 同时覆盖拉丁字母与西里尔 А，且因为写在最后，
+  А 由它赢过前面的 \verb|range=Cyrillic|；同一条里的名字与码位互不影响（Б 仍走 Cyrillic 的 Cambria）。
+\end{enumerate}
+\end{document}

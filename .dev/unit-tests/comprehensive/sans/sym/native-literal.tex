@@ -1,0 +1,50 @@
+% sans/sym/native-literal —— native-style + math-style=literal（2026-11-08；sans-style=literal：sans 字母照输入的正斜）。
+% 公式字体 LM Math，\mathsf 切 sym。看点：拉丁 a 输入是正体，\mathsf / \mathbfsf 里补回来的字母补 sans 正；直接输入的
+% 斜体字母照上游出 sans 斜。selfcheck.py 另做跟纯 unicode-math 的逐格核对。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[math-style=literal]{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\unimathsetup{mathsf=sym}
+\input{../_sans-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMS}{LMSans10-Regular}{sans 搭档 LM Sans 正}
+\ccabbr{LMS-I}{LMSans10-Oblique}{LM Sans 斜}
+\ccabbr{LMS-B}{LMSans10-Bold}{LM Sans 粗}
+\ccabbr{LMS-BI}{LMSans10-BoldOblique}{LM Sans 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMS}{lmsans10-regular.otf}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{sans/sym/native-literal}：\verb|native-style| + \verb|math-style=literal|，公式字体 Latin Modern Math，\verb|\mathsf| 切 sym。
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/LMM/1D5BA}{L0/LMM/1D622}{L0/LMM/1D5EE}{L0/LMM/1D656}
+\sansrow{A}{A}{L0/LMM/1D5A0}{L0/LMM/1D608}{L0/LMM/1D5D4}{L0/LMM/1D63C}
+\sansrow{1}{1}{L0/LMM/1D7E3}{L0/LMM/0031}{L0/LMM/1D7ED}{L0/LMM/0031}
+\sansrow{alpha}{α}{L0/LMM/03B1}{L0/LMM/03B1}{L0/LMM/1D770}{L0/LMM/1D7AA}
+\sansrow{Omega}{Ω}{L0/LMM/03A9}{L0/LMM/03A9}{L0/LMM/1D76E}{L0/LMM/1D7A8}
+\sansrow{Zhe}{Ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{sanstable}
+\medskip
+\begin{sanstable}[附：小写、直接输入的斜体字母]
+\sansrow{zhe}{ж}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\sansrow{italic a}{𝑎}{L0/LMM/1D622}{L0/LMM/1D622}{L0/LMM/1D656}{L0/LMM/1D656}
+\sansrow{italic A}{𝐴}{L0/LMM/1D608}{L0/LMM/1D608}{L0/LMM/1D63C}{L0/LMM/1D63C}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item unicode-math 出了字的格子全照上游：拉丁照输入，\verb|\mathsf| / \verb|\mathbfsf| 给 sans 正，直接输入的斜体 $𝑎$ $𝐴$ 进
+  \verb|\mathsf| / \verb|\mathbfsf| 给 sans 斜 / 粗 sans 斜（\verb|sans-style=literal| 保留输入的斜）。希腊照输入是普通码位
+  （默认 \verb|math-style=TeX| 下 \verb|\mathsf|$\{α\}$ 是斜体码位，见 sans/sym/native）。默认模式下 \verb|\mathsf| 永远 sans 正，见 sans/sym/iso-literal。
+\item \textbf{上游不认识的字母}：拉丁 a 进 \verb|\mathsf| / \verb|\mathbfsf| 是 sans 正，所以西里尔、切罗基（大小写一样）补 sans 正 /
+  粗 sans 正；\verb|\mathsfit| / \verb|\mathbfsfit| 补 sans 斜 / 粗 sans 斜（这里都落兜底 NewCM Sans）。
+\end{enumerate}
+\end{document}

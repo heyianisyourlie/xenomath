@@ -1,0 +1,54 @@
+% mono/sym/lm —— \mathtt sym（本包默认），公式字体 Latin Modern Math（默认配置）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\input{../_mono-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMT}{LMMono10-Regular}{等宽搭档 LM Mono}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{LMT}{lmmono10-regular.otf}
+\nctabbrs{兜底}
+\ccabbr[italic]{NC-I}{NewCM10-BookItalic}{衬线兜底 NewCM 斜体（非等宽符号裸打回退）}
+
+\begin{document}
+\textbf{mono/sym/lm}：公式字体 Latin Modern Math（不写 \verb|\setmathfont|），\verb|\mathtt| 默认 sym（跟 \verb|\symtt| 相同）。
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/LMM/1D68A}{L0/LMM/1D68A}
+\monorow{A}{A}{L0/LMM/1D670}{L0/LMM/1D670}
+\monorow{1}{1}{L0/LMM/1D7F7}{L0/LMM/1D7F7}
+\monorow{alpha}{α}{L2/NCT}{L2/NCT}
+\monorow{Omega}{Ω}{L1/LMT}{L1/LMT}
+\monorow{digamma}{ϝ}{L2/NCT}{L2/NCT}
+\monorow{aleph}{ℵ}{L2/MISSING}{L2/MISSING}
+\monorow{Zhe}{Ж}{L2/NCT}{L2/NCT}
+\monorow{Cherokee}{Ꭰ}{L2/MISSING}{L2/MISSING}
+\monorow{period}{.}{--/LMM}{--/LMM}
+\end{monotable}
+\medskip
+\begin{monotable}[附：特殊字符（Phase 4b 批 5b）]
+\monorow{dotlessi}{ı}{L1/LMT}{L1/LMT}
+\monorow{dotlessj}{ȷ}{L1/LMT}{L1/LMT}
+\monorow{imath}{\imath}{L1/LMT}{L1/LMT}
+\monorow{partial}{∂}{L0/LMM/1D715}{L0/LMM/1D715}
+\monorow{nabla}{∇}{L0/LMM/2207}{L0/LMM/2207}
+\monorow{hslash}{ℏ}{L0/LMM/210F}{L0/LMM/210F}
+\monorow{backepsilon}{϶}{--/NC-I}{--/NC-I}
+\monorow{eth}{ð}{L1/LMT}{L1/LMT}
+\end{monotable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 拉丁字母和数字是 LM Math 自己的数学等宽码位（第 0 级，码位见格子下方）。
+\item 别的字母公式字体没有等宽版本（Unicode 只给拉丁和数字编了等宽码位），按字逐个找：LM Math 的等宽字母取自 LM Mono（第 1 级），
+  它有 $\Omega$（OT1 的大写希腊）、没有小写希腊和西里尔，这些去兜底 NewCM Mono（第 2 级）。
+\item $\aleph$、切罗基 NewCM Mono 也没有：\textbf{缺字}，不借公式字体的衬线 $\aleph$（上游把 $\aleph$ 当裸打放在公式字体里，本包把它指到
+  等宽字体上，让 TeX 报 Missing character）。
+\item 标点与数学符号（\verb|.|、$\partial$、$\nabla$、$\hbar$、$\backepsilon$）不归等宽命令管，照裸打（其中 LM Math 缺 $\backepsilon$，裸打即落衬线兜底）。
+\item 特殊字符附表：$\imath$ / ı / ȷ 还原成 U+0131 / U+0237 后按等宽链落 LM Mono；ð 同理落 LM Mono；$\hbar$、$\partial$、$\nabla$、$\backepsilon$ 保持非等宽原样。
+\end{enumerate}
+\end{document}

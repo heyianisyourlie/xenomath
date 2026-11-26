@@ -1,0 +1,52 @@
+% register/c2-companion-text —— 正文路线字体的搭档：\setcompanion[route=text]{Cambria Math}（2026-11-08 Phase 4a 条目 4）。
+% 配置同 serif/text/lmroman（正文 LM Roman，四个命令都 text），内建表本会给 LM Roman 的数学搭档 LM Math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\unimathsetup{mathit=text, mathrm=text, mathbf=text, mathbfit=text}
+\setcompanion[route=text]{Cambria Math}
+\def\cclibdir{../_lib}
+\input{../serif/_serif-common}
+
+\ccabbr{LMR}{LMRoman10-Regular}{正文 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{LMR-BI}{LMRoman10-BoldItalic}{LM Roman 粗斜}
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{CM}{CambriaMath}{用户指定的 text 搭档 Cambria Math}
+\ccabbr[slant]{CM+sl}{CambriaMath}{Cambria Math 合成斜}
+\ccabbr[bold]{CM+bd}{CambriaMath}{Cambria Math 合成粗}
+\ccabbr[slant,bold]{CM+sb}{CambriaMath}{Cambria Math 合成粗斜}
+\ccabbr[slant]{LMM+sl}{LatinModernMath-Regular}{LM Math 合成斜}
+\ccrawface{LMR}{lmroman10-regular.otf}
+\ccrawface{CM}{Cambria Math}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{register/c2-companion-text}：正文 LM Roman、公式字体 LM Math，四个命令都是 text，\verb|\setcompanion[route=text]{Cambria Math}|。
+\directlua{
+  local I = xenomath
+  cellcheck.role("text mathrm companion from \\setcompanion[route=text]", I.mathrm_profiles.text.companion, "Cambria Math")
+  cellcheck.role("sym mathrm companion untouched (built-in table)", I.mathrm_profiles.math.companion, "Latin Modern Roman")}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMR-I/0061}{L0/LMR/0061}{L0/LMR-B/0061}{L0/LMR-BI/0061}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L1/CM/1D6FC}{L1/CM/03B1}{L1/CM/1D6C2}{L1/CM/1D736}
+\serifrow{Omega}{Ω}{L1/LMR-I}{L0/LMR-I/03A9}{L0/LMR/03A9}{L0/LMR-B/03A9}{L0/LMR-BI/03A9}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/CM+sl}{L1/CM}{L1/CM+bd}{L1/CM+sb}
+\serifrow{Zhe}{Ж}{L2/NC-I}{L1/CM+sl}{L1/CM}{L1/CM+bd}{L1/CM+sb}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item text 路线的搭档换成 Cambria Math（角色检查见文首；sym 那边仍是内建表的 LM Roman）。跟 serif/text/lmroman 对照：LM Roman 没有的
+  小写希腊，\verb|\mathit| / \verb|\mathrm| / \verb|\mathbf| / \verb|\mathbfit| 改由 Cambria Math 的斜体 / 普通 / 粗正 / 粗斜码位补（以前是 LM Math）。
+\item $\aleph$、西里尔：Cambria Math 有普通字形，没有斜 / 粗版本，用它合成斜 / 粗（第 1 级）。用户指定的搭档不算表外后备，
+  "后备只补层 0 字体自己有的字"那条门禁不拦——LM Roman 没有西里尔，照样由 Cambria Math 补；内建表的 LM Math 没有西里尔，
+  以前这几格落兜底 NewCM。
+\item 裸打不受 text 开关影响，仍走 sym 那边（$\Omega$ 由 LM Roman 真斜补、$\aleph$ LM Math 合成斜、西里尔兜底）。
+\end{enumerate}
+\end{document}

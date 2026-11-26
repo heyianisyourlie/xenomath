@@ -1,0 +1,65 @@
+% serif/sym/native-range-script —— native-style + 表外码位 range="0400-"04FF（2026-11-16 Phase 4c 批 1）：
+%   - 包选项 native-style，公式字体 LM Math，正文字体 LM Roman（默认），range="0400-"04FF 交给 Cambria。
+%   - 主表：三个上游开关切 sym（\mathbfit 本来就是 sym）。表内 unicode-math 出了字的格跟纯 unicode-math 逐格相同；
+%     表外西里尔被 range 换进 Cambria 族，样式仍照 native_latin（裸打 / \mathit 斜、\mathrm 正、\mathbf 粗正、\mathbfit 粗斜）。
+%   - 附表：中途切回 text（\unimathsetup{mathrm=text, mathit=text, mathbf=text}）后，正文路线三列不再走 range，落兜底 NewCM；
+%     \sym... 写法仍走 Cambria range。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\ifdefined\ccvanilla\else\usepackage[native-style]{xenomath}\fi
+\unimathsetup{mathrm=sym, mathit=sym, mathbf=sym}
+\setmathfont{Latin Modern Math}
+\setmathfont[range="0400-"04FF]{Cambria}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMR}{LMRoman10-Regular}{正文 LM Roman 正}
+\ccabbr{LMR-I}{LMRoman10-Italic}{LM Roman 斜}
+\ccabbr{LMR-B}{LMRoman10-Bold}{LM Roman 粗}
+\ccabbr{C}{Cambria}{range 字体 Cambria 正}
+\ccabbr{C-I}{Cambria-Italic}{Cambria 斜}
+\ccabbr{C-B}{Cambria-Bold}{Cambria 粗}
+\ccabbr{C-BI}{Cambria-BoldItalic}{Cambria 粗斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{C}{Cambria}
+\ncabbrs{兜底}
+
+\begin{document}
+\textbf{serif/sym/native-range-script}：\verb|native-style|，正文 LM Roman，公式字体 LM Math，
+\verb|\setmathfont[range="0400-"04FF]{Cambria}|；主表 \verb|\mathrm| / \verb|\mathit| / \verb|\mathbf| 切 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{A}{A}{L0/LMM/1D434}{L0/LMM/1D434}{L0/LMM/0041}{L0/LMM/1D400}{L0/LMM/1D468}
+\serifrow{1}{1}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/0031}{L0/LMM/1D7CF}{L0/LMM/0031}
+\serifrow{alpha}{α}{L0/LMM/1D6FC}{L0/LMM/1D6FC}{L0/LMM/03B1}{L0/LMM/1D736}{L0/LMM/1D736}
+\serifrow{Omega}{Ω}{L0/LMM/03A9}{L0/LMM/1D6FA}{L0/LMM/03A9}{L0/LMM/1D6C0}{L0/LMM/1D734}
+\serifrow{digamma}{ϝ}{L2/NC}{L2/NC}{L2/NC}{L2/NC-B}{L2/NC}
+\serifrow{aleph}{ℵ}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}{L0/LMM/2135}
+\serifrow{Zhe}{Ж}{L1/C-I}{L1/C-I}{L0/C/0416}{L1/C-B}{L1/C-BI}
+\serifrow{zhe}{ж}{L1/C-I}{L1/C-I}{L0/C/0436}{L1/C-B}{L1/C-BI}
+\serifrow{Cherokee}{Ꭰ}{L2/NC-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{seriftable}
+\medskip
+\unimathsetup{mathrm=text, mathit=text, mathbf=text}
+\begin{seriftable}[附：切回 \texttt{mathrm=text, mathit=text, mathbf=text}（正文路线不走 range）]
+\serifrow{Zhe}{Ж}{L1/C-I}{L2/NC-I}{L2/NC}{L2/NC-B}{L1/C-BI}
+\end{seriftable}
+\medskip
+\begin{symtable}[附：\texttt{\textbackslash sym...} 写法（开关切 text 后仍走 Cambria range）]
+\symrow{Zhe}{Ж}{L1/C-I}{L0/C/0416}{L0/C/0416}{L1/C-B}{L1/C-B}{L1/C-BI}
+\end{symtable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item unicode-math 出了字的格子（拉丁、数字、希腊、$\aleph$、标点）全部与纯 unicode-math 逐格一致（\verb|selfcheck.py| 自动核对）。
+\item 表外西里尔 $Ж$ / $ж$ 按 \verb|range="0400-"04FF| 换进 Cambria 族并按 \verb|native_latin| 样式补救：裸打 / \verb|\mathit| 取 Cambria 斜、
+  \verb|\mathrm| 取 Cambria 正、\verb|\mathbf| 取 Cambria 粗、\verb|\mathbfit| 取 Cambria 粗斜。
+\item 切回 \verb|mathrm=text, mathit=text, mathbf=text| 后，正文路线三列不再受 range 管（落兜底 NewCM），裸打、\verb|\mathbfit| 与 \verb|\sym...| 仍走 Cambria range。
+\end{enumerate}
+\end{document}

@@ -1,0 +1,18 @@
+% scr-cal/s6 —— \usepackage[mathscr]{euscript} 换掉 \mathscr（2026-11-20 task-020）。修前也是 Euler（本包的 \mathscr 默认值走
+% \setmathfont[range=\mathscr]，不重定义命令），但会白加载 STIX、没装 STIX 时还误报警告；现在 \mathscr 已被换掉就不设默认值。
+% 判据：\mathscr{A} = eusm10（Euler）；\mathcal{A} 仍是本包默认经典 cmsy。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\usepackage[mathscr]{euscript}
+\setmathfont{Latin Modern Math}
+\directlua{dofile("../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x0041, "eusm10", "mathscr A from euscript (Euler)"},
+  {0x0041, "cmsy10", "mathcal A keeps the package default (classical cmsy)"},
+}}
+\begin{document}
+\pagestyle{empty}
+\(\mathscr{A}\,\mathcal{A}\)
+\end{document}

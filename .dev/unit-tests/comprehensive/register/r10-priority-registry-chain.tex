@@ -1,0 +1,33 @@
+% register/r10-priority-registry-chain —— 包选项 fallback-priority=registry-chain（2026-11-08，跟 r8 / r9 同一套配置，见
+% _priority-common）。registry-chain = 不分档：公式字体一家在最前，然后注册字体一个一个来，每个字体各档用尽（先真后合成）才轮到
+% 下一个。2026-11-09 起管所有多档命令（Phase 4a 条目 5）。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage[fallback-priority=registry-chain]{xenomath}
+\input{_priority-common}
+
+\begin{document}
+\textbf{register/r10-priority-registry-chain}：\verb|fallback-priority=registry-chain|，公式 LM Math，关掉最终兜底，依次注册
+Noto Sans Mono、Noto Sans Cherokee、Cambria、Times New Roman；四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{Omega}{Ω}{L1/LMR-I}{L1/LMR-I}{L0/LMM/03A9}{L0/LMM/1D6C0}{L1/LMR-BI}
+\serifrow{aleph}{ℵ}{L1/LMM+sl}{L1/LMM+sl}{L0/LMM/2135}{L1/LMM+bd}{L1/LMM+sb}
+\serifrow{digamma}{ϝ}{L2/NSM+sl}{L2/NSM+sl}{L2/NSM}{L2/NSM-B}{L2/NSM-B+sl}
+\serifrow{Zhe}{Ж}{L2/NSM+sl}{L2/NSM+sl}{L2/NSM}{L2/NSM-B}{L2/NSM-B+sl}
+\serifrow{Cherokee}{Ꭰ}{L2/NSC+sl}{L2/NSC+sl}{L2/NSC}{L2/NSC+bd}{L2/NSC+sb}
+\end{seriftable}
+\textitappendix{L1/LMM+sl}{L2/NSM+sl}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \textbf{跟 r8（default）差 $ϝ$、西里尔}：第 1 级没有，注册字体按顺序一个一个查——最先注册的 Noto Sans Mono 有这两个字，
+  就用它：斜体合成斜（它没有斜体），粗斜用它的真粗加合成斜（2026-11-09 起粗斜也按这个选项排；default 下是 Cambria 真粗斜），
+  轮不到后面 Cambria 的真设计。粗体 Noto Sans Mono 本来就是真粗，同 r8。
+\item $\Omega$、$\aleph$ 第 1 级就有（搭档真斜 / LM Math 合成），同 r8；切罗基只有 Noto Sans Cherokee 有，同 r8。
+\item text 路线 \verb|\mathit|（附表）同理：$\aleph$ 正文路线一家先（LM Math 合成斜），$Ж$ 用 Noto Sans Mono 合成斜。\verb|\mathrm| 只有一档，跟 r8 相同。
+\end{enumerate}
+\end{document}

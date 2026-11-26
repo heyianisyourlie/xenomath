@@ -1,0 +1,17 @@
+% E4：宏包共存——cleveref（惯例晚于 hyperref 加载；此处单独测试，不强制搭配 hyperref）。
+% 期望：正常编译 + 一条 U+13A2 重指日志。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：缺字数见下一行；后备字的落点见 robust_lands。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x13A2] = "NewCM10-BookItalic"}}
+\usepackage{hyperref}
+\usepackage{cleveref}
+\begin{document}
+见 \cref{eq:y}。
+\begin{equation}\label{eq:y}
+  Ꭲ = 1
+\end{equation}
+\end{document}

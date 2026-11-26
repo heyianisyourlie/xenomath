@@ -1,0 +1,28 @@
+% serif/sym/range-script-priority-true-design —— 表外 range + fallback-priority=true-design（2026-11-16 Phase 4c 批 1）。
+% X（Sylfaen）只有正体且关掉后备，另注册 Noto Sans Mono、Cambria。
+% true-design：不分层，先在所有字体里找真设计——因此 Ж 的 \mathit / \mathbfit 绕过 Sylfaen 合成取 Cambria，\mathbf 取先注册的 Noto Sans Mono 真粗。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage[fallback-priority=true-design]{xenomath}
+\input{_range-script-priority-common}
+
+\begin{document}
+\textbf{serif/sym/range-script-priority-true-design}：\verb|fallback-priority=true-design|，\verb|range="0400-"04FF| 交 Sylfaen（关后备与兜底），
+依次注册 Noto Sans Mono、Cambria；四个命令都是 sym。
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L0/LMM/1D44E}{L0/LMM/1D44E}{L0/LMM/0061}{L0/LMM/1D41A}{L0/LMM/1D482}
+\serifrow{Zhe}{Ж}{L2/C-I}{L2/C-I}{L0/SYL/0416}{L2/NSM-B}{L2/C-BI}
+\serifrow{Yat}{Ѣ}{L2/C-I}{L2/C-I}{L2/NSM}{L2/NSM-B}{L2/C-BI}
+\end{seriftable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item true-design 不分层：$Ж$ 在 Sylfaen 正体可用（\verb|\mathrm| 仍用 Sylfaen），但 Sylfaen 没有真斜 / 真粗 / 真粗斜，
+  真设计轮里 \verb|\mathit| / \verb|\mathbfit| 取 Cambria 真斜 / 真粗斜、\verb|\mathbf| 取排在第一的 Noto Sans Mono 真粗（均与 default 的 Sylfaen 合成不同）。
+\item Sylfaen 缺的 $Ѣ$（U+0462）同样在真设计轮里，\verb|\mathit| / \verb|\mathbfit| 落 Cambria、\verb|\mathbf| 落 Noto Sans Mono 真粗、\verb|\mathrm| 落 Noto Sans Mono 正体。
+\end{enumerate}
+\end{document}

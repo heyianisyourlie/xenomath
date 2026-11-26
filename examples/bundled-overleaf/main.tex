@@ -1,30 +1,75 @@
-% Self-contained / Overleaf example. Compile with LuaLaTeX.
-% This whole directory can be uploaded to Overleaf as-is: xenomath.sty,
-% xenomath-runtime.lua, and notation/fonts/ travel with the project, so
-% nothing needs to be installed on the server (no TEXMF registration).
+% xenomath example: a self-contained project (Overleaf-ready)
 %
-% xenomath ships no default fallback fonts — register your own with
-% \addnotationfont, either by system/TEXMF name or, as here, [path=...]
-% pointing at fonts bundled inside the project itself.
+% Upload this whole directory to Overleaf as it is. Nothing has to be
+% installed on the server: xenomath.sty and xenomath-runtime.lua sit next to
+% main.tex, and the three Noto fonts travel inside notation/fonts/.
+%
+% Fonts: bundled in this directory (Noto Sans Coptic, Noto Sans Cherokee,
+% Noto Sans Vai; SIL Open Font License 1.1, see notation/fonts/OFL.txt), plus
+% Latin Modern from the TeX distribution for the text and the labels.
+% Compile with: lualatex main.tex
 \documentclass{article}
 \usepackage{fontspec}
 \usepackage{unicode-math}
-% xenomath must be loaded before \setmathfont: it hooks unicode-math's
-% internal font-setting function to auto-register the math font for layer1
-% fallback (real italic first, FakeSlant clone second).
-\usepackage{xenomath}
+\usepackage{tabularx}
+\usepackage{xenomath}       % the copy in this directory is used first
 \setmainfont{Latin Modern Roman}
 \setmathfont{Latin Modern Math}
-\addnotationfont{NotoSansCoptic-Regular.ttf}[path=./notation/fonts/]
-\addnotationfont{NotoSansCherokee.ttf}[path=./notation/fonts/]
-\addnotationfont{NotoSansVai-Regular.ttf}[path=./notation/fonts/]
+
+% The code labels print characters that Latin Modern Mono does not have.
+% The bundled fonts supply them; this fallback is only for the labels and has
+% nothing to do with xenomath.
+\directlua{luaotfload.add_fallback("exlabels", {
+  "NotoSansCoptic-Regular.ttf:mode=node;",
+  "NotoSansCherokee.ttf:mode=node;",
+  "NotoSansVai-Regular.ttf:mode=node;"
+})}
+\setmonofont{Latin Modern Mono}[RawFeature={fallback=exlabels}]
+
+% Register the bundled files by relative path. The trailing slash in path=
+% is required: it is a directory, not part of the file name. These fonts
+% serve the serif chain, which is where bare characters are looked up.
+\registerfont[serif, path=./notation/fonts/]{NotoSansCoptic-Regular.ttf}
+\registerfont[serif, path=./notation/fonts/]{NotoSansCherokee.ttf}
+\registerfont[serif, path=./notation/fonts/]{NotoSansVai-Regular.ttf}
 
 \begin{document}
 
-Fonts load from \texttt{./notation/fonts/} instead of by system/TEXMF name:
+\section*{A project that carries its own package and fonts}
 
-\[
-  Ϣ \quad Ꭲ \quad ꗓ
-\]
+Overleaf has no TeX installation to register a package tree in, so the two
+package files are copied next to \texttt{main.tex}. The package looks for its
+engine file by name, so keep \texttt{xenomath.sty} and
+\texttt{xenomath-runtime.lua} together.
+
+The three fonts live in \texttt{notation/fonts/}. Each is registered with a
+relative path and a file name; \verb|path=| must end with a slash. They serve
+the serif chain, so bare Coptic, Cherokee and Vai letters find them at level 2:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}lllX@{}}
+\hline
+Input & Result & Set in & Comes from \\
+\hline
+\texttt{Ϣ} & $Ϣ$ & Noto Sans Coptic   & level 2, registered, slanted copy \\
+\texttt{ϣ} & $ϣ$ & Noto Sans Coptic   & level 2, registered, slanted copy \\
+\texttt{Ꭲ} & $Ꭲ$ & Noto Sans Cherokee & level 2, registered, slanted copy \\
+\texttt{Ꭰ} & $Ꭰ$ & Noto Sans Cherokee & level 2, registered, slanted copy \\
+\texttt{ꗓ} & $ꗓ$ & Noto Sans Vai      & level 2, registered, slanted copy \\
+\hline
+\end{tabularx}
+\end{center}
+
+\noindent
+These fonts have a single upright face, so the italic of a bare variable is a
+slanted copy of it. That is the same quality order used everywhere else: a
+real design would be preferred, and none of the three has one.
+
+\section*{Licences}
+
+The Noto fonts are distributed under the SIL Open Font License 1.1; the
+licence text is in \texttt{notation/fonts/OFL.txt} and must travel with them.
+Fonts you bundle yourself keep their own licence. The package files are CC0 1.0
+(see the repository's \texttt{LICENSE}).
 
 \end{document}

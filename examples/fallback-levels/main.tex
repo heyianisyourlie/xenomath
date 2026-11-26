@@ -1,0 +1,95 @@
+% xenomath example: the three levels of the fallback search
+%
+% The math font is Cambria Math, whose coverage is narrower than Latin
+% Modern's. One font is registered for the serif chain, one for the sans
+% chain, and the monospaced final fallback is replaced. Every character in
+% the table is labelled with its input, the level and the font it comes from.
+%
+% Fonts: Cambria Math and Cambria (Windows, Microsoft Office), Gadugi
+% (Windows), DejaVu Sans Mono (TeX distribution), and Noto Sans Vai, which you
+% may have to install (https://fonts.google.com/noto).
+% Compile with: lualatex main.tex
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{tabularx}
+\usepackage{xenomath}       % must come before the first \setmathfont
+\setmainfont{Latin Modern Roman}
+\setmathfont{Cambria Math}
+
+% The code labels print characters that DejaVu Sans Mono does not have.
+% This fallback is only for the labels; it has nothing to do with xenomath.
+\directlua{luaotfload.add_fallback("exlabels", {
+  "DejaVuSansMono.ttf:mode=node;",
+  "Cambria:mode=node;",
+  "gadugi.ttf:mode=node;",
+  "NotoSansVai-Regular.ttf:mode=node;"
+})}
+\setmonofont{DejaVu Sans Mono}[RawFeature={fallback=exlabels}]
+
+% Level 2. The key says which chain the font serves, not what the font is:
+% Noto Sans Vai is a sans-serif design, but bare Vai characters are serif
+% characters, so it is registered for the serif chain.
+\registerfont[serif]{Noto Sans Vai}
+% Ebrima, which ships with Windows, also has Vai:
+% \registerfont[serif]{Ebrima}
+
+% Gadugi has Cherokee; the sans commands look for it there.
+\registerfont[sans]{Gadugi}
+
+% Replace the last-resort font of the monospaced chain only. The serif and
+% sans slots keep their defaults (New Computer Modern and its sans).
+\registerfont[final-fallback, mono]{DejaVu Sans Mono}
+
+\begin{document}
+
+\section*{Three levels, one table}
+
+Cambria Math is the font in use. Its companion is Cambria, the text family it
+was designed with. Nothing in level 1 has Vai or Cherokee, so the registered
+fonts supply those. The serif slot of the final fallback still uses New
+Computer Modern, and the monospaced slot was replaced above. The table gives
+the input, the result, the level and the font for every sample:
+
+\begin{center}
+\begin{tabularx}{\textwidth}{@{}llcX@{}}
+\hline
+Input & Result & Level & Set in \\
+\hline
+\texttt{ж}            & $ж$            & 1 & Cambria Italic (the companion) \\
+\texttt{ϣ}            & $ϣ$            & 1 & Cambria Italic (the companion) \\
+\texttt{α}            & $α$            & 1 & Cambria Math, its italic alphabet \\
+\texttt{ℵ}            & $ℵ$            & 1 & Cambria Math, slanted copy \\
+\texttt{ꗓ}            & $ꗓ$            & 2 & Noto Sans Vai, slanted copy \\
+\texttt{\textbackslash{}mathsf\{Ꭲ\}}   & $\mathsf{Ꭲ}$   & 2 & Gadugi, upright \\
+\texttt{Ꭲ}            & $Ꭲ$            & 3 & New Computer Modern Italic \\
+\texttt{\textbackslash{}mathsf\{ж\}}   & $\mathsf{ж}$   & 3 & New Computer Modern Sans \\
+\texttt{\textbackslash{}mathtt\{ԑ\}}   & $\mathtt{ԑ}$   & 3 & DejaVu Sans Mono (replaced slot) \\
+\hline
+\end{tabularx}
+\end{center}
+
+\noindent
+Cyrillic and Coptic are missing from the math font but present in the
+companion, so a bare letter takes Cambria's real italic. $\alpha$ is in the
+math font itself. $\aleph$ has a single glyph in the math font and no italic,
+so a slanted copy is made.
+
+Vai comes from Noto Sans Vai, registered for the serif chain even though the
+font is sans-serif. Cherokee in a sans command comes from Gadugi. Both are
+level 2 because they were added with \verb|\registerfont|.
+
+Cherokee is also wanted as a serif character; Gadugi serves only the sans
+chain, and a chain never borrows from another. So the serif slot of the final
+fallback supplies it. The monospaced slot was replaced above, and only that
+slot: $\mathtt{ԑ}$, a Cyrillic letter that New Computer Modern Mono does not
+have, is found in DejaVu Sans Mono, the new last-resort font (with the default
+slot it would be missing), while the serif slot is still New Computer Modern.
+
+\noindent
+The monospaced slot is the only one replaced. If you replace the serif slot
+instead, the extra New Computer Modern Math entry that comes with the default
+serif fallback is dropped with it (see \S4.2 of \texttt{doc/manual.md}).
+Replacing the sans or mono slot leaves it in place.
+
+\end{document}

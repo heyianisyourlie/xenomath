@@ -1,0 +1,51 @@
+% register/c4-companion-sf —— 公式字体的 sans 搭档：\setcompanion[target=sf, scale=0.9]{Calibri}（2026-11-08 Phase 4a 条目 4）。
+% 公式字体 Cambria Math（sans 配对表外，本会用表外后备 NewCM Sans，见 sans/sym/cambria）。另量借字缩放。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Cambria Math}
+\setcompanion[target=sf, scale=0.9]{Calibri}
+\def\cclibdir{../_lib}
+\input{../sans/_sans-common}
+
+\ccabbr{CM}{CambriaMath}{公式字体 Cambria Math}
+\ccabbr{CAL}{Calibri}{用户指定的 sans 搭档 Calibri 正（缩 0.9）}
+\ccabbr{CAL-I}{Calibri-Italic}{Calibri 斜}
+\ccabbr{CAL-B}{Calibri-Bold}{Calibri 粗}
+\ccabbr{CAL-BI}{Calibri-BoldItalic}{Calibri 粗斜}
+\ccrawface{CM}{Cambria Math}
+\ccrawface{CAL}{Calibri}
+\ncsabbrs{兜底}
+
+\begin{document}
+\textbf{register/c4-companion-sf}：公式字体 Cambria Math，\verb|\setcompanion[target=sf, scale=0.9]{Calibri}|，四个 sans 命令都是 sym。
+% 借字缩放：\mathsf{α} 由 Calibri 补，宽度 = Calibri 自己的 α × 0.9
+\setbox0\hbox{$\mathsf{α}$}\setbox2\hbox{\fontspec{Calibri}α}
+% 容差 0.01pt：缩放后字号取整，差千分之一 pt 量级（实测 5.106 vs 5.107）；不缩放会差 0.57pt
+\directlua{cellcheck.assert(math.abs(tex.box[0].width - 0.9 * tex.box[2].width) < 655, string.format(
+  "scale=0.9: mathsf{alpha} \csstring\%.3fpt vs Calibri alpha \csstring\%.3fpt x 0.9",
+  tex.box[0].width / 65536, tex.box[2].width / 65536))}
+
+\rawpart
+\resulthead
+\begin{sanstable}
+\sansrow{a}{a}{L0/CM/1D5BA}{L0/CM/1D622}{L0/CM/1D5EE}{L0/CM/1D656}
+\sansrow{1}{1}{L0/CM/1D7E3}{L1/CAL-I}{L0/CM/1D7ED}{L1/CAL-BI}
+\sansrow{alpha}{α}{L1/CAL}{L1/CAL-I}{L0/CM/1D770}{L0/CM/1D7AA}
+\sansrow{Omega}{Ω}{L1/CAL}{L1/CAL-I}{L0/CM/1D76E}{L0/CM/1D7A8}
+\sansrow{Zhe}{Ж}{L1/CAL}{L1/CAL-I}{L1/CAL-B}{L1/CAL-BI}
+\sansrow{Cherokee}{Ꭰ}{L2/NCS}{L2/NCS-I}{L2/NCS-B}{L2/NCS-BI}
+\end{sanstable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 对照 sans/sym/cambria：那里搭档位置是表外后备 NewCM Sans，只给 Cambria Math 自己有 sans 码位的字补样式，$\alpha$、$\Omega$、
+  西里尔都落第 2 级。这里用户指定了 Calibri，\textbf{不算后备、不受门禁限制}：\verb|\mathsf| / \verb|\mathsfit| 的 $\alpha$、$\Omega$
+  和四列的西里尔都由 Calibri 对应字面补（第 1 级）。
+\item Cambria Math 自己有的 sans 码位照旧在第 0 级（拉丁四列、sans 正 / 粗 sans 数字、粗 sans 希腊）。
+\item \verb|scale=0.9|：借来的字整体缩 0.9（文首量了 \verb|\mathsf|$\{α\}$ 的字宽 = Calibri 的 $\alpha$ × 0.9）。
+\item 切罗基 Calibri 没有，去兜底 NewCM Sans。
+\item 搭档用正文字体时按它的字面 + 基础字母补，跟表外后备走同一条路，只是没有门禁。
+\end{enumerate}
+\end{document}

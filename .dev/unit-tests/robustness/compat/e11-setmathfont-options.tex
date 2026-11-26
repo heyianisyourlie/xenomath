@@ -1,0 +1,25 @@
+% E11：\setmathfont 带 unicode-math 自己的选项（2026-11-20 task-019 引擎冷审，Antigravity 报、委托方修）。
+% - math-style=ISO 等是 unicode-math 的键：本包以前把整串选项原样记下、在 \begin{document} 建层 1 的字体时转给
+%   \newfontfamily（本机 fontspec 2.9e 不认识的键直接收下不报错，别的版本可能报错）；现在只转 unicode-math 筛剩下的那份。
+% - \setmathfont[version=bold]{Cambria Math} 是给 \boldmath 用的：以前也被当成主公式字体记下，层 1 按 Cambria Math 建，
+%   普通公式里的 Ϩ 都变成 Cambria Math 合成斜；现在只记普通版，Ϩ 照常落 NewCM 斜体（兜底）。
+% 判据：主公式字体记录 = Latin Modern Math、选项里没有 unicode-math 的键；普通公式 Ϩ 落 NewCM10-BookItalic；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{xenomath}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\setmainfont{Latin Modern Roman}
+\setmathfont[math-style=ISO]{Latin Modern Math}
+\setmathfont[version=bold]{Cambria Math}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_lands{[0x3E8] = "NewCM10-BookItalic"}}
+\begin{document}
+\directlua{
+  local name = token.get_macro("g_pn_mathfontname_tl") or ""
+  local feat = token.get_macro("g_pn_mathfontfeat_tl") or ""
+  robust_expect(name == "Latin Modern Math", "main math font recorded = [" .. name .. "] (the version=bold font must not replace it)")
+  robust_expect(not feat:find("math-style", 1, true) and not feat:find("version", 1, true),
+    "recorded features [" .. feat .. "] carry no unicode-math keys")}
+$Ϩ + x$
+\end{document}

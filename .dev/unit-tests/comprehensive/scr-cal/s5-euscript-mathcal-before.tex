@@ -1,0 +1,17 @@
+% scr-cal/s5 —— 同 s4，euscript 写在本包之前（2026-11-20 task-020）。以前同样被本包 \begin{document} 时的 cmsy 默认值盖掉。
+% 判据：\mathcal{A} = eusm10（Euler）；\mathscr{A} 仍是本包默认 STIX。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage[mathcal]{euscript}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\directlua{dofile("../_lib/anchorcheck.lua")}
+\directlua{anchor_expect_glyphs{
+  {0x1D49C, "STIX-Regular", "mathscr A keeps the package default (STIX)"},
+  {0x0041, "eusm10", "mathcal A keeps euscript's Euler script (loaded before the package)"},
+}}
+\begin{document}
+\pagestyle{empty}
+\(\mathscr{A}\,\mathcal{A}\)
+\end{document}

@@ -1,0 +1,55 @@
+% sans 对照表的公共部分（2026-11-03 起）：sans/sym/、sans/text/ 下各份在设好字体之后 \input{../_sans-common}。
+% 本文件不能单独编译。每份文档的结构（照原 mathit-modes/mathit-sym-text.tex，跟 ../serif/ 一致）：
+%   (1) 配置说明  (2) 原始字形表（\ccrawtable）  (3) 结果表（\sansrow，四列 = 四个 sans 命令）
+%   (4) 图例（\levellegend + \cclegend）  (5) 结论
+% 结果表每格的"级别 / 落点"标注同时就是检查项（见 ../_lib/cellcheck.tex），期望值一律编译后实测回填。
+\usepackage[margin=2cm]{geometry}
+\usepackage[scheme=plain]{ctex}
+\providecommand\cclibdir{../../_lib}   % 别的目录（如 register/）借用本文件时先自己 \def\cclibdir
+\input{\cclibdir/cellcheck}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{0.6ex}
+
+% sans 兜底 New Computer Modern Sans 四个字面（表外后备默认也是它）：各份在自己的简称之后调用，原始字形表里排在最后
+\newcommand\ncsabbrs[1]{%
+  \ccabbr{NCS}{NewCMSans10-Book}{#1 NewCM Sans 正}
+  \ccabbr{NCS-I}{NewCMSans10-BookOblique}{NewCM Sans 斜}
+  \ccabbr{NCS-B}{NewCMSans10-Bold}{NewCM Sans 粗}
+  \ccabbr{NCS-BI}{NewCMSans10-BoldOblique}{NewCM Sans 粗斜}
+  \ccrawface{NCS}{NewCMSans10-Book.otf}
+  \ccrawface{NCS-I}{NewCMSans10-BookOblique.otf}
+  \ccrawface{NCS-B}{NewCMSans10-Bold.otf}
+  \ccrawface{NCS-BI}{NewCMSans10-BoldOblique.otf}}
+
+% 统一的字符组：拉丁小写 / 大写、数字、小写 / 大写希腊、西里尔、切罗基、标点
+\newcommand\sansrawrows{a/a, A/A, 1/1, alpha/α, Omega/Ω, Zhe/Ж, Cherokee/Ꭰ, period/.}
+
+% \begin{sanstable}[<小标题>] ... \end{sanstable}：小标题跟表装在一个盒子里，不会被分页拆开
+\NewDocumentEnvironment{sanstable}{o}
+  {\par\noindent\begin{minipage}{\linewidth}\IfValueT{#1}{\textbf{#1}\par\smallskip}%
+   \begin{tabular}{l c c c c}\hline
+   字符 & \texttt{\textbackslash mathsf} & \texttt{\textbackslash mathsfit}
+        & \texttt{\textbackslash mathbfsf} & \texttt{\textbackslash mathbfsfit}\\\hline}
+  {\hline\end{tabular}\end{minipage}\par}
+% \sansrow{<标签>}{<字符>}{<\mathsf 格>}{<\mathsfit 格>}{<\mathbfsf 格>}{<\mathbfsfit 格>}，格 = <级>/<简称>[/<码位>]
+\newcommand\sansrow[6]{\texttt{#1} & \ccell{\mathsf}{#2}{#3} & \ccell{\mathsfit}{#2}{#4}
+  & \ccell{\mathbfsf}{#2}{#5} & \ccell{\mathbfsfit}{#2}{#6}\\[2pt]}
+
+% 各部分标题（各份照这个顺序排：\rawpart → \resulthead + sanstable → \legendpart → \conclusionhead）
+\newcommand\rawpart{\par\medskip\textbf{(1) 候选字体原始字形}（直接用字体排，不经过本包；空白格 = 该字体没有
+  这个字。第一列是层 0 字体的普通码位（sym = 公式字体，text = 正文 sans 字体的四个字面）；公式字体有没有某个
+  sans 码位，见结果表 \texttt{L0} 格下方的码位）\par\smallskip
+  \ccrawtable{\sansrawrows}\par}
+\newcommand\resulthead{\par\medskip\textbf{(2) 实际结果}（每格：渲染结果、级别 + 落点简称、第 0 级的码位；这些标注
+  同时是自动检查项，编译时逐格核对）\par\smallskip}
+\newcommand\legendpart{\par\medskip\textbf{(3) 图例}\par\smallskip\levellegend\par\smallskip\cclegend\par}
+\newcommand\conclusionhead{\par\medskip\textbf{(4) 结论}\par}
+
+\newcommand\levellegend{%
+  \textbf{级别}：\texttt{L0} = 第 0 级，层 0 字体（sym = 公式字体，text = 正文 sans 字体）自己就有对应的字，原样用；
+  \texttt{L1} = 第 1 级，层 0 字体的 sans 搭档（配对表内）或表外后备补字 / 补样式，也包括层 0 字体自己合成斜 / 粗；
+  \texttt{L2} = 第 2 级，注册进 sans 链的字体，最后是 sans 兜底 New Computer Modern Sans；
+  \texttt{--} = sans 命令不管的字符（标点等），照旧留在公式字体。
+  sans 命令缺字时只找 sans 字体，不借衬线字体顶替。
+  用 \texttt{range} 的 sans 样式前缀（\texttt{sfup/} 等）把字换进某个字体 X 的族时，X 自己有的字也算第 0 级；
+  X 缺的字仍按上面三级回退（X 一家 → 注册进 sans 链的字体 → 兜底）。}

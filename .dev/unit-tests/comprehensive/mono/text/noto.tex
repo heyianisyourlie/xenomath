@@ -1,0 +1,43 @@
+% mono/text/noto —— \mathtt 正文路线，正文等宽字体 Noto Sans Mono（覆盖广，连 ℵ 都有），公式字体 LM Math。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmonofont{Noto Sans Mono}
+\unimathsetup{mathtt=text}
+\input{../_mono-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{LMT}{LMMono10-Regular}{sym 等宽搭档 LM Mono}
+\ccabbr{NSM}{NotoSansMono-Regular}{正文等宽 Noto Sans Mono（text 层 0）}
+\ccrawface{NSM}{Noto Sans Mono}
+\ccrawface{LMM}{latinmodern-math.otf}
+\nctabbrs{兜底}
+
+\begin{document}
+\textbf{mono/text/noto}：\verb|mathtt=text|，\verb|\setmonofont{Noto Sans Mono}|；\verb|\symtt| 一列是 sym，对照用。
+
+\rawpart
+\resulthead
+\begin{monotable}
+\monorow{a}{a}{L0/NSM/0061}{L0/LMM/1D68A}
+\monorow{A}{A}{L0/NSM/0041}{L0/LMM/1D670}
+\monorow{1}{1}{L0/NSM/0031}{L0/LMM/1D7F7}
+\monorow{alpha}{α}{L0/NSM/03B1}{L2/NCT}
+\monorow{\textbackslash alpha}{\alpha}{L0/NSM/03B1}{L2/NCT}
+\monorow{Omega}{Ω}{L0/NSM/03A9}{L1/LMT}
+\monorow{digamma}{ϝ}{L0/NSM/03DD}{L2/NCT}
+\monorow{aleph}{ℵ}{L0/NSM/2135}{L2/MISSING}
+\monorow{Zhe}{Ж}{L0/NSM/0416}{L2/NCT}
+\monorow{Cherokee}{Ꭰ}{L2/MISSING}{L2/MISSING}
+\monorow{period}{.}{--/LMM}{--/LMM}
+\end{monotable}
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item 正文路线：Noto Sans Mono 自己有的字全在第 0 级（希腊、西里尔、$ϝ$、$\aleph$）；切罗基它和兜底 NewCM Mono 都没有，缺字。
+  命令 \verb|\alpha| 进来是数学斜体码位，同样还原成 $α$ 用 Noto Sans Mono 的（2026-11-22 task-024；以前落兜底 NewCM Mono）。
+\item \verb|\symtt|（sym）不看正文等宽字体：仍是公式字体 LM Math → 它的家族 LM Mono → 兜底。想让 sym 也用 Noto Sans Mono 补，
+  \verb|\registerfont[mono]{Noto Sans Mono}| 注册进等宽链。
+\end{enumerate}
+\end{document}

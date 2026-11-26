@@ -1,0 +1,108 @@
+% serif/sym/range-script-textfont —— 文字名交**正文字体**（2026-11-17 第二轮改动一的验证表）：
+%   - range=Latin 交 Segoe UI：裸打 / \mathit 用 Segoe UI Italic、\mathbf 用 Bold、\mathbfit 用 Bold Italic、
+%     \mathrm 用 Regular（斜的就是斜的——第一轮的字母表名写法会让 unicode-math 把字母表降成 up，
+%     裸打也给正体）；Å（212B）/ Ⅎ（2132）是第二轮改动二新收进 Latin 的"本来在符号表里的字"
+%     （Segoe UI 缺这两个字形，落兜底第二档 NewCM Math，覆盖归覆盖、字形归字形）；
+%   - range=Greek 交 Libertinus Serif：α 斜体真字面、\mathrm 正体、\mathbf / \mathbfit 真粗 / 真粗斜；
+%     Ω（2126 欧姆符号）是第二轮新收进 Greek 的表内字，跟 Ω（03A9）一样走 X；
+%   - range=it/Cyrillic 交 Times New Roman：带前缀时只有斜体那几列进 X 且是斜体真字面。
+%   说明：Å Ⅎ Ω 三个字符用 \char".... 写（这几个码位手打容易混），原始字形表因此不列它们。
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage{unicode-math}
+\usepackage{xenomath}
+\setmainfont{Cambria}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=Latin]{Segoe UI}
+\setmathfont[range=Greek]{Libertinus Serif}
+\setmathfont[range=it/Cyrillic]{Times New Roman}
+\input{../_serif-common}
+
+\ccabbr{LMM}{LatinModernMath-Regular}{公式字体 LM Math}
+\ccabbr{SEG}{SegoeUI}{range 落点 Segoe UI 正}
+\ccabbr{SEG-I}{SegoeUI-Italic}{Segoe UI 斜}
+\ccabbr{SEG-B}{SegoeUI-Bold}{Segoe UI 粗}
+\ccabbr{SEG-BI}{SegoeUI-BoldItalic}{Segoe UI 粗斜}
+\ccabbr{LS}{LibertinusSerif-Regular}{range 落点 Libertinus Serif 正}
+\ccabbr{LS-I}{LibertinusSerif-Italic}{Libertinus Serif 斜}
+\ccabbr{LS-B}{LibertinusSerif-Bold}{Libertinus Serif 粗}
+\ccabbr{LS-BI}{LibertinusSerif-BoldItalic}{Libertinus Serif 粗斜}
+\ccabbr{TNR}{TimesNewRomanPSMT}{range 落点 Times New Roman 正}
+\ccabbr{TNR-I}{TimesNewRomanPS-ItalicMT}{Times New Roman 斜}
+\ccabbr{NCM}{NewCMMath-Book}{兜底第二档 NewCM Math 正}
+\ccabbr[slant]{NCM+sl}{NewCMMath-Book}{NewCM Math 合成斜}
+\ccabbr{NCM-B}{NewCMMath-Bold}{NewCM Math 粗}
+\ccabbr[slant]{NCM-B+sl}{NewCMMath-Bold}{NewCM Math 粗 + 合成斜}
+\ccrawface{LMM}{latinmodern-math.otf}
+\ccrawface{SEG}{Segoe UI}
+\ccrawface{LS}{Libertinus Serif}
+\ccrawface{TNR}{Times New Roman}
+\ncabbrs{兜底}
+
+\renewcommand\serifrawrows{a/a, A/A, alpha/α, Omega/Ω, Zhe/Ж, period/.}
+
+\begin{document}
+\textbf{serif/sym/range-script-textfont}：公式字体 LM Math，三种文字名分别交正文字体；
+测"斜的就是斜的"（\texttt{range=Latin} / \texttt{range=Greek}）与带前缀的 \texttt{it/Cyrillic}。
+\directlua{
+  local function cov(t, cp)
+    for _, iv in ipairs(t.range_cps or {}) do
+      if cp >= iv[1] and cp <= iv[2] then return true end
+    end
+    return false
+  end
+  local function find(font, cp, excl)
+    for _, t in pairs(xenomath.range_anchors) do
+      if t.raw == font and cov(t, cp) and (not excl or not cov(t, excl)) then return t end
+    end
+  end
+  local function pcov(t, pfx, cp)
+    local p = t and t.prefixed_ranges and t.prefixed_ranges[pfx]
+    if not p then return false end
+    for _, iv in ipairs(p.cps or {}) do
+      if cp >= iv[1] and cp <= iv[2] then return true end
+    end
+    return false
+  end
+  local lat = find("Segoe UI", 0x0061, 0x0416)
+  local grk = find("Libertinus Serif", 0x03B1)
+  local cyr
+  for _, t in pairs(xenomath.range_anchors) do
+    if t.raw == "Times New Roman" and t.prefixed_ranges and t.prefixed_ranges.it then cyr = t end
+  end
+  cellcheck.assert(lat and grk and cyr, "three range records found")
+  cellcheck.assert(cov(lat, 0x212B) and cov(lat, 0x2132), "Latin covers the newly added in-table letters")
+  cellcheck.assert(cov(grk, 0x2126) and cov(grk, 0x03A9), "Greek covers the ohm sign and capital omega")
+  cellcheck.assert(not cov(lat, 0x03B1) and not cov(grk, 0x0061), "names do not cross scripts")
+  cellcheck.assert(pcov(cyr, "it", 0x0416) and pcov(cyr, "it", 0x0436), "it/Cyrillic covers both cases in the record")
+  cellcheck.assert(cyr.prefixed_ranges.it.names == false, "it/Cyrillic recorded as codepoints only")
+}
+
+\rawpart
+\resulthead
+\begin{seriftable}
+\serifrow{a}{a}{L1/SEG-I}{L1/SEG-I}{L0/SEG/0061}{L1/SEG-B}{L1/SEG-BI}
+\serifrow{A}{A}{L1/SEG-I}{L1/SEG-I}{L0/SEG/0041}{L1/SEG-B}{L1/SEG-BI}
+\serifrow{angstrom}{\char"212B}{L2/NCM+sl}{L2/NCM+sl}{L2/NCM}{L2/NCM-B}{L2/NCM-B+sl}
+\serifrow{turned-F}{\char"2132}{L2/NCM+sl}{L2/NCM+sl}{L2/NCM}{L2/NCM-B}{L2/NCM-B+sl}
+\serifrow{alpha}{α}{L1/LS-I}{L1/LS-I}{L0/LS/03B1}{L1/LS-B}{L1/LS-BI}
+\serifrow{Omega}{Ω}{L1/LS-I}{L1/LS-I}{L0/LS/03A9}{L1/LS-B}{L1/LS-BI}
+\serifrow{ohm}{\char"2126}{L1/LS-I}{L1/LS-I}{L0/LS/2126}{L1/LS-B}{L1/LS-BI}
+\serifrow{Zhe}{Ж}{L1/TNR-I}{L1/TNR-I}{L2/NC}{L2/NC-B}{L2/NC-BI}
+\serifrow{period}{.}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}{L0/LMM/002E}
+\end{seriftable}
+
+\legendpart
+\conclusionhead
+\begin{enumerate}
+\item \verb|range=Latin| 交正文字体 Segoe UI：裸打 / \verb|\mathit| 走 Segoe UI **Italic**、\verb|\mathbf| 走 Bold、
+  \verb|\mathbfit| 走 **Bold Italic**、\verb|\mathrm| 走 Regular——斜的就是斜的（第二轮改动一）。
+\item \verb|range=Greek| 交正文字体 Libertinus Serif 同理：$\alpha$ 用斜体真字面、\verb|\mathrm| 用正体、
+  \verb|\mathbf| / \verb|\mathbfit| 用真粗 / 真粗斜。
+\item 带前缀 \verb|range=it/Cyrillic| 只有斜体那几列进 X（裸打 / \verb|\mathit| / \verb|\symit|），
+  且是 Times New Roman 的斜体真字面；\verb|\mathrm| / \verb|\mathbf| / \verb|\mathbfit| 不受影响。
+\item Å（212B）/ Ⅎ（2132）/ Ω（2126）是第二轮改动二（Scripts.txt 全收）新收进文字名的"本来在 unicode-math
+  符号表里的字"：Ω 跟 \verb|Greek| 走 Libertinus Serif（有这个字形），Å Ⅎ 虽然在 \verb|Latin| 的覆盖里、
+  但 Segoe UI 缺这两个字形，照常走回退链落到兜底第二档 NewCM Math——覆盖归覆盖、字形归字形，结果合理。
+\end{enumerate}
+\end{document}

@@ -1,0 +1,18 @@
+% C1 \text{} 应缺字（正文场景，本包永远不管，\up{} 已退役无替代）；\mathrm{} 应正体
+% （数学字母表命令重指，2026-07-13 起已支持后备字符）。
+% 判据（2026-11-20 Phase 5 批 1 改自动检查，期望值取自回归 rp3）：按出现顺序，\text{} 里三个字留在 LM Roman（缺字，
+% log 15 行 Missing character），\mathrm{} 里三个字落后备字体的正体（NewCM Book、Noto 不合成斜）。
+% selfcheck-missing: 15
+\documentclass{article}
+\usepackage{xenomath}
+\input{../_common/test-preamble.tex}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_sequence{{0x13A2, "LMRoman10-Regular"}, {0xA5D3, "LMRoman10-Regular"}, {0x10600, "LMRoman10-Regular"},
+    {0x13A2, "NewCM10-Book/0"}, {0xA5D3, "NotoSansVai-Regular/0"}, {0x10600, "NotoSansLinearA-Regular/0"}}}
+\begin{document}
+公式内 \verb|\text{}| 裸打（预期缺字，Latin Modern Roman 没有；正文场景本包永远不管，
+无任何替代工具）: $\text{Ꭲꗓ𐘀}$
+
+公式内 \verb|\mathrm{}| 裸打（数学字母表命令重指，预期正体正常渲染，非缺字亦非默认斜体）:
+$\mathrm{Ꭲꗓ𐘀}$
+\end{document}

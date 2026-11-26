@@ -1,0 +1,17 @@
+% E17：math-style=french（大写拉丁、全部希腊正体，小写拉丁斜体）时，本包自己决定斜体的那几处跟着它（2026-11-23 task-027，e16 的姊妹篇）。
+% 表外字母按拉丁字母的大小写走：ж 斜、Ж 正；range=Greek 交出去的 α、Γ 正。以前 α 被换成数学斜体、Ж 补成斜体。
+% 判据（按出现顺序）：x 落 LM Math 数学斜体码位；α、Γ 落 Cambria Math 普通码位；ж 落 NewCM10-BookItalic、Ж 落 NewCM10-Book；0 缺字。
+% selfcheck-missing: 0
+\documentclass{article}
+\usepackage{fontspec}
+\usepackage[math-style=french]{unicode-math}
+\usepackage{xenomath}
+\setmathfont{Latin Modern Math}
+\setmathfont[range=Greek]{Cambria Math}
+\directlua{dofile("../_lib/robustcheck.lua")
+  robust_sequence{{0x1D465, "LatinModernMath-Regular"}, {0x3B1, "CambriaMath"}, {0x393, "CambriaMath"},
+    {0x436, "NewCM10-BookItalic"}, {0x416, "NewCM10-Book/0"}}}
+\begin{document}
+\pagestyle{empty}
+$x\quad α\quad Γ\quad ж\quad Ж$
+\end{document}

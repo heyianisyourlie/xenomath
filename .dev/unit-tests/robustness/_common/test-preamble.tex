@@ -1,0 +1,30 @@
+% 共享测试 helper：cm/Latin Modern 风格。xenomath 重新定义范围后不再设置任何字体，
+% 测试文件先 \usepackage{xenomath}，再 \input 引入这份标准设置（硬性顺序要求：本包
+% 必须在 \setmathfont 之前加载，装晚了 hook 拦不到、现在会直接硬报错，见 .sty），避免
+% 每个测试文件重复贴同样的 \setmainfont/\setmathfont/ctex。仅供 .dev/unit-tests 与
+% .dev/tests 内部测试文件使用，不是给真实消费方抄的模板（消费方字体风格各有差异，直接
+% 在各自 preamble 里配置，见 standard-configs/）。
+%
+% 无 \spchar：正文场景本包不管，这是消费文档自己的字体设置责任，不是本包该提供的补丁。
+% 西里尔文字用 polyglossia 正规处理（\setotherlanguage + \newfontfamily\russianfont +
+% \textrussian{}），不是自动兜底 fallback 补字形那种做法——跟本包机制无关，纯粹是文档
+% 自己的语言/字体设置。注意 Coptic/Cherokee/Vai/线形文字A 这类本包专属稀有字体不受此
+% 影响，正文里出现依然会缺字，这正是要证明的边界（本包+\mathrm 能在公式里处理，纯正文
+% 场景处理不了），不是需要修的问题。
+\RequirePackage{fontspec}
+\RequirePackage{unicode-math}
+\setmainfont{Latin Modern Roman}
+\setmathfont{Latin Modern Math}
+% 本包不再自带默认后备字体链（见 xenomath.sty 用法说明），测试套件需要的四个罕见
+% 文字覆盖测试字体在这里显式注册——按名注册，字体本身放在独立的机器级 TEXMF 字体库
+% （运行测试的机器自己装，与本包解耦）。
+\registerfont{Noto Serif}
+\registerfont{Noto Sans Coptic}
+\registerfont{Noto Sans Cherokee}
+\registerfont[serif]{Noto Sans Vai}
+\registerfont[serif]{Noto Sans Linear A}
+\RequirePackage[UTF8]{ctex}
+\RequirePackage{polyglossia}
+\setmainlanguage{english}
+\setotherlanguage{russian}
+\newfontfamily\russianfont{Noto Serif}
