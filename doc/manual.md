@@ -484,14 +484,18 @@ fontspec (system or TEXMF), or a file name when `path=` is given. Register fonts
 in the preamble; the families derived from your math font are built at
 `\begin{document}`.
 
-**Modes** (at most one):
+#### 4.1.1 Modes
+
+Give at most one mode:
 
 | Mode | Effect |
 |---|---|
 | `add-fallback` (default) | append the font to the ordered fallback chain |
 | `final-fallback` | replace the last-resort slot(s) instead; see §4.2 |
 
-**Sides** (any combination):
+#### 4.1.2 Sides
+
+Give any combination of sides:
 
 | You write | Effect |
 |---|---|
@@ -530,7 +534,7 @@ both DejaVu Serif and DejaVu Sans (`Latin Modern`, `Libertinus`, `Liberation`,
 keys; register the specific member by name instead. A font that is not installed
 produces one clear error rather than a page of fontspec errors.
 
-#### 4.1.1 Feature keys
+#### 4.1.3 Feature keys
 
 | Key | Default | Effect | Also for counterpart |
 |---|---|---|---|

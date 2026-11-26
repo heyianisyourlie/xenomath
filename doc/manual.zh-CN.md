@@ -331,14 +331,18 @@ $\symbf{α}$     % the math font's bold alphabet
 
 所有可选参数写在同一组方括号里。`<font>` 是 fontspec 认识的字体名（系统字体或 TEXMF 字体），给了 `path=` 时则是文件名。字体请在导言区注册；由数学字体派生的族在 `\begin{document}` 时建立。
 
-**模式**（至多一个）：
+#### 4.1.1 模式
+
+至多写一个模式：
 
 | 模式 | 作用 |
 |---|---|
 | `add-fallback`（默认） | 把字体追加到按顺序排列的回退链 |
 | `final-fallback` | 改为替换最后兜底的槽位；见 §4.2 |
 
-**边**（可任意组合）：
+#### 4.1.2 边
+
+边可以任意组合：
 
 | 写法 | 作用 |
 |---|---|
@@ -363,7 +367,7 @@ $\symbf{α}$     % the math font's bold alphabet
 
 已知配对的**家族名**也可以：`\registerfont{DejaVu}` 同时注册 DejaVu Serif 与 DejaVu Sans（`Latin Modern`、`Libertinus`、`Liberation`、`PT`、`IBM Plex`、`CMU` 同理）。家族名不能与文件键合用；请按名字注册具体的成员。字体未安装时只给一条清楚的错误，而不是一整页 fontspec 报错。
 
-#### 4.1.1 特性键
+#### 4.1.3 特性键
 
 | 键 | 默认值 | 作用 | 对对应字体也生效 |
 |---|---|---|---|
