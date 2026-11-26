@@ -93,6 +93,12 @@ fallback:
 | `т` (Cyrillic) | level 3, New Computer Modern Italic | neither the math font nor its companion has it, and nothing is registered |
 | `ꗓ` (Vai) | missing; level 2 once you add `\registerfont[serif]{Noto Sans Vai}` | the final fallback has no Vai |
 
+![Samples from each of the three levels, with the font each came from](images/fallback-levels.png)
+
+*From [`examples/fallback-levels/`](../examples/fallback-levels/main.pdf): Cambria
+Math as the math font, Noto Sans Vai and Gadugi registered, the monospaced final
+fallback replaced by DejaVu Sans Mono.*
+
 ### 1.3 Three chains: serif, sans and mono
 
 The fallback fonts are kept in three separate chains. The chain is chosen by the
@@ -122,6 +128,13 @@ Two qualifications:
 A registration key such as `[serif]` says which chain a font should **serve**,
 not what the font is. `\registerfont[serif]{Noto Sans Vai}` is legal and is how
 you let bare Vai characters use a sans-only font.
+
+![The sans and monospaced commands on the same characters](images/styles-sans-mono.png)
+
+*From [`examples/styles/`](../examples/styles/main.pdf): Latin Modern Math with
+nothing registered. `ℵ` is printed by the serif chain but is missing here, since
+no font in the sans or mono chain has it; `∂` is a symbol and stays in the math
+font.*
 
 ### 1.4 What the package sets for you
 
@@ -269,6 +282,13 @@ font" (the font of `\setmathrm` for `\mathrm`, else the main font; `\setmathsf`
 for sans; `\setmonofont` for mono). The switches are unicode-math's keys; set
 them with `\unimathsetup` as described in §2.4. xenomath sets all five of
 unicode-math's keys to `sym` and its own four to `sym` as well.
+
+![The serif commands on the same characters](images/styles-serif.png)
+
+*From [`examples/styles/`](../examples/styles/main.pdf): Latin Modern Math with
+nothing registered. Each cell gives the glyph, its level and its font (LMR =
+Latin Modern Roman, LMM = Latin Modern Math, NCM = New Computer Modern; -I, -B,
+-BI = italic, bold, bold italic; +sl, +bd, +sb = synthesised slant, bold, both).*
 
 ### 3.2 Bare characters and `\mathit`
 
@@ -662,6 +682,13 @@ Instead of adding a command of its own, xenomath extends unicode-math's
 \setmathfont[range=sf/cyrillic]{Fira Sans}                    % lowercase Cyrillic, four sans styles
 \setmathfont[range="13A0-"13FF]{Noto Serif Cherokee}          % code points, if you have that font
 ```
+
+![Cyrillic handed to two fonts by script name](images/per-character-fonts.png)
+
+*From [`examples/per-character-fonts/`](../examples/per-character-fonts/main.pdf):
+`range=Cyrillic` gives Cyrillic to Libertinus Serif, then `range=CYRILLIC`
+gives the capitals to DejaVu Serif. Lowercase letters come from Libertinus,
+capitals from DejaVu, each in the style the command asks for.*
 
 #### 4.4.1 What the range font gets
 

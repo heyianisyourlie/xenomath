@@ -6,7 +6,6 @@
 *.fls
 *.fdb_latexmk
 *.synctex.gz
-examples/**/*.pdf
 .dev/unit-tests/**/*.pdf
 
 # unit tests: generated while running

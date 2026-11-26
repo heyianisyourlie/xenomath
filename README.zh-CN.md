@@ -8,6 +8,10 @@
 
 它只管数学模式：不替你选正文主字体与数学字体，不加载 CJK 支持，也不提供正文功能；这些仍归你的文档管。
 
+![同一组公式：只用 unicode-math（左）与加载 xenomath（右）](doc/images/before-after.png)
+
+*同一组公式、同一套字体，不加载与加载 xenomath 各编一次（[`examples/before-after/`](examples/before-after/)）。左边的空格是 TeX 排不出来的字符。*
+
 ```latex
 \documentclass{article}
 \usepackage{fontspec}
@@ -54,19 +58,23 @@ luaotfload-tool --update
 
 ## 示例
 
-`examples/` 下每个目录里是能独立编译、自带讲解的文档（英文），在各自目录里用 `lualatex` 编译。每个文件开头几行列出所需字体；除表中注明的以外，都只用 TeX 发行版自带的字体。
+`examples/` 下每个目录里是能独立编译、自带讲解的文档（英文），每个文件旁边放着编好的 PDF；要重新编译，在各自目录里运行 `lualatex`。每个文件开头几行列出所需字体；除表中注明的以外，都只用 TeX 发行版自带的字体。
 
-| 目录 | 演示 |
-|---|---|
-| `minimal/` | 最小配置：什么都不配，默认最终兜底起作用 |
-| `before-after/` | 同一组公式，不加载与加载 xenomath 对比（两份文件） |
-| `styles/` | 同一组字符在各样式命令下的结果，并注明每个字形来自哪里 |
-| `fallback-levels/` | 三级查找、`\registerfont` 与选链的键；需要 Windows 字体（Cambria Math、Gadugi）和 Noto Sans Vai |
-| `per-character-fonts/` | `range=`：文字名、样式前缀、码位；需要两款 Noto 字体 |
-| `text-route/` | `sym` 与 `text` 两种路线、`\setmathrm`、`\setcompanion` |
-| `package-options/` | `fallback-priority`（三份）与 `native-style`（两份）对照 |
-| `custom-mathscr/` | 换掉默认的 `\mathscr` 与 `\mathcal` |
-| `bundled-overleaf/` | 自带字体的自包含项目，可直接上传 Overleaf |
+| 目录 | 演示 | PDF |
+|---|---|---|
+| `minimal/` | 最小配置：什么都不配，默认最终兜底起作用 | [main](examples/minimal/main.pdf) |
+| `before-after/` | 同一组公式，不加载与加载 xenomath 对比（两份文件） | [without](examples/before-after/without-xenomath.pdf) · [with](examples/before-after/with-xenomath.pdf) |
+| `styles/` | 同一组字符在各样式命令下的结果，并注明每个字形来自哪里 | [main](examples/styles/main.pdf) |
+| `fallback-levels/` | 三级查找、`\registerfont` 与选链的键；需要 Windows 字体（Cambria Math、Gadugi）和 Noto Sans Vai | [main](examples/fallback-levels/main.pdf) |
+| `per-character-fonts/` | `range=`：文字名、样式前缀、码位；需要两款 Noto 字体 | [main](examples/per-character-fonts/main.pdf) |
+| `text-route/` | `sym` 与 `text` 两种路线、`\setmathrm`、`\setcompanion` | [main](examples/text-route/main.pdf) |
+| `package-options/` | `fallback-priority`（三份）与 `native-style`（两份）对照 | [default](examples/package-options/default.pdf) · [registry-chain](examples/package-options/registry-chain.pdf) · [true-design](examples/package-options/true-design.pdf) · [xenomath-style](examples/package-options/xenomath-style.pdf) · [native-style](examples/package-options/native-style.pdf) |
+| `custom-mathscr/` | 换掉默认的 `\mathscr` 与 `\mathcal` | [main](examples/custom-mathscr/main.pdf) |
+| `bundled-overleaf/` | 自带字体的自包含项目，可直接上传 Overleaf | [main](examples/bundled-overleaf/main.pdf) |
+
+![同一组字符在各衬线命令下的结果](doc/images/styles-serif.png)
+
+*出自 [`examples/styles/`](examples/styles/main.pdf)：Latin Modern Math，没有注册字体。每格给出字形、所在级别（L1、L3）和来源字体；图例以及 sans 与等宽那张表见 PDF。*
 
 ## 文档
 

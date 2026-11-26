@@ -62,6 +62,10 @@ xenomath 做两件事，都只限数学模式：
 | `т`（西里尔文） | 第 3 级，New Computer Modern Italic | 数学字体与搭档都没有，也没注册字体 |
 | `ꗓ`（瓦伊文） | 缺字；加上 `\registerfont[serif]{Noto Sans Vai}` 后走第 2 级 | 最终兜底没有瓦伊文 |
 
+![三级各取几个样本，并注明每个字来自哪个字体](images/fallback-levels.png)
+
+*出自 [`examples/fallback-levels/`](../examples/fallback-levels/main.pdf)：数学字体是 Cambria Math，注册了 Noto Sans Vai 与 Gadugi，等宽最终兜底换成了 DejaVu Sans Mono。*
+
 ### 1.3 三条链：衬线、sans 与等宽
 
 回退字体分成三条独立的链。用哪条链由命令决定，与字体本身无关：
@@ -80,6 +84,10 @@ xenomath 做两件事，都只限数学模式：
 - 用 `native-style` 时保留 unicode-math 自己的选择。unicode-math 认识但没有 sans 形的字符（如 `ϝ`）在 sans 命令里仍用普通衬线字形，`\mathtt` 的 text 路线里非字母可能来自衬线链。这是有意为之：该选项承诺的是 unicode-math 的行为，不是本宏包的行为。
 
 `[serif]` 这样的注册键说明字体该**服务**哪条链，与字体本身是什么无关。`\registerfont[serif]{Noto Sans Vai}` 合法；裸打瓦伊文字符要用只有 sans 的字体时，就这么写。
+
+![同一组字符在 sans 与等宽命令下的结果](images/styles-sans-mono.png)
+
+*出自 [`examples/styles/`](../examples/styles/main.pdf)：Latin Modern Math，没有注册字体。`ℵ` 在衬线链里能排出，这里却缺字，因为 sans 链和等宽链里没有字体收它；`∂` 是符号，留在数学字体里。*
 
 ### 1.4 宏包替你设定了什么
 
@@ -202,6 +210,10 @@ xenomath 自己的开关——`mathbfit=`、`mathsfit=`、`mathbfsf=`、`mathbfs
 | `\sym...` 形式 | 同其对应命令 | 同其对应命令 | 永远 `sym` | — |
 
 `sym` 指“数学字体及其搭档”；`text` 指“text 路线字体”（`\mathrm` 用 `\setmathrm` 的字体，没写就用正文主字体；sans 用 `\setmathsf`；等宽用 `\setmonofont`）。这些开关是 unicode-math 的键，按 §2.4 用 `\unimathsetup` 设置。xenomath 把 unicode-math 的五个键与自己的四个键都设为 `sym`。
+
+![同一组字符在各衬线命令下的结果](images/styles-serif.png)
+
+*出自 [`examples/styles/`](../examples/styles/main.pdf)：Latin Modern Math，没有注册字体。每格给出字形、所在级别和字体（LMR = Latin Modern Roman，LMM = Latin Modern Math，NCM = New Computer Modern；-I、-B、-BI = 斜体、粗体、粗斜体；+sl、+bd、+sb = 合成斜、合成粗、两者都合成）。*
 
 ### 3.2 裸字符与 `\mathit`
 
@@ -458,6 +470,10 @@ xenomath 没有另造命令，而是扩展 unicode-math 的 `range=` 键：
 \setmathfont[range=sf/cyrillic]{Fira Sans}                    % lowercase Cyrillic, four sans styles
 \setmathfont[range="13A0-"13FF]{Noto Serif Cherokee}          % code points, if you have that font
 ```
+
+![按文字名把西里尔文交给两款字体](images/per-character-fonts.png)
+
+*出自 [`examples/per-character-fonts/`](../examples/per-character-fonts/main.pdf)：`range=Cyrillic` 把西里尔文交给 Libertinus Serif，随后 `range=CYRILLIC` 把大写交给 DejaVu Serif。小写来自 Libertinus，大写来自 DejaVu，各按命令要求的样式排出。*
 
 #### 4.4.1 range 字体得到什么
 

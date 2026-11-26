@@ -16,6 +16,12 @@ It only touches math mode. It does not choose your main font or your math font,
 does not load CJK support and provides no text-mode features; those remain your
 document's business.
 
+![The same formulas with plain unicode-math (left) and with xenomath (right)](doc/images/before-after.png)
+
+*The same formulas and fonts, compiled without and with xenomath
+([`examples/before-after/`](examples/before-after/)). Empty cells on the left are
+characters TeX could not print.*
+
 ```latex
 \documentclass{article}
 \usepackage{fontspec}
@@ -83,21 +89,27 @@ None of this touches your text: only formulas are affected.
 ## Examples
 
 Each directory under `examples/` holds standalone documents that explain
-themselves; compile them with `lualatex` from their own directory. The first
-lines of each file list the fonts it needs. All of them use fonts from the TeX
-distribution, except where noted.
+themselves, with the compiled PDF next to each file; to rebuild one, run
+`lualatex` from its own directory. The first lines of each file list the fonts
+it needs. All of them use fonts from the TeX distribution, except where noted.
 
-| Directory | Shows |
-|---|---|
-| `minimal/` | the smallest setup: nothing configured, the default final fallback at work |
-| `before-after/` | the same formulas without and with xenomath (two files) |
-| `styles/` | every style command on the same characters, with where each glyph comes from |
-| `fallback-levels/` | the three levels, `\registerfont` and its chain keys; needs Windows fonts (Cambria Math, Gadugi) and Noto Sans Vai |
-| `per-character-fonts/` | `range=`: script names, style prefixes, code points; needs two Noto fonts |
-| `text-route/` | the `sym` and `text` routes, `\setmathrm`, `\setcompanion` |
-| `package-options/` | `fallback-priority` (three files) and `native-style` (two files) side by side |
-| `custom-mathscr/` | replacing the default `\mathscr` and `\mathcal` |
-| `bundled-overleaf/` | a self-contained project with its own fonts, ready for Overleaf |
+| Directory | Shows | PDF |
+|---|---|---|
+| `minimal/` | the smallest setup: nothing configured, the default final fallback at work | [main](examples/minimal/main.pdf) |
+| `before-after/` | the same formulas without and with xenomath (two files) | [without](examples/before-after/without-xenomath.pdf) · [with](examples/before-after/with-xenomath.pdf) |
+| `styles/` | every style command on the same characters, with where each glyph comes from | [main](examples/styles/main.pdf) |
+| `fallback-levels/` | the three levels, `\registerfont` and its chain keys; needs Windows fonts (Cambria Math, Gadugi) and Noto Sans Vai | [main](examples/fallback-levels/main.pdf) |
+| `per-character-fonts/` | `range=`: script names, style prefixes, code points; needs two Noto fonts | [main](examples/per-character-fonts/main.pdf) |
+| `text-route/` | the `sym` and `text` routes, `\setmathrm`, `\setcompanion` | [main](examples/text-route/main.pdf) |
+| `package-options/` | `fallback-priority` (three files) and `native-style` (two files) side by side | [default](examples/package-options/default.pdf) · [registry-chain](examples/package-options/registry-chain.pdf) · [true-design](examples/package-options/true-design.pdf) · [xenomath-style](examples/package-options/xenomath-style.pdf) · [native-style](examples/package-options/native-style.pdf) |
+| `custom-mathscr/` | replacing the default `\mathscr` and `\mathcal` | [main](examples/custom-mathscr/main.pdf) |
+| `bundled-overleaf/` | a self-contained project with its own fonts, ready for Overleaf | [main](examples/bundled-overleaf/main.pdf) |
+
+![Every serif style command on the same characters](doc/images/styles-serif.png)
+
+*From [`examples/styles/`](examples/styles/main.pdf): Latin Modern Math with
+nothing registered. Each cell shows the glyph, its level (L1, L3) and the font it
+came from; the PDF has the legend and the sans and mono table.*
 
 ## Documentation
 
